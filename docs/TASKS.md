@@ -2,6 +2,9 @@
 
 Cập nhật: 2026-12-16. Trạng thái: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong (đạt DoD) · `[!]` bị chặn.
 
+## Bảo trì CI
+- [x] Sửa Ruff `I001` khiến job `lint-and-security` thất bại (run `49767871808`); xác minh lại Ruff, Bandit và pip-audit.
+
 ## Phase 0 – Khởi tạo và phân tích
 - [x] T0.01 Đọc master prompt (nguồn yêu cầu)
 - [!] T0.02 Đọc file đề cương gốc – **không có trong repo** (Q-01)

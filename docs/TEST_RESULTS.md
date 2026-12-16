@@ -4,6 +4,12 @@ Cập nhật: 2026-12-16 (Phase 12). 131 ca đã thực hiện (129 Pass, 2 Fail
 
 Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (SQLite/PostgreSQL CI/thủ công), lệnh hoặc tên test, minh chứng và ngày (TEST_PLAN §7). Bảng này được cập nhật bằng `scripts/test_report.py` từ JUnit XML khi có.
 
+## CI lint-and-security – run 49767871808, job 153328800383 (2026-12-16)
+
+- Nguyên nhân: Ruff `I001` do dòng trống phân tách hai import chuẩn thư viện trong `src/apps/core/middleware.py`; job dừng trước Bandit và pip-audit.
+- Môi trường kiểm tra cục bộ: Linux, Python 3.12.3. `ruff check src && ruff format --check src`: đạt (193 tệp); `bandit -c pyproject.toml -r src`: không phát hiện vấn đề; `pip-audit -r requirements/dev.txt`: không có lỗ hổng đã biết.
+- `pytest -q src/apps/core/tests/test_http_security.py`: 18 passed.
+
 ## Tổng hợp
 
 | Tổng | Pass | Fail | Not Run |
