@@ -1,5 +1,9 @@
 # PROGRESS – Tiến độ dự án
 
+## Phiên 16 – Sửa CI lint-and-security (2026-12-16)
+- Sửa Ruff `I001` trong `src/apps/core/middleware.py`: bỏ dòng trống trong nhóm import chuẩn thư viện. Run `49767871808`, job `153328800383` đã dừng ở bước Ruff trước Bandit/pip-audit.
+- Kiểm tra cục bộ: Ruff check/format đạt (193 tệp), Bandit không phát hiện vấn đề, pip-audit không có lỗ hổng đã biết; `pytest -q src/apps/core/tests/test_http_security.py`: 18 passed.
+
 ## Phiên 10 – Phase 10: Module 08 Thống kê và báo cáo (2026-12-16)
 
 ### Đã hoàn thành

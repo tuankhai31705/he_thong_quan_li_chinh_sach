@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- Sửa import ordering trong `apps.core.middleware` làm Ruff dừng job CI `lint-and-security`.
+
 ### Security / Fixed (Review độc lập Phase 7–14, 2026-12-16 – docs/REVIEW_PHASE7_14.md)
 - R-02 (High): Markdown quadratic DoS – giới hạn liên kết/dấu ngoặc, hiển thị thô khi vượt, service từ chối lưu. R-01: giới hạn difflib. R-03: production từ chối `DEMO_DATA_ENABLED`. R-04: NUL byte → 400. R-05: backup/restore không đưa mật khẩu lên dòng lệnh. R-08/R-09: test `seed_load`, cập nhật PROJECT_PLAN/README.
 
