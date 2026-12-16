@@ -80,3 +80,73 @@ jobs:
         run: |
           cp .env.example .env
           docker compose config --quiet
+
+  docker-smoke:
+    # Runs the real Compose stack (db + web/gunicorn + scheduler + nginx/TLS) with throw-away secrets.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare .env (random throw-away secrets, production settings) and a self-signed certificate
+        run: |
+          cp .env.example .env
+          set_var() { sed -i "s|^$1=.*|$1=$2|" .env; }
+          set_var DJANGO_SECRET_KEY "$(openssl rand -hex 40)"
+          set_var AUDIT_HMAC_KEY "$(openssl rand -hex 40)"
+          set_var APPROVAL_HMAC_KEY "$(openssl rand -hex 40)"
+          set_var POSTGRES_PASSWORD "$(openssl rand -hex 16)"
+          set_var DEBUG false
+          set_var ALLOWED_HOSTS localhost
+          set_var CSRF_TRUSTED_ORIGINS https://localhost
+          set_var SITE_BASE_URL https://localhost
+          set_var USE_X_FORWARDED_FOR true
+          mkdir -p docker/nginx/certs
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" \
+            -keyout docker/nginx/certs/server.key -out docker/nginx/certs/server.crt
+      - name: Build and start the stack
+        run: docker compose up -d --build
+      - name: Wait for the web container to become healthy
+        run: |
+          for i in $(seq 1 60); do
+            state=$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q web)" || true)
+            echo "web health: $state"
+            [ "$state" = healthy ] && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: HTTP checks through nginx (redirect, TLS, security headers, static files)
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/)" = 301
+          test "$(curl -ks -o /dev/null -w '%{http_code}' https://localhost/healthz)" = 200
+          curl -ks -D headers.txt -o login.html https://localhost/accounts/login/
+          head -1 headers.txt | grep -q " 200"
+          grep -qi '^strict-transport-security:' headers.txt
+          grep -qi '^content-security-policy:' headers.txt
+          grep -qi '^x-content-type-options: nosniff' headers.txt
+          asset=$(grep -o '/static/[^"]*\.css' login.html | head -1)
+          test -n "$asset"
+          test "$(curl -ks -o /dev/null -w '%{http_code}' "https://localhost$asset")" = 200
+          # private media must never be reachable as a static path
+          test "$(curl -ks -o /dev/null -w '%{http_code}' https://localhost/media/anything)" != 200
+      - name: Management commands inside the production container
+        run: |
+          docker compose exec -T web python manage.py check --deploy --fail-level WARNING
+          docker compose exec -T web python manage.py makemigrations --check --dry-run
+          docker compose exec -T -e CI_ADMIN_PW="$(openssl rand -base64 18)Aa1!" web \
+            python manage.py create_admin --username ciadmin --email ci@example.org \
+            --full-name "CI Admin" --password-env CI_ADMIN_PW
+          docker compose exec -T web python manage.py verify_audit_chain
+          docker compose exec -T web python manage.py run_effective_transitions
+      - name: Scheduler is running and its jobs do not fail
+        run: |
+          sleep 30
+          test -n "$(docker compose ps --status running --services | grep -x scheduler)"
+          docker compose logs --no-color scheduler | tail -30
+          if docker compose logs --no-color scheduler | grep -Ei 'traceback|failed'; then exit 1; fi
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          docker compose ps
+          docker compose logs --no-color --tail=100
+      - name: Tear down
+        if: always()
+        run: docker compose down -v

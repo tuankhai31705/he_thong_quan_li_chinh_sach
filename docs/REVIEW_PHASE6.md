@@ -80,7 +80,8 @@ Phương pháp: đọc mã, chạy thăm dò thực tế, viết test thất b�
 
 ### F-8 (High) Toàn bộ phần phụ thuộc PostgreSQL chưa được chạy – CẬP NHẬT cùng ngày
 - **Kết quả sau khi cài PostgreSQL 16.9 cục bộ và chạy:** nghi ngờ trong review là đúng. Migration **không chạy được** trên PostgreSQL (BUG-015, mức High, đã sửa). Sau khi sửa: toàn bộ 216 test pass trên PostgreSQL, TC-WF-20 và TC-VC-15 đã chạy và pass, trigger được kiểm bằng `psql`. Chi tiết: TEST_RESULTS "Chạy trên PostgreSQL".
-- Còn mở: CI GitHub Actions và Docker Compose chưa chạy; role DB tách quyền chưa có; chưa đo hiệu năng.
+- CI GitHub Actions (run #3, commit 295918d): 4/4 job thành công gồm PostgreSQL 16 và build image Docker; hai run trước thất bại ở job PostgreSQL (khớp BUG-015). Docker mới build image + validate compose, **chưa chạy container** (đã thêm job `docker-smoke`, chờ chạy).
+- Còn mở: Docker Compose chạy thật; role DB tách quyền chưa có; chưa đo hiệu năng.
 - Phát hiện gốc (giữ để truy vết):
 - Phạm vi: trigger append-only/guard của bảng workflow và distribution (đặc biệt trigger chỉ chặn DELETE gọi `isplm_block_modification`), `select_for_update` khi phê duyệt/ban hành/xác nhận đồng thời, TC-WF-20, TC-VC-15, mô hình quyền DB.
 - Ảnh hưởng: sản phẩm có thể đúng trên SQLite nhưng sai khi triển khai thật (đã từng gặp BUG-007 ở đúng loại này). Cơ chế khóa dòng hiện không có tác dụng trên SQLite nên **chưa có bằng chứng** về an toàn đồng thời.

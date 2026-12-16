@@ -142,6 +142,6 @@
 - Kết luận **CONDITIONAL PASS** (`docs/REVIEW_PHASE6.md`): 3 lỗi Medium/Low đã sửa và có test hồi quy; còn mở F-8 (PostgreSQL chưa chạy – bắt buộc trước khi vận hành) và F-11. Test: 212 passed, 2 skipped.
 
 ### PostgreSQL (2026-12-16)
-- Đã cài PostgreSQL 16.9 cục bộ (`var/pgsql`) và chạy toàn bộ test: **216 passed trên PostgreSQL**, 212 passed + 4 skipped trên SQLite. Tìm ra và sửa BUG-015 (migration không chạy được trên PostgreSQL). TC-WF-20, TC-VC-15 đã Pass. CI/Docker vẫn chưa chạy.
+- Đã cài PostgreSQL 16.9 cục bộ (`var/pgsql`) và chạy toàn bộ test: **216 passed trên PostgreSQL**, 212 passed + 4 skipped trên SQLite. Tìm ra và sửa BUG-015 (migration không chạy được trên PostgreSQL). TC-WF-20, TC-VC-15 đã Pass. CI GitHub Actions đã chạy: run #3 (295918d) 4/4 job success; Docker mới build image + validate compose, chưa chạy container (đã thêm job `docker-smoke`, chưa đẩy lên GitHub).
 
 ### Tiếp theo – Phase 7 (phiên bản, so sánh, thu hồi, lưu trữ)

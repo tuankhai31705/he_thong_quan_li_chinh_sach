@@ -1,5 +1,5 @@
 # Deployment / demo stack (ARCHITECTURE §9). Requires a Docker host.
-# Status: written, NOT yet run (no Docker on the development machine, ADR-020).
+# Status: image build + compose validation pass in CI; the full stack is exercised by the CI job docker-smoke (see docs/TEST_RESULTS.md).
 # Usage: cp .env.example .env (set secrets, POSTGRES_PASSWORD, ALLOWED_HOSTS),
 #        put TLS cert/key in docker/nginx/certs/, then: docker compose up -d --build
 services:

@@ -213,6 +213,14 @@ Kết quả và phát hiện: `docs/REVIEW_PHASE6.md`. Sau khắc phục: **212 
 - Bảo đảm khóa dòng: bỏ `select_for_update` khỏi engine thì test phê duyệt/ban hành đồng thời thất bại, khôi phục thì pass (đã thử, mã đã được khôi phục).
 - Chưa làm: tách role PostgreSQL `isplm_migrator`/`isplm_app` (test chạy bằng role sở hữu bảng), full-text search PostgreSQL (T4.09), sao lưu/khôi phục, đo hiệu năng.
 
+## Chạy CI trên GitHub Actions (2026-12-16)
+
+- Nguồn: GitHub API công khai của repository (không đăng nhập), run #3, commit `295918d` "task commit" (chính là mã đã được review ở Phase 6 + sửa BUG-015): **cả 4 job `success`** – `lint-and-security` (ruff, bandit, pip-audit), `test-sqlite`, `test-postgres` (PostgreSQL 16 service, gồm các test `postgres_only` và test đồng thời), `docker-build` (build image + `docker compose config`).
+- Hai run trước (#1 `070180b`, #2 `0ec26b2`): `test-postgres` **thất bại**, các job còn lại thành công. Phù hợp với BUG-015 (migration không chạy được trên PostgreSQL) đã được tìm thấy độc lập ở máy phát triển; CI trước đây có bắt lỗi này nhưng chưa ai xem.
+- Giới hạn: số lượng test, độ bao phủ và log chi tiết **không đọc được** (tệp artifact/log cần đăng nhập GitHub) nên chỉ biết kết luận `success`, không có số liệu từ CI. CI dùng Python 3.13, máy phát triển dùng 3.14.5.
+- Docker: chỉ **build image** và **kiểm tra cú pháp compose** đã chạy. Chưa có bằng chứng `compose up`, migrate trong container, gunicorn, nginx/TLS, scheduler, volume. Máy phát triển không có Docker.
+- Đã thêm job `docker-smoke` vào `.github/workflows/ci.yml` (chưa được đẩy lên GitHub, chưa chạy): dựng cả stack với khóa ngẫu nhiên dùng một lần và chứng chỉ tự ký; kiểm tra healthcheck, chuyển hướng 80→443, header bảo mật, tệp tĩnh qua nginx, `check --deploy`, `create_admin`, `verify_audit_chain`, `run_effective_transitions`, scheduler chạy không lỗi. Kết quả chỉ được ghi vào đây sau khi job thực sự chạy.
+
 ## Lỗi phát hiện
 
 | Bug ID | TC | Mô tả | Mức độ | Trạng thái |
