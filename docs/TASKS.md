@@ -1,0 +1,99 @@
+# TASKS – Product Backlog
+
+Cập nhật: 2026-12-16. Trạng thái: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong (đạt DoD) · `[!]` bị chặn.
+
+## Phase 0 – Khởi tạo và phân tích
+- [x] T0.01 Đọc master prompt (nguồn yêu cầu)
+- [!] T0.02 Đọc file đề cương gốc – **không có trong repo** (Q-01)
+- [x] T0.03 Kiểm tra môi trường, repo, phiên bản thư viện
+- [x] T0.04 Phân tích độ đầy đủ yêu cầu, giả định, câu hỏi mở
+- [x] T0.05 FR (8 module) / BR / NFR có mục tiêu định lượng
+- [x] T0.06 User story + AC cấp module; AC tổng thể / DoD
+- [x] T0.07 Kiến trúc & công nghệ đề xuất; ADR
+- [x] T0.08 Phụ thuộc module, WBS, roadmap, chi tiết phase, deliverables, rủi ro
+- [x] T0.09 Đối chiếu tiêu chuẩn bản đầu (kiểm chứng nguồn)
+- [x] T0.10 Khung RTM và tài liệu Phase 1+
+- [x] T0.11 Chốt cách chạy CSDL cục bộ (Q-02 → SQLite cho dev, PostgreSQL ở CI/triển khai – ADR-020)
+
+## Phase 1 – Thiết kế
+- [x] T1.01 WORKFLOW_DESIGN: FSM phiên bản + trạng thái chính sách, review request, approval request, review task, acknowledgement; State Transition Matrix đầy đủ 9 cột
+- [x] T1.02 RBAC_MATRIX: vai trò × tài nguyên × hành động; quy tắc SoD; phạm vi dữ liệu
+- [x] T1.03 DATABASE_DESIGN: ERD, data dictionary, PK/FK/unique/check/index, retention
+- [x] T1.04 ARCHITECTURE: hoàn thiện Use Case, Activity, Sequence (phê duyệt, ban hành, xác nhận), DFD, Deployment, Trust Boundary
+- [x] T1.05 SECURITY_DESIGN + THREAT_MODEL (STRIDE: tài sản, actor, attack surface, kịch bản, rủi ro, kiểm soát, rủi ro còn lại, test xác minh)
+- [x] T1.06 UI: sitemap + wireframe 25 màn hình, quy ước component
+- [x] T1.07 API_SPECIFICATION (endpoint JSON giới hạn)
+- [x] T1.08 TEST_PLAN + TEST_CASES khung cho 3.3.1–3.3.6 + bổ sung; RTM đầy đủ
+
+## Phase 2 – Nền tảng
+- [ ] T2.01 Cấu trúc `src/config`, `src/apps/*`, settings base/dev/test/prod, django-environ
+- [ ] T2.02 `requirements/base.txt`, `dev.txt` ghim phiên bản (sau khi cài thử)
+- [ ] T2.03 `.gitignore`, `.env.example`, kiểm tra secret khi khởi động prod
+- [ ] T2.04 Dockerfile (non-root user), docker-compose (web, db, nginx, scheduler), healthcheck
+- [ ] T2.05 Logging JSON + middleware Request ID
+- [ ] T2.06 App `audit`: model, `record_event`, hash chain + HMAC, trigger chặn UPDATE/DELETE, test
+- [ ] T2.07 Security baseline: headers, CSP, cookie, session timeout
+- [ ] T2.08 pytest, factory-boy, coverage, ruff, bandit, pip-audit
+- [ ] T2.09 GitHub Actions CI với PostgreSQL service (nguồn duy nhất kiểm chứng test `postgres_only`)
+- [ ] T2.11 Settings DB theo `DATABASE_URL` (mặc định SQLite cho dev); migration trigger có bản PostgreSQL và SQLite; marker pytest `postgres_only`
+- [ ] T2.10 Base template Bootstrap 5 vendored, layout, menu theo quyền
+
+## Phase 3 – M01
+- [ ] T3.01 Custom User (`AUTH_USER_MODEL`), Department, profile
+- [ ] T3.02 Seed roles/permissions qua data migration
+- [ ] T3.03 Login/logout/đổi MK, Argon2id, password validators, axes lockout
+- [ ] T3.04 Quản lý user, khóa/mở khóa, buộc đổi MK
+- [ ] T3.05 Quản lý phòng ban, vai trò, quyền, gán vai trò (chặn tự nâng quyền, chặn gỡ Admin cuối)
+- [ ] T3.06 Session control (timeout, rotate, hủy phiên khi khóa/đổi MK)
+- [ ] T3.07 Decorator/mixin quyền + log ACCESS_DENIED; trang 403/404
+- [ ] T3.08 Audit tích hợp; test 3.3.1
+
+## Phase 4 – M02
+- [ ] T4.01 Models Policy, PolicyVersion, PolicyCategory, PolicyAttachment + constraints
+- [ ] T4.02 Canonical content hash
+- [ ] T4.03 Tạo/sửa bản nháp, Markdown preview sanitize, optimistic lock
+- [ ] T4.04 Upload/download an toàn
+- [ ] T4.05 Danh sách, tìm kiếm, lọc, chi tiết, lịch sử hoạt động; selectors phạm vi
+- [ ] T4.06 Danh mục, owner, phạm vi áp dụng; test IDOR/XSS/upload
+
+## Phase 5 – Workflow + M03
+- [ ] T5.01 Engine `perform_transition` + bảng transition
+- [ ] T5.02 Review request/comment, approval request/decision
+- [ ] T5.03 Guards SoD, hash, đủ thẩm định; idempotency; race test
+- [ ] T5.04 Notifications in-app
+- [ ] T5.05 Màn hình chờ thẩm định/phê duyệt, thẩm định, phê duyệt; test 3.3.2
+
+## Phase 6 – M04
+- [ ] T6.01 Publication, ngày hiệu lực, EFFECTIVE/SUPERSEDED atomically
+- [ ] T6.02 Assignment (phòng ban/cá nhân/vai trò) → danh sách người nhận
+- [ ] T6.03 Acknowledgement + "cần đọc" + lịch sử của tôi
+- [ ] T6.04 Theo dõi đã/chưa xác nhận, nhắc nhở, email
+- [ ] T6.05 Command `run_effective_transitions`; test 3.3.3
+
+## Phase 7 – M05
+- [ ] T7.01 Tạo phiên bản mới, đánh số, lý do thay đổi
+- [ ] T7.02 Xem bản cũ, diff
+- [ ] T7.03 HMAC approval, verify integrity (UI + command), cảnh báo
+- [ ] T7.04 Trigger DB bất biến nội dung; test 3.3.4
+
+## Phase 8 – M06
+- [ ] T8.01 Chu kỳ, ngày rà soát, danh sách sắp đến hạn/quá hạn, nhắc hạn
+- [ ] T8.02 Nhiệm vụ & kết quả rà soát
+- [ ] T8.03 Thay thế, thu hồi, lưu trữ; test 3.3.5
+
+## Phase 9 – M07
+- [ ] T9.01 UI tìm/lọc log, phân quyền đọc
+- [ ] T9.02 Xuất CSV/PDF an toàn
+- [ ] T9.03 Verify chain UI + command; checkpoint; test 3.3.6
+
+## Phase 10 – M08
+- [ ] T10.01 Dashboard thẻ số liệu + biểu đồ
+- [ ] T10.02 Báo cáo phiên bản, rà soát, kiểm toán; xuất CSV/PDF; test phạm vi
+
+## Phase 11–14
+- [ ] T11.* Hardening theo checklist SECURITY_DESIGN
+- [ ] T12.* Thực thi TEST_CASES, đo NFR, ghi TEST_RESULTS
+- [ ] T13.01 Seed tổ chức giả lập (5 phòng ban, ~30 tài khoản, 10 chính sách, đủ trạng thái) – chỉ chạy khi `DEMO_DATA_ENABLED=true`
+- [ ] T13.02 Thực nghiệm, EVALUATION_REPORT, STANDARDS_MAPPING cuối
+- [ ] T14.01 DEPLOYMENT_GUIDE, USER_GUIDE, DEMO_SCENARIO (chính sách mật khẩu, 16 bước + 6 tình huống an toàn + phương án dự phòng)
+- [ ] T14.02 Cài lại từ môi trường sạch, ghi kết quả
