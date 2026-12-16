@@ -1,12 +1,12 @@
 # AGENTS.md – Quy tắc bắt buộc cho AI Coding Agent
 
-Tài liệu này là quy tắc làm việc bắt buộc cho mọi AI agent (và người phát triển) trên repository. Đọc file này, `docs/PROGRESS.md` và `docs/TASKS.md` **trước khi** làm bất kỳ việc gì trong một phiên mới.
+Tài liệu này là quy tắc làm việc bắt buộc cho mọi AI agent (và người phát triển) trên repository. Đọc file này, `docs/archive/PROGRESS.md` và `docs/archive/TASKS.md` **trước khi** làm bất kỳ việc gì trong một phiên mới.
 
 ## 1. Khởi đầu mỗi phiên
 
-1. Đọc `AGENTS.md` → `docs/PROGRESS.md` → `docs/TASKS.md` → tài liệu thiết kế liên quan tới nhiệm vụ.
+1. Đọc `AGENTS.md` → `docs/archive/PROGRESS.md` → `docs/archive/TASKS.md` → tài liệu thiết kế liên quan tới nhiệm vụ.
 2. Kiểm tra `git status` và mã nguồn hiện có trước khi sửa. Không giả định trạng thái từ lịch sử hội thoại.
-3. Xác định nhiệm vụ tiếp theo đúng theo thứ tự phụ thuộc trong `docs/PROJECT_PLAN.md`.
+3. Xác định nhiệm vụ tiếp theo đúng theo thứ tự phụ thuộc trong `docs/archive/PROJECT_PLAN.md`.
 
 ## 2. Nguyên tắc an toàn (không được vi phạm)
 
@@ -38,9 +38,9 @@ Tài liệu này là quy tắc làm việc bắt buộc cho mọi AI agent (và 
 - Mỗi chức năng phải có test (unit/integration) trước khi đánh dấu hoàn thành.
 - **Không** sửa test để che lỗi nghiệp vụ. **Không** tắt cơ chế bảo mật để test pass.
 - **Không** báo cáo đã chạy lệnh/kiểm thử khi chưa chạy. Không bịa kết quả Pass, số liệu hiệu năng, minh chứng.
-- Kết quả kiểm thử thực tế ghi vào `docs/TEST_RESULTS.md` kèm ngày, lệnh, môi trường.
+- Kết quả kiểm thử thực tế ghi vào `docs/archive/TEST_RESULTS.md` kèm ngày, lệnh, môi trường.
 
-## 5. Definition of Done (tóm tắt – đầy đủ ở `docs/REQUIREMENTS.md` §8)
+## 5. Definition of Done (tóm tắt – đầy đủ ở `docs/archive/REQUIREMENTS.md` §8)
 
 Chức năng chỉ "Hoàn thành" khi: đúng yêu cầu + quy tắc nghiệp vụ, có backend + frontend, kiểm tra quyền, validate input, xử lý lỗi, audit log, migration, test pass, không còn lỗi nghiêm trọng, có tài liệu, thao tác được thực tế.
 
@@ -48,9 +48,9 @@ Chức năng chỉ "Hoàn thành" khi: đúng yêu cầu + quy tắc nghiệp v�
 
 - Xóa/ghi đè dữ liệu, file cấu hình, migration đã áp dụng; `git push --force`; reset DB không phải môi trường test.
 - Cài đặt phần mềm hệ thống (Docker, PostgreSQL) trên máy người dùng.
-- Thay đổi phạm vi, kiến trúc, hoặc công nghệ đã ghi trong `docs/DECISIONS.md`.
+- Thay đổi phạm vi, kiến trúc, hoặc công nghệ đã ghi trong `docs/archive/DECISIONS.md`.
 - Commit/push chỉ khi người dùng yêu cầu.
 
 ## 7. Kết thúc mỗi nhiệm vụ / phiên
 
-Cập nhật `docs/PROGRESS.md`, `docs/TASKS.md`, `CHANGELOG.md`, `docs/DECISIONS.md` (nếu có quyết định mới), và báo cáo theo 8 mục: việc đã làm, file tạo/sửa, quyết định kỹ thuật, lệnh đã chạy, kết quả test thực tế, lỗi/hạn chế, trạng thái nghiệm thu, nhiệm vụ tiếp theo.
+Cập nhật `docs/archive/PROGRESS.md`, `docs/archive/TASKS.md`, `docs/archive/CHANGELOG.md`, `docs/archive/DECISIONS.md` (nếu có quyết định mới), và báo cáo theo 8 mục: việc đã làm, file tạo/sửa, quyết định kỹ thuật, lệnh đã chạy, kết quả test thực tế, lỗi/hạn chế, trạng thái nghiệm thu, nhiệm vụ tiếp theo.

@@ -12,7 +12,7 @@ python_files = ["test_*.py", "tests.py"]
 addopts = "-ra --strict-markers"
 markers = [
     "postgres_only: needs PostgreSQL (row locks, concurrency); skipped and reported Not Run on SQLite",
-    "tc(id): link to a test case ID in docs/TEST_CASES.md",
+    "tc(id): link to a test case ID in docs/archive/TEST_CASES.md",
 ]
 
 [tool.coverage.run]

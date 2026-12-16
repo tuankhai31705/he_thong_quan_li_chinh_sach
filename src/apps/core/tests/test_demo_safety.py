@@ -1,4 +1,4 @@
-"""T14.01: the six safety scenarios of docs/DEMO_SCENARIO.md on the seeded organisation."""
+"""T14.01: the six safety scenarios of docs/archive/DEMO_SCENARIO.md on the seeded organisation."""
 
 from io import StringIO
 

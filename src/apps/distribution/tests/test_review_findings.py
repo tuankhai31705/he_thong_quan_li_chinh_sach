@@ -1,4 +1,4 @@
-"""Regression tests for findings of the independent Phase 6 review (docs/REVIEW_PHASE6.md)."""
+"""Regression tests for findings of the independent Phase 6 review (docs/archive/REVIEW_PHASE6.md)."""
 
 from datetime import timedelta
 

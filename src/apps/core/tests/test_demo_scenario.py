@@ -1,4 +1,4 @@
-"""T14.01: the 16-step demo of docs/DEMO_SCENARIO.md, driven through HTTP on the seeded organisation."""
+"""T14.01: the 16-step demo of docs/archive/DEMO_SCENARIO.md, driven via HTTP on the seeded organisation."""
 
 import csv
 import io

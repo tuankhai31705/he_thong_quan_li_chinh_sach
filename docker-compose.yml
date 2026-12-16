@@ -1,5 +1,5 @@
 # Deployment / demo stack (ARCHITECTURE §9). Requires a Docker host.
-# Status: the full stack passes the CI job docker-smoke (smoke test only; see docs/TEST_RESULTS.md).
+# Status: the full stack passes the CI job docker-smoke (smoke test only; see docs/archive/TEST_RESULTS.md).
 # Usage: cp .env.example .env (set secrets, POSTGRES_PASSWORD, ALLOWED_HOSTS),
 #        put TLS cert/key in docker/nginx/certs/, then: docker compose up -d --build
 services:
