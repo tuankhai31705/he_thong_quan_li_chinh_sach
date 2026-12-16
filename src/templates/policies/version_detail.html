@@ -5,10 +5,14 @@
 <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'policies:list' %}">Chính sách</a></li><li class="breadcrumb-item"><a href="{% url 'policies:detail' policy.pk %}">{{ policy.code }}</a></li><li class="breadcrumb-item active" aria-current="page">v{{ version.label }}</li></ol></nav>
 <div class="d-flex justify-content-between align-items-start mb-3">
   <h1 class="h4 mb-0">{{ version.title }} <small class="text-body-secondary">v{{ version.label }}</small></h1>
-  {% if can_edit %}<a class="btn btn-primary" href="{% url 'policies:version_edit' version.pk %}">Sửa bản nháp</a>{% endif %}
+  <div class="d-flex gap-2">{% if can_verify %}<form method="post" action="{% url 'integrity:verify_version' version.pk %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">Kiểm tra toàn vẹn</button></form>{% endif %}
+  {% if can_edit %}<a class="btn btn-primary" href="{% url 'policies:version_edit' version.pk %}">Sửa bản nháp</a>{% endif %}</div>
 </div>
 <p><span class="badge text-bg-secondary">{{ version.get_status_display }}</span> <span class="badge text-bg-light border">{{ version.get_classification_display }}</span>
    <span class="small text-body-secondary ms-2">Mã băm nội dung (SHA-256): <code>{{ version.content_hash }}</code></span></p>
+<p class="small text-body-secondary">Tạo bởi {{ version.created_by.full_name|default:version.created_by.username }} lúc {{ version.created_at|date:"d/m/Y H:i" }} · {{ version.get_change_type_display }}{% if version.based_on %} · dựa trên <a href="{% url 'policies:version_detail' version.based_on.pk %}">{{ version.based_on.label }}</a>{% endif %}{% if version.change_reason %}<br>Lý do thay đổi: {{ version.change_reason }}{% endif %}</p>
+{% include "integrity/_banner.html" %}
+{% if not version.is_editable %}<p class="small text-body-secondary">Phiên bản này ở chế độ chỉ đọc.</p>{% endif %}
 <div class="row g-3">
   <div class="col-lg-8"><div class="card"><div class="card-body">
     <h2 class="h6">Mục đích</h2><p>{{ version.purpose|linebreaksbr }}</p>

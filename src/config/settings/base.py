@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "apps.workflow",
     "apps.notifications",
     "apps.distribution",
+    "apps.integrity",
 ]
 
 ADMIN_ENABLED = env.bool("ADMIN_ENABLED", default=False)  # ADR-017

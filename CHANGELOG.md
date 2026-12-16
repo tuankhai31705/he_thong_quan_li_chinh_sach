@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Added (Phase 7 – Module 05 Quản lý phiên bản, 2026-12-16)
+- Tạo phiên bản mới (T16) từ bản hiện hành: đánh số MINOR/MAJOR, lý do bắt buộc, sao chép nội dung + tệp, chặn khi đang có bản xử lý; danh sách phiên bản với loại/lý do/"hiện hành"; so sánh hai phiên bản (diff theo dòng + metadata).
+- App `integrity`: kiểm tra toàn vẹn theo yêu cầu (toàn bộ/một phiên bản) và hằng ngày (`verify_integrity`, đã thêm vào scheduler): hash nội dung, hash tệp, chữ ký phê duyệt; kết quả append-only (trigger), banner cảnh báo, thông báo (khử trùng 24 giờ), audit `INTEGRITY_CHECK_RUN`/`INTEGRITY_MISMATCH`; menu "Toàn vẹn".
+- Test: 239 passed + 4 skipped (SQLite), 243 passed (PostgreSQL); ADR-036…038; BUG-017 (chỉ lộ trên PostgreSQL).
+
 ### Fixed (chạy PostgreSQL lần đầu, 2026-12-16)
 - Migration audit/policies không chạy được trên PostgreSQL do `%` trong hàm PL/pgSQL (BUG-015). Thêm test đồng thời thật (phê duyệt, ban hành, xác nhận) trên PostgreSQL; helper bỏ qua trigger theo DBMS cho test.
 

@@ -1,0 +1,6 @@
+{% if integrity_findings %}
+<div class="alert alert-danger" role="alert">
+  <strong>Cảnh báo toàn vẹn:</strong> lần kiểm tra gần nhất phát hiện sai lệch với dữ liệu đã lưu.
+  <ul class="mb-0">{% for f in integrity_findings %}<li>{{ f.get_kind_display }}{% if f.detail %} – {{ f.detail }}{% endif %}</li>{% endfor %}</ul>
+</div>
+{% endif %}

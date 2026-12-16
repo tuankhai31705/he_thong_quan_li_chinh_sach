@@ -11,6 +11,7 @@ urlpatterns = [
     path("", include("apps.workflow.urls")),
     path("", include("apps.notifications.urls")),
     path("", include("apps.distribution.urls")),
+    path("", include("apps.integrity.urls")),
 ]
 
 if settings.ADMIN_ENABLED:  # ADR-017: off by default, never in production

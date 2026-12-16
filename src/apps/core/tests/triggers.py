@@ -9,6 +9,11 @@ TRIGGERS = {
         "trg_policyversion_frozen",
         "trg_policyversion_guard",
     ),
+    "policyversion_approval": (
+        "policies_policyversion",
+        "trg_policyversion_approval",
+        "trg_policyversion_guard",
+    ),
     "approvaldecision": (
         "workflow_approvaldecision",
         "trg_workflow_approvaldecision_no_update",

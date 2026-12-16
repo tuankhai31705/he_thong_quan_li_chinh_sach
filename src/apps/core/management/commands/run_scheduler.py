@@ -28,6 +28,7 @@ JOBS = [
     Job("clearsessions", 24 * 3600),
     Job("run_effective_transitions", 15 * 60),
     Job("send_ack_reminders", 24 * 3600),
+    Job("verify_integrity", 24 * 3600),
 ]
 
 

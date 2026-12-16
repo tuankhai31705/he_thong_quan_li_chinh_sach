@@ -1,5 +1,20 @@
 # PROGRESS – Tiến độ dự án
 
+## Phiên 7 – Phase 7: Module 05 Quản lý phiên bản (2026-12-16)
+
+### Đã hoàn thành
+- **Phase 7: Đạt có điều kiện.** T7.01 (tạo phiên bản mới), T7.02 (xem/so sánh), T7.03 (kiểm tra toàn vẹn UI + lệnh + cảnh báo), T7.04 (trigger bất biến đã có từ Phase 4, test bổ sung).
+- Kiểm thử thực tế: SQLite 239 passed + 4 skipped, coverage 95%; PostgreSQL 243 passed (hai nhóm thư mục); ruff, bandit, pip-audit sạch. TC: 91/133 Pass.
+- Lỗi: BUG-017 (chỉ lộ trên PostgreSQL, đã sửa).
+
+### Điều kiện còn mở
+- Chưa duyệt giao diện bằng trình duyệt thật; TC-VC-14 mới kiểm tuần tự; docker-smoke chưa chạy cho code Phase 7 (cần push).
+- T14 (thu hồi) và T15 (lưu trữ) thuộc Phase 8 (T8.03), không thuộc Phase 7 như đã nói nhầm trước đó.
+- Còn mở từ trước: F-11, T3.09/T3.10, T4.09, tách vai trò DB, luồng chức năng trong Docker.
+
+### Công việc tiếp theo – Phase 8 (Module 06 Rà soát định kỳ)
+Chu kỳ/ngày rà soát, danh sách đến hạn/quá hạn, nhiệm vụ & kết quả rà soát, T14 thu hồi, T15 lưu trữ, TC-RV-01..13.
+
 ## Cập nhật 2026-12-16 – Phiên 4 (Phase 4 – Module 02)
 
 ### Đã hoàn thành
@@ -142,6 +157,6 @@
 - Kết luận **CONDITIONAL PASS** (`docs/REVIEW_PHASE6.md`): 3 lỗi Medium/Low đã sửa và có test hồi quy; còn mở F-8 (PostgreSQL chưa chạy – bắt buộc trước khi vận hành) và F-11. Test: 212 passed, 2 skipped.
 
 ### PostgreSQL (2026-12-16)
-- Đã cài PostgreSQL 16.9 cục bộ (`var/pgsql`) và chạy toàn bộ test: **216 passed trên PostgreSQL**, 212 passed + 4 skipped trên SQLite. Tìm ra và sửa BUG-015 (migration không chạy được trên PostgreSQL). TC-WF-20, TC-VC-15 đã Pass. CI GitHub Actions đã chạy: run #3 (295918d) 4/4 job success; Docker mới build image + validate compose, chưa chạy container (đã thêm job `docker-smoke`, chưa đẩy lên GitHub).
+- Đã cài PostgreSQL 16.9 cục bộ (`var/pgsql`) và chạy toàn bộ test: **216 passed trên PostgreSQL**, 212 passed + 4 skipped trên SQLite. Tìm ra và sửa BUG-015 (migration không chạy được trên PostgreSQL). TC-WF-20, TC-VC-15 đã Pass. CI GitHub Actions đã chạy: run #3 (295918d) 4/4 job success; run #4 (12f8717) 5/5 job success, gồm `docker-smoke` chạy thật cả stack Docker Compose (kiểm tra khói; chưa kiểm luồng nghiệp vụ trong container).
 
 ### Tiếp theo – Phase 7 (phiên bản, so sánh, thu hồi, lưu trữ)

@@ -2,10 +2,12 @@
 {% block title %}{{ policy.code }}{% endblock %}
 {% block content %}
 <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'policies:list' %}">Chính sách</a></li><li class="breadcrumb-item active" aria-current="page">{{ policy.code }}</li></ol></nav>
+{% include "integrity/_banner.html" %}
 <div class="d-flex justify-content-between align-items-start mb-3">
   <h1 class="h4 mb-0">{{ policy.code }} – {{ shown.title|default:"(chưa có phiên bản)" }}</h1>
   <div class="d-flex gap-2">
     {% if can_edit %}<a class="btn btn-primary" href="{% url 'policies:version_edit' draft.pk %}">Sửa bản nháp</a>{% endif %}
+    {% if can_new_version %}<a class="btn btn-outline-primary" href="{% url 'policies:new_version' policy.pk %}">Tạo phiên bản mới</a>{% endif %}
     {% if can_meta %}<a class="btn btn-outline-secondary" href="{% url 'policies:metadata' policy.pk %}">Sửa thông tin chung</a>{% endif %}
   </div>
 </div>
@@ -36,10 +38,18 @@
     </div>
   </div>
   <div class="tab-pane fade" id="tab-versions" role="tabpanel">
-    <table class="table bg-white"><thead><tr><th scope="col">Phiên bản</th><th scope="col">Trạng thái</th><th scope="col">Phân loại</th><th scope="col">Cập nhật</th></tr></thead><tbody>
-    {% for v in versions %}<tr><td><a href="{% url 'policies:version_detail' v.pk %}">{{ v.label }}</a></td><td>{{ v.get_status_display }}</td><td>{{ v.get_classification_display }}</td><td>{{ v.updated_at|date:"d/m/Y H:i" }}</td></tr>
-    {% empty %}<tr><td colspan="4" class="text-body-secondary text-center">Không có phiên bản nào trong phạm vi của bạn.</td></tr>{% endfor %}
+    <table class="table bg-white"><thead><tr><th scope="col">Phiên bản</th><th scope="col">Trạng thái</th><th scope="col">Phân loại</th><th scope="col">Loại thay đổi</th><th scope="col">Lý do</th><th scope="col">Cập nhật</th></tr></thead><tbody>
+    {% for v in versions %}<tr><td><a href="{% url 'policies:version_detail' v.pk %}">{{ v.label }}</a>{% if v.pk == policy.current_version_id %} <span class="badge text-bg-success">hiện hành</span>{% endif %}</td><td>{{ v.get_status_display }}</td><td>{{ v.get_classification_display }}</td><td>{{ v.get_change_type_display }}</td><td>{{ v.change_reason|truncatechars:80|default:"—" }}</td><td>{{ v.updated_at|date:"d/m/Y H:i" }}</td></tr>
+    {% empty %}<tr><td colspan="6" class="text-body-secondary text-center">Không có phiên bản nào trong phạm vi của bạn.</td></tr>{% endfor %}
     </tbody></table>
+    {% if versions|length > 1 %}
+    <form method="get" action="{% url 'policies:compare' policy.pk %}" class="row g-2 align-items-end">
+      <div class="col-auto"><label class="form-label" for="cmp-a">So sánh</label>
+        <select id="cmp-a" name="a" class="form-select">{% for v in versions %}<option value="{{ v.pk }}">{{ v.label }}</option>{% endfor %}</select></div>
+      <div class="col-auto"><label class="form-label" for="cmp-b">với</label>
+        <select id="cmp-b" name="b" class="form-select">{% for v in versions %}<option value="{{ v.pk }}"{% if forloop.first %} selected{% endif %}>{{ v.label }}</option>{% endfor %}</select></div>
+      <div class="col-auto"><button class="btn btn-outline-secondary" type="submit">So sánh</button></div>
+    </form>{% endif %}
   </div>
   {% if activity is not None %}
   <div class="tab-pane fade" id="tab-activity" role="tabpanel">

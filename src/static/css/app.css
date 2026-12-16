@@ -9,3 +9,7 @@
 .policy-content { overflow-wrap: anywhere; }
 .policy-content table { width: 100%; margin-bottom: 1rem; }
 .policy-content th, .policy-content td { border: 1px solid #dee2e6; padding: .35rem .5rem; }
+.diff { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .875rem; }
+.diff-add { background: #d1e7dd; display: block; }
+.diff-del { background: #f8d7da; display: block; }
+.diff-gap { color: #6c757d; font-style: italic; display: block; }

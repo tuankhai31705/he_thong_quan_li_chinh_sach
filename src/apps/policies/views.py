@@ -16,21 +16,31 @@ from apps.accounts.models import Department
 from apps.audit.models import Category, Result
 from apps.audit.services import record_event
 from apps.core.access_log import record_out_of_scope
-from apps.core.exceptions import BusinessRuleViolation
+from apps.core.exceptions import BusinessRuleViolation, ErrorCode
 from apps.core.permissions import PermissionRequiredMixin
 from apps.core.request_meta import RequestMeta
+from apps.integrity import services as integrity_services
 from apps.workflow.views import version_workflow_context
 
-from . import selectors, services
+from . import diff, selectors, services
 from .forms import (
     AttachmentUploadForm,
     CategoryForm,
     MetadataForm,
+    NewVersionForm,
     PolicyCreateForm,
     PolicyFilterForm,
     VersionEditForm,
 )
-from .models import Classification, Policy, PolicyAttachment, PolicyCategory, PolicyStatus, PolicyVersion
+from .models import (
+    IN_PROGRESS_STATUSES,
+    Classification,
+    Policy,
+    PolicyAttachment,
+    PolicyCategory,
+    PolicyStatus,
+    PolicyVersion,
+)
 from .rendering import render_markdown
 
 
@@ -132,10 +142,90 @@ class PolicyDetailView(PermissionRequiredMixin, View):
                 "draft": draft,
                 "can_edit": can_edit,
                 "can_meta": can_meta,
+                "can_new_version": can_create_version(request.user, policy),
+                "integrity_findings": [f for v in versions for f in integrity_services.open_findings(v)],
                 "scope_departments": policy.scope_departments.order_by("name"),
                 "activity": selectors.policy_activity(policy)
                 if selectors.can_see_activity(request.user, policy)
                 else None,
+            },
+        )
+
+
+def can_create_version(user, policy) -> bool:
+    """UI hint mirroring `services.create_new_version` (the service re-checks everything)."""
+    if not user.has_perm("policies.add_policyversion"):
+        return False
+    if user.pk not in (policy.owner_id, policy.created_by_id) and not user.has_perm(
+        "policies.manage_any_policy"
+    ):
+        return False
+    if policy.status in ("WITHDRAWN", "ARCHIVED"):
+        return False
+    return not policy.versions.filter(status__in=IN_PROGRESS_STATUSES).exists()
+
+
+class NewVersionView(PermissionRequiredMixin, View):
+    required_permissions = ("policies.add_policyversion",)
+
+    def _policy(self, request, pk):
+        policy = selectors.get_visible_policy(request.user, pk)
+        if policy is None:
+            _out_of_scope(request, Policy, pk, "policy")
+        return policy
+
+    def get(self, request, pk):
+        policy = self._policy(request, pk)
+        return render(request, "policies/new_version.html", {"policy": policy, "form": NewVersionForm()})
+
+    def post(self, request, pk):
+        policy = self._policy(request, pk)
+        form = NewVersionForm(request.POST)
+        if form.is_valid():
+            try:
+                version = services.create_new_version(
+                    request.user,
+                    policy,
+                    form.cleaned_data["change_type"],
+                    form.cleaned_data["change_reason"],
+                    meta=_meta(request),
+                )
+            except BusinessRuleViolation as exc:
+                if exc.code == ErrorCode.PERMISSION_DENIED:
+                    raise PermissionDenied from exc
+                messages.error(request, exc.message)
+            else:
+                messages.success(request, f"Đã tạo bản nháp {version.label} từ phiên bản hiện hành.")
+                return redirect("policies:version_detail", pk=version.pk)
+        return render(request, "policies/new_version.html", {"policy": policy, "form": form})
+
+
+class CompareView(PermissionRequiredMixin, View):
+    required_permissions = ()
+
+    def get(self, request, pk):
+        policy = selectors.get_visible_policy(request.user, pk)
+        if policy is None:
+            _out_of_scope(request, Policy, pk, "policy")
+        visible = selectors.visible_versions(request.user).filter(policy=policy)
+        ids = [request.GET.get("a", ""), request.GET.get("b", "")]
+        if not all(i.isdigit() for i in ids):
+            raise Http404
+        found = {
+            v.pk: v for v in visible.filter(pk__in=[int(i) for i in ids]).prefetch_related("attachments")
+        }
+        if len(set(ids)) == 1 or len(found) != len({int(i) for i in ids}):
+            raise Http404
+        old, new = sorted((found[int(i)] for i in ids), key=lambda v: (v.major, v.minor))
+        return render(
+            request,
+            "policies/compare.html",
+            {
+                "policy": policy,
+                "old": old,
+                "new": new,
+                "meta_rows": diff.metadata_diff(old, new),
+                "body": diff.line_diff(old.content, new.content),
             },
         )
 
@@ -212,6 +302,8 @@ class VersionDetailView(PermissionRequiredMixin, View):
                 "policy": version.policy,
                 "attachments": version.attachments.select_related("file"),
                 "can_edit": can_edit,
+                "can_verify": request.user.has_perm("policies.verify_integrity"),
+                "integrity_findings": integrity_services.open_findings(version),
                 "upload_form": AttachmentUploadForm(),
                 **version_workflow_context(request.user, version),
             },

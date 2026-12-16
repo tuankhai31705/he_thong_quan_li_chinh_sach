@@ -1,5 +1,5 @@
-# Application image (web + scheduler). Not yet built/run locally: no Docker on the
-# development machine (ADR-020). Verified only when built in CI or on a Docker host.
+# Application image (web + scheduler). Built and smoke-tested in CI (job docker-smoke);
+# not built locally (no Docker on the development machine, ADR-020).
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

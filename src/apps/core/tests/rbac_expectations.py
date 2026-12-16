@@ -169,6 +169,25 @@ EXPECTATIONS = {
         "/distribution/999999/remind/",
         {**dict.fromkeys(ROLES, 403), "AUT": 404, "APP": 404},
     ),
+    "policies:new_version": (
+        "GET",
+        "/policies/{policy}/new-version/",
+        {**dict.fromkeys(ROLES, 403), "AUT": 200},
+    ),
+    "policies:compare": (
+        "GET",
+        "/policies/{policy}/compare/?a=1&b=1",
+        {**dict.fromkeys(ROLES, 404), "AUT": 404, "AUD": 404},
+    ),
+    # Auditor and Approver hold policies.verify_integrity (RBAC_MATRIX); running a check only
+    # appends an integrity record, so these POSTs are intentionally not in WRITE_ENDPOINTS.
+    "integrity:overview": ("GET", "/integrity/", {**dict.fromkeys(ROLES, 403), "APP": 200, "AUD": 200}),
+    "integrity:run_all": ("POST", "/integrity/run/", {**dict.fromkeys(ROLES, 403), "APP": 302, "AUD": 302}),
+    "integrity:verify_version": (
+        "POST",
+        "/versions/{version}/verify/",
+        {**dict.fromkeys(ROLES, 403), "APP": 404, "AUD": 302},
+    ),
     "workflow:transition": (
         "POST",
         "/versions/{version}/workflow/submit-review/",
@@ -199,6 +218,7 @@ WRITE_ENDPOINTS = [
     "/policies/categories/{category}/edit/",
     "/policies/categories/{category}/status/",
     "/policies/{policy}/metadata/",
+    "/policies/{policy}/new-version/",
     "/versions/{version}/edit/",
     "/versions/{version}/attachments/",
     "/attachments/{attachment}/remove/",

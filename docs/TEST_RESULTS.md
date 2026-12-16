@@ -1,6 +1,6 @@
 # TEST_RESULTS – Kết quả kiểm thử
 
-Cập nhật: 2026-12-16 (Phase 6 + chạy PostgreSQL). 79 ca đã thực hiện; các ca còn lại Not Run vì module tương ứng chưa được xây dựng. "Pass (một phần)" = đã chạy và đạt trên phạm vi route hiện có, phải chạy lại khi thêm module; "Pass (biến thể)" = route/quyền thay thế vì module đích chưa có, sẽ chạy lại đúng đặc tả.
+Cập nhật: 2026-12-16 (Phase 7). 91 ca đã thực hiện; các ca còn lại Not Run vì module tương ứng chưa được xây dựng. "Pass (một phần)" = đã chạy và đạt trên phạm vi route hiện có, phải chạy lại khi thêm module; "Pass (biến thể)" = route/quyền thay thế vì module đích chưa có, sẽ chạy lại đúng đặc tả.
 
 Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (SQLite/PostgreSQL CI/thủ công), lệnh hoặc tên test, minh chứng và ngày (TEST_PLAN §7). Bảng này được cập nhật bằng `scripts/test_report.py` từ JUnit XML khi có.
 
@@ -8,7 +8,7 @@ Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (S
 
 | Tổng | Pass | Fail | Not Run |
 |---|---|---|---|
-| 133 | 79 (gồm các ca "một phần", "biến thể"; TC-AL-07, TC-VC-07 và ca dùng trigger SQLite chỉ chạy trên SQLite) | 0 | 54 |
+| 133 | 91 (gồm các ca "một phần", "biến thể"; TC-AL-07, TC-VC-07 và ca dùng trigger SQLite chỉ chạy trên SQLite) | 0 | 42 |
 
 ## Sổ kết quả
 
@@ -84,20 +84,20 @@ Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (S
 | TC-PB-14 | Thay thế và không chuyển xác nhận | A | SQLite (Win, Py 3.14.5) | v1 SUPERSEDED, recipient PENDING của v1 CANCELLED, ack v1 giữ nguyên, v2 có recipient PENDING mới (v2 dựng trực tiếp vì T16 ở Phase 7). Biến thể: bản v2 dựng trực tiếp vì T16 (tạo phiên bản mới) thuộc Phase 7 | Pass (biến thể) | `apps/distribution/tests/test_distribution.py::test_new_version_supersedes_and_acks_do_not_carry_over` | 2026-12-16 |
 | TC-PB-15 | Lỗi gửi email | A | SQLite (Win, Py 3.14.5) | Backend email ném lỗi: ban hành vẫn thành công, audit NOTIFICATION_FAILED, `email_error` ghi tên lỗi | Pass | `apps/distribution/tests/test_distribution.py::test_email_failure_does_not_block_publication` | 2026-12-16 |
 | TC-PB-16 | Lịch sử phân phối và xác nhận | A | SQLite (Win, Py 3.14.5) | S14 chỉ có bản ghi của chính mình; S12 có lịch sử đối tượng phân phối; thêm đối tượng sau ban hành, owner khác 404, nhân viên 403 | Pass | `apps/distribution/tests/test_distribution.py::test_history_screens`, `::test_add_targets_after_publication_and_scope_rules` | 2026-12-16 |
-| TC-VC-01 | Tạo phiên bản mới | A | — | — | Not Run | — | — |
-| TC-VC-02 | Đã có bản đang soạn | A | — | — | Not Run | — | — |
-| TC-VC-03 | Bản hiện hành giữ hiệu lực | A | — | — | Not Run | — | — |
-| TC-VC-04 | Xem bản cũ | A | — | — | Not Run | — | — |
-| TC-VC-05 | So sánh phiên bản | A | — | — | Not Run | — | — |
-| TC-VC-06 | Sửa bản đã ban hành qua chức năng | A | — | — | Not Run | — | — |
+| TC-VC-01 | Tạo bản mới | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | 1.0 → 1.1 (MINOR) → 2.0 (MAJOR); nháp mới sao chép nội dung + liên kết tệp đính kèm, `based_on` trỏ bản hiện hành, hash tính lại, audit `VERSION_CREATED` | Pass | `apps/policies/tests/test_versions.py::test_minor_then_major_numbering, ::test_new_version_copies_content_and_attachments, ::test_new_version_http_flow` | 2026-12-16 |
+| TC-VC-02 | Đã có bản đang soạn | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Lần tạo thứ hai → `IN_PROGRESS_EXISTS`, kể cả khi bản đang xử lý ở APPROVED | Pass | `apps/policies/tests/test_versions.py::test_only_one_in_progress_version, ::test_in_progress_blocks_even_when_approved` | 2026-12-16 |
+| TC-VC-03 | Bản hiện hành giữ hiệu lực | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Trong lúc có bản nháp, `current_version` và trạng thái EFFECTIVE không đổi | Pass | `apps/policies/tests/test_versions.py::test_current_version_stays_effective_while_draft_in_progress` | 2026-12-16 |
+| TC-VC-04 | Xem bản cũ | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Bản SUPERSEDED xem được, hiển thị "chỉ đọc", không sửa được | Pass | `apps/policies/tests/test_versions.py::test_superseded_version_is_readable_and_read_only` | 2026-12-16 |
+| TC-VC-05 | So sánh | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Diff theo dòng (số thay đổi, thêm/xóa) và khác biệt metadata; so sánh chỉ cho 2 bản khác nhau, cùng chính sách, trong phạm vi xem (còn lại 404) | Pass | `apps/policies/tests/test_versions.py::test_diff_counts_changes_and_metadata, ::test_compare_view_rules` | 2026-12-16 |
+| TC-VC-06 | Sửa bản đã ban hành | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Service từ chối, trang sửa chuyển hướng, nội dung không đổi | Pass | `apps/policies/tests/test_versions.py::test_editing_effective_version_is_rejected` | 2026-12-16 |
 | TC-VC-07 | Trigger chặn UPDATE nội dung | A | SQLite (Win, Py 3.14.5) | Từ PENDING_REVIEW/REVIEWED/PENDING_APPROVAL/REJECTED mọi cột nội dung bị chặn (ORM và SQL thô); REVISION_REQUIRED sửa được; cột phê duyệt chỉ đổi khi PENDING_APPROVAL→APPROVED; reviewed_hash đúng quy tắc; tệp đính kèm bị chặn thêm/gỡ sau khi nộp. **Chỉ SQLite**; trigger PostgreSQL Not Run | Pass (SQLite) | `apps/policies/tests/test_integrity_db.py::test_content_frozen_once_submitted`, `::test_raw_sql_cannot_change_frozen_content`, `::test_approval_columns_change_only_on_approval`, `::test_reviewed_hash_rules`, `::test_attachment_changes_blocked_after_submission` | 2026-12-16 |
 | TC-VC-08 | Canonical hash ổn định | A | SQLite (Win, Py 3.14.5) | NFC/NFD, CRLF/LF + khoảng trắng cuối, thứ tự tệp đính kèm cho cùng hash; đổi 1 ký tự hoặc thêm tệp thì hash khác | Pass | `apps/policies/tests/test_integrity_db.py::test_canonical_hash_is_stable_and_sensitive` | 2026-12-16 |
-| TC-VC-09 | Kiểm tra toàn vẹn sạch | A | — | — | Not Run | — | — |
-| TC-VC-10 | Phát hiện sửa nội dung | A | — | — | Not Run | — | — |
-| TC-VC-11 | Phát hiện sửa tệp | A | — | — | Not Run | — | — |
-| TC-VC-12 | Phát hiện sửa hash + chữ ký | A | — | — | Not Run | — | — |
-| TC-VC-13 | Chỉ 1 EFFECTIVE | A | — | — | Not Run | — | — |
-| TC-VC-14 | Sửa đồng thời bản nháp | A | — | — | Not Run | — | — |
+| TC-VC-09 | Kiểm tra sạch | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Không có finding; audit `INTEGRITY_CHECK_RUN`; không có `INTEGRITY_MISMATCH` | Pass | `apps/integrity/tests/test_integrity.py::test_clean_data_has_no_findings` | 2026-12-16 |
+| TC-VC-10 | Sửa nội dung | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Phát hiện `CONTENT_HASH`, audit `INTEGRITY_MISMATCH` (FAILURE), thông báo Admin + người có quyền, banner | Pass | `apps/integrity/tests/test_integrity.py::test_tampered_content_detected, ::test_views_and_banner` | 2026-12-16 |
+| TC-VC-11 | Sửa tệp | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Tệp bị sửa hoặc mất → `FILE_HASH` | Pass | `apps/integrity/tests/test_integrity.py::test_tampered_stored_file_detected` | 2026-12-16 |
+| TC-VC-12 | Sửa hash + chữ ký | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Sửa đồng thời nội dung, content_hash, approved_hash → chỉ chữ ký HMAC lộ ra (`APPROVAL_SIGNATURE`); sửa bản ghi quyết định cũng bị phát hiện | Pass | `apps/integrity/tests/test_integrity.py::test_tampered_hash_and_approval_signature, ::test_tampered_decision_record_detected` | 2026-12-16 |
+| TC-VC-13 | Chỉ 1 EFFECTIVE | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Ràng buộc DB `uq_one_effective_per_policy`: bản đang xử lý thứ hai và bản EFFECTIVE thứ hai của cùng chính sách bị DB từ chối | Pass | `apps/policies/tests/test_integrity_db.py::test_one_effective_and_one_in_progress_per_policy` | 2026-12-16 |
+| TC-VC-14 | Sửa đồng thời bản nháp | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Khóa lạc quan: lần lưu thứ hai với `lock_version` cũ → `STALE_LOCK`. **Chỉ kiểm tuần tự**, chưa có test hai luồng thật | Pass (một phần) | `apps/policies/tests/test_versions.py::test_concurrent_save_gets_stale_lock` | 2026-12-16 |
 | TC-VC-15 | Ban hành đồng thời | A, PG | PostgreSQL 16.9 (Win, portable) | 3 luồng cùng ban hành: đúng 1 thắng, 1 PolicyPublication, bản EFFECTIVE. Bỏ `select_for_update` thì test thất bại (đã thử) | Pass | `apps/workflow/tests/concurrency/test_concurrency.py::test_concurrent_publication_creates_one_publication` | 2026-12-16 |
 | TC-RV-01 | Chu kỳ và ngày rà soát | A | — | — | Not Run | — | — |
 | TC-RV-02 | Sắp đến hạn (biên) | A | — | — | Not Run | — | — |
@@ -219,7 +219,8 @@ Kết quả và phát hiện: `docs/REVIEW_PHASE6.md`. Sau khắc phục: **212 
 - Hai run trước (#1 `070180b`, #2 `0ec26b2`): `test-postgres` **thất bại**, các job còn lại thành công. Phù hợp với BUG-015 (migration không chạy được trên PostgreSQL) đã được tìm thấy độc lập ở máy phát triển; CI trước đây có bắt lỗi này nhưng chưa ai xem.
 - Giới hạn: số lượng test, độ bao phủ và log chi tiết **không đọc được** (tệp artifact/log cần đăng nhập GitHub) nên chỉ biết kết luận `success`, không có số liệu từ CI. CI dùng Python 3.13, máy phát triển dùng 3.14.5.
 - Docker: chỉ **build image** và **kiểm tra cú pháp compose** đã chạy. Chưa có bằng chứng `compose up`, migrate trong container, gunicorn, nginx/TLS, scheduler, volume. Máy phát triển không có Docker.
-- Đã thêm job `docker-smoke` vào `.github/workflows/ci.yml` (chưa được đẩy lên GitHub, chưa chạy): dựng cả stack với khóa ngẫu nhiên dùng một lần và chứng chỉ tự ký; kiểm tra healthcheck, chuyển hướng 80→443, header bảo mật, tệp tĩnh qua nginx, `check --deploy`, `create_admin`, `verify_audit_chain`, `run_effective_transitions`, scheduler chạy không lỗi. Kết quả chỉ được ghi vào đây sau khi job thực sự chạy.
+- **Run #4, commit `12f8717` "push docker": cả 5 job `success`**, gồm job mới `docker-smoke` chạy thật stack Docker Compose trên runner Ubuntu (db PostgreSQL 16, web/gunicorn với `config.settings.prod`, scheduler, nginx/TLS) bằng khóa ngẫu nhiên dùng một lần và chứng chỉ tự ký. Các bước đều đạt: build + khởi động; web healthy (migrate + collectstatic trong entrypoint chạy được); `http://` → 301; `https://…/healthz` 200; trang đăng nhập 200 kèm HSTS, CSP, `X-Content-Type-Options: nosniff`; tệp CSS tĩnh phục vụ được qua nginx; `/media/…` không truy cập được; `check --deploy --fail-level WARNING` sạch; `makemigrations --check` không thay đổi; `create_admin`; `verify_audit_chain`; `run_effective_transitions`; scheduler chạy 30 giây không có `traceback`/`failed` trong log.
+- Giới hạn của `docker-smoke`: là kiểm tra khói, không phải kiểm thử chức năng trong container. **Chưa kiểm:** đăng nhập và luồng nghiệp vụ qua nginx, giới hạn tần suất đăng nhập của nginx, tải tệp lên volume chỉ-ghi-cho-isplm, khởi động lại/giữ dữ liệu qua `down`/`up` (volume), sao lưu/khôi phục, SMTP thật, hiệu năng. Số lượng test trong CI vẫn không đọc được (cần đăng nhập GitHub).
 
 ## Lỗi phát hiện
 
@@ -241,3 +242,12 @@ Kết quả và phát hiện: `docs/REVIEW_PHASE6.md`. Sau khắc phục: **212 
 | BUG-014 | review Phase 6 (F-4) | Nhắc nhở thủ công không giới hạn tần suất (có thể spam người nhận) | Low | Đã sửa 2026-12-16 + test |
 | BUG-015 | chạy PostgreSQL lần đầu | Migration `audit/0002` và `policies/0002`: `RAISE EXCEPTION 'table % …'` trong hàm PL/pgSQL có ký tự `%` chưa nhân đôi ⇒ psycopg 3 báo `incomplete placeholder`, **không thể migrate trên PostgreSQL** (SQLite không chạy nhánh này) | High | Đã sửa 2026-12-16 (`%%`), kiểm bằng migrate từ DB trống + toàn bộ suite trên PostgreSQL |
 | BUG-016 | chạy PostgreSQL lần đầu | Test dùng `DROP TRIGGER` kiểu SQLite; test scheduler đóng kết nối của transaction test | Low (mã test) | Đã sửa: helper `core/tests/triggers.py` theo DBMS; scheduler test vô hiệu hóa `close_old_connections` |
+| BUG-017 | Phase 7 trên PostgreSQL | `create_new_version`: `select_for_update` + `select_related("current_version")` (FK nullable ⇒ outer join) → `NotSupportedError` trên PostgreSQL, SQLite không phát hiện | High (trên PostgreSQL) | Đã sửa 2026-12-16 (`of=("self",)`) + 10 test đạt trên PostgreSQL |
+
+
+## Phase 7 – Module 05 Quản lý phiên bản (2026-12-16)
+
+- Môi trường: Windows 11, Python 3.14.5. Lệnh: `pytest -q` (SQLite) và `DATABASE_URL=postgres://…@127.0.0.1:5433/isplm_test pytest -q` (PostgreSQL 16.9 portable).
+- Kết quả: **SQLite 239 passed, 4 skipped (postgres_only)**; coverage 95% (đo trước khi tách một test, 238 passed lúc đó). **PostgreSQL: 243 passed, 0 skipped**, chạy thành hai nhóm thư mục do giới hạn thời gian lệnh: `apps/policies apps/integrity apps/core` = 112 passed (chạy sau khi tách test, cuối cùng) và `apps/workflow apps/distribution apps/audit apps/accounts apps/notifications` = 131 passed. `pip-audit -r requirements/base.txt`: không có lỗ hổng. ruff sạch, bandit 0 vấn đề, `makemigrations --check` không đổi.
+- Lỗi chỉ lộ trên PostgreSQL (BUG-017): `select_for_update()` kết hợp `select_related("current_version")` (khóa ngoại cho phép NULL ⇒ outer join) gây `FOR UPDATE cannot be applied to the nullable side of an outer join`; SQLite không khóa hàng nên không thấy. Đã sửa bằng `of=("self",)`; 10 test thất bại trên PostgreSQL trước khi sửa, đạt sau khi sửa.
+- Chưa kiểm: duyệt giao diện diff/banner bằng trình duyệt thật, test hai luồng cho TC-VC-14, trigger append-only của `integrity_*` trên PostgreSQL chỉ được kiểm qua suite PostgreSQL ở trên (test `test_runs_and_findings_are_append_only`).

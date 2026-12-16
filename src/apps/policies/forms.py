@@ -141,3 +141,13 @@ class PolicyFilterForm(forms.Form):
     department = forms.CharField(required=False, max_length=20)
     classification = forms.CharField(required=False, max_length=20)
     sort = forms.CharField(required=False, max_length=20)
+
+
+class NewVersionForm(forms.Form):
+    change_type = forms.ChoiceField(
+        label="Loại thay đổi",
+        choices=[("MINOR", "Điều chỉnh nhỏ (x.y → x.y+1)"), ("MAJOR", "Thay đổi lớn (x.y → x+1.0)")],
+    )
+    change_reason = forms.CharField(
+        label="Lý do thay đổi", max_length=2000, widget=forms.Textarea(attrs={"rows": 4})
+    )

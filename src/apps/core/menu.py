@@ -25,6 +25,7 @@ MENU = [
     MenuItem("Chờ thẩm định", "workflow:review_queue", "search", "workflow.perform_review"),
     MenuItem("Chờ phê duyệt", "workflow:approval_queue", "patch-check", "workflow.approve_version"),
     MenuItem("Ban hành", "distribution:publish_queue", "megaphone", "workflow.publish_version"),
+    MenuItem("Toàn vẹn", "integrity:overview", "shield-check", "policies.verify_integrity"),
     MenuItem("Lịch rà soát", "reviews:schedule", "calendar-check", "reviews.view_review_schedule"),
     MenuItem("Báo cáo", "reports:index", "bar-chart", "reports.view_reports"),
     MenuItem("Nhật ký kiểm toán", "audit:log_list", "shield-lock", None),

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Kiểm tra toàn vẹn{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Kiểm tra toàn vẹn</h1>
+  <form method="post" action="{% url 'integrity:run_all' %}">{% csrf_token %}<button class="btn btn-primary" type="submit">Kiểm tra toàn bộ phiên bản</button></form>
+</div>
+<p class="small text-body-secondary">Tính lại mã băm nội dung, mã băm tệp đính kèm và chữ ký phê duyệt rồi so với giá trị đã lưu. Hệ thống cũng tự chạy mỗi ngày.</p>
+{% if latest and findings %}
+<div class="alert alert-danger" role="alert"><strong>Lần kiểm tra gần nhất phát hiện {{ latest.mismatch_count }} sai lệch.</strong></div>
+<div class="card mb-4"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Phiên bản</th><th>Loại</th><th>Chi tiết</th></tr></thead>
+  <tbody>{% for f in findings %}
+    <tr><td><a href="{% url 'policies:version_detail' f.version.pk %}">{{ f.version.policy.code }} v{{ f.version.label }}</a></td><td>{{ f.get_kind_display }}</td><td>{{ f.detail }}</td></tr>
+  {% endfor %}</tbody></table></div></div>
+{% endif %}
+<h2 class="h6">Lịch sử kiểm tra</h2>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Thời điểm</th><th>Phạm vi</th><th>Người chạy</th><th>Đã kiểm tra</th><th>Sai lệch</th></tr></thead>
+  <tbody>{% for r in runs %}
+    <tr><td>{{ r.started_at|date:"d/m/Y H:i" }}</td>
+      <td>{% if r.version %}{{ r.version.policy.code }} v{{ r.version.label }}{% else %}Toàn bộ{% endif %}{% if r.scheduled %} <span class="badge text-bg-light border">tự động</span>{% endif %}</td>
+      <td>{{ r.run_by.full_name|default:r.run_by.username }}</td><td>{{ r.versions_checked }}</td>
+      <td>{% if r.mismatch_count %}<span class="badge text-bg-danger">{{ r.mismatch_count }}</span>{% else %}0{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5" class="text-center text-body-secondary py-4">Chưa có lần kiểm tra nào.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

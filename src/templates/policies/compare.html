@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}So sánh {{ policy.code }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'policies:detail' policy.pk %}">{{ policy.code }}</a></li><li class="breadcrumb-item active" aria-current="page">So sánh</li></ol></nav>
+<h1 class="h4">So sánh phiên bản {{ old.label }} → {{ new.label }}</h1>
+<p><span class="badge text-bg-success">+{{ body.added }} dòng thêm</span> <span class="badge text-bg-danger">−{{ body.removed }} dòng xóa</span> <span class="badge text-bg-secondary">{{ body.changes }} đoạn thay đổi</span></p>
+<div class="card mb-3"><div class="card-body">
+  <h2 class="h6">Thông tin</h2>
+  <table class="table table-sm mb-0"><thead><tr><th scope="col">Trường</th><th scope="col">{{ old.label }}</th><th scope="col">{{ new.label }}</th></tr></thead><tbody>
+  {% for m in meta_rows %}<tr{% if m.changed %} class="table-warning"{% endif %}><th scope="row">{{ m.label }}{% if m.changed %} <span class="badge text-bg-warning">khác</span>{% endif %}</th><td>{{ m.old|linebreaksbr }}</td><td>{{ m.new|linebreaksbr }}</td></tr>{% endfor %}
+  </tbody></table>
+</div></div>
+<div class="card"><div class="card-body">
+  <h2 class="h6">Nội dung</h2>
+  {% if body.identical %}<p class="text-body-secondary mb-0">Nội dung giống hệt nhau.</p>{% else %}
+  <pre class="mb-0 diff">{% for kind, text in body.rows %}{% if kind == "add" %}<span class="diff-add">+ {{ text }}</span>
+{% elif kind == "del" %}<span class="diff-del">− {{ text }}</span>
+{% elif kind == "gap" %}<span class="diff-gap">… {{ text }} dòng không đổi …</span>
+{% else %}<span>  {{ text }}</span>
+{% endif %}{% endfor %}</pre>{% endif %}
+</div></div>
+{% endblock %}

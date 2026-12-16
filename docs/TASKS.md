@@ -77,10 +77,10 @@ Cập nhật: 2026-12-16. Trạng thái: `[ ]` chưa làm · `[~]` đang làm ·
 - [x] T6.05 Command `run_effective_transitions`; test 3.3.3
 
 ## Phase 7 – M05
-- [ ] T7.01 Tạo phiên bản mới, đánh số, lý do thay đổi
-- [ ] T7.02 Xem bản cũ, diff
-- [ ] T7.03 HMAC approval, verify integrity (UI + command), cảnh báo
-- [ ] T7.04 Trigger DB bất biến nội dung; test 3.3.4
+- [x] T7.01 Tạo phiên bản mới, đánh số, lý do thay đổi
+- [x] T7.02 Xem bản cũ, diff
+- [x] T7.03 HMAC approval, verify integrity (UI + command), cảnh báo
+- [x] T7.04 Trigger DB bất biến nội dung; test 3.3.4
 
 ## Phase 8 – M06
 - [ ] T8.01 Chu kỳ, ngày rà soát, danh sách sắp đến hạn/quá hạn, nhắc hạn
