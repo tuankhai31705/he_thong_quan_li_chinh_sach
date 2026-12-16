@@ -223,3 +223,22 @@ def test_attachment_upload_still_blocked_on_effective(effective, author1):
     assert (
         r.status_code in (302, 403, 409) and not PolicyAttachment.objects.filter(version=effective).exists()
     )
+
+
+def test_line_diff_is_bounded_on_repetitive_documents():
+    """Review finding R-01: exact difflib matching was quadratic (10k two-symbol lines ≈ 17 s)."""
+    import random
+    import time
+
+    from apps.policies.diff import MAX_DIFF_LINES, line_diff
+
+    rng = random.Random(1)
+    a = "\n".join(rng.choice("ab") for _ in range(20_000))
+    b = "\n".join(rng.choice("ab") for _ in range(20_000))
+    start = time.perf_counter()
+    result = line_diff(a, b)
+    assert time.perf_counter() - start < 3 and result["changes"] > 0 and not result["too_large"]
+    huge = "\n".join("x" for _ in range(MAX_DIFF_LINES + 1))
+    assert line_diff(huge, "y")["too_large"] is True
+    small = line_diff("a\nb\nc", "a\nB\nc")  # small documents keep the exact algorithm
+    assert (small["added"], small["removed"]) == (1, 1)

@@ -34,6 +34,7 @@ from .models import (
     StoredFile,
     VersionStatus,
 )
+from .rendering import has_pathological_block
 
 User = get_user_model()
 
@@ -58,6 +59,15 @@ def _rehash(version) -> None:
     version.save(update_fields=["content_hash", "updated_at"])
 
 
+def _check_renderable(content) -> None:
+    """Review finding R-02: refuse Markdown that would make the renderer quadratic (CPU DoS)."""
+    if content is not None and has_pathological_block(content):
+        _deny(
+            ErrorCode.VALIDATION_ERROR,
+            "Nội dung có quá nhiều liên kết/dấu ngoặc vuông trong một đoạn hoặc toàn văn; hãy rút gọn.",
+        )
+
+
 def _validate_scope(applies_to_all: bool, departments) -> None:
     if not applies_to_all and not list(departments):
         _deny(ErrorCode.VALIDATION_ERROR, "Chọn ít nhất một phòng ban áp dụng hoặc áp dụng toàn tổ chức.")
@@ -72,6 +82,7 @@ def create_policy(actor, data: dict, *, meta=None) -> PolicyVersion:
     classification. The creator is the initial owner."""
     try:
         require_perm(actor, "policies.add_policy")
+        _check_renderable(data.get("content"))
         _validate_scope(data["applies_to_all"], data.get("scope_departments", []))
         if not data["category"].is_active:
             _deny(ErrorCode.VALIDATION_ERROR, "Danh mục đã ngừng sử dụng.")
@@ -177,6 +188,7 @@ def save_draft(actor, version, data: dict, lock_version: int, *, meta=None) -> P
                 ErrorCode.STALE_LOCK,
                 "Bản nháp đã được người khác cập nhật. Hãy tải lại trang và áp dụng lại thay đổi.",
             )
+        _check_renderable(data.get("content"))
         changed = [f for f in CONTENT_FIELDS if f in data and getattr(locked, f) != data[f]]
         for f in changed:
             setattr(locked, f, data[f])

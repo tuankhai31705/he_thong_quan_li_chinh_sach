@@ -215,3 +215,6 @@ Chu kỳ/ngày rà soát, danh sách đến hạn/quá hạn, nhiệm vụ & k�
 ## Phiên 14 – Phase 14 Hoàn thiện (2026-12-16)
 - USER_GUIDE, DEMO_SCENARIO (16 bước + 6 tình huống, có test tự động), DEPLOYMENT_GUIDE (demo + cài sạch), README cập nhật. Cài lại từ thư mục trống: pass (334 passed trên SQLite; 338 passed trên PostgreSQL ở cây làm việc).
 - Mọi phase 0–14 đã thực hiện; còn mở: đo lại NFR-PERF (Locust/Docker), TC-NFR-05/09, chạy Docker Compose cục bộ, thao tác bằng trình duyệt thật, F-11, ASVS từng yêu cầu, tách vai trò DB, gitleaks.
+
+## Phiên 15 – Review độc lập Phase 7–14 (2026-12-16)
+- Kết luận CONDITIONAL PASS (docs/REVIEW_PHASE7_14.md): 1 High + 2 Medium + 3 Low đã sửa và có test hồi quy; còn mở R-06 (checkpoint ngoài máy chủ), R-07 (NFR-PERF), kiểm thử trình duyệt, F-11. SQLite 354 passed/4 skipped, PostgreSQL 358 passed.

@@ -1,6 +1,9 @@
 import uuid
 
+from urllib.parse import unquote
+
 from django.conf import settings
+from django.http import HttpResponseBadRequest
 
 from .request_meta import current_request_id
 
@@ -21,6 +24,20 @@ class RequestIDMiddleware:
             current_request_id.reset(token)
         response["X-Request-ID"] = request_id
         return response
+
+
+class NullByteMiddleware:
+    """Reject NUL bytes in the path or query string with 400 (review finding R-04): PostgreSQL cannot
+    store them, so a raw `?q=%00` reaching an ORM filter ended in HTTP 500."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        raw = request.META.get("QUERY_STRING", "") + request.META.get("PATH_INFO", "")
+        if chr(0) in unquote(raw) or "%00" in raw.lower():
+            return HttpResponseBadRequest("Yêu cầu không hợp lệ.", content_type="text/plain; charset=utf-8")
+        return self.get_response(request)
 
 
 class SecurityHeadersMiddleware:

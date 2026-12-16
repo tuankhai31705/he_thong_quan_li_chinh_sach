@@ -12,12 +12,20 @@ MEDIA="${PRIVATE_MEDIA_ROOT:-var/private_media}"
 CHECKPOINTS="${AUDIT_CHECKPOINT_DIR:-var/audit_checkpoints}"
 PG_DUMP="${PG_BIN:+$PG_BIN/}pg_dump"
 
+# Keep the password off the command line (visible in `ps`/Task Manager): split it into PGPASSWORD.
+DB_URI="$DATABASE_URL"
+if [[ "$DATABASE_URL" =~ ^(postgres(ql)?://[^:/@]+):([^@]*)@(.*)$ ]]; then
+  PGPASSWORD="$(printf '%b' "${BASH_REMATCH[3]//%/\\x}")"
+  export PGPASSWORD
+  DB_URI="${BASH_REMATCH[1]}@${BASH_REMATCH[4]}"
+fi
+
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
 dest="$ROOT/daily-$stamp"
 umask 077
 mkdir -p "$dest"
 
-"$PG_DUMP" -Fc --no-owner --dbname="$DATABASE_URL" --file="$dest/db.dump"
+"$PG_DUMP" -Fc --no-owner --dbname="$DB_URI" --file="$dest/db.dump"
 if [ -d "$MEDIA" ]; then tar -C "$MEDIA" -czf "$dest/media.tar.gz" .; else tar -czf "$dest/media.tar.gz" -T /dev/null; fi
 if [ -d "$CHECKPOINTS" ]; then tar -C "$CHECKPOINTS" -czf "$dest/audit_checkpoints.tar.gz" .; else tar -czf "$dest/audit_checkpoints.tar.gz" -T /dev/null; fi
 (cd "$dest" && sha256sum db.dump media.tar.gz audit_checkpoints.tar.gz > SHA256SUMS)

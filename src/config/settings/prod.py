@@ -3,7 +3,7 @@
 from apps.core.settings_checks import validate_production_settings
 
 from .base import *  # noqa: F403
-from .base import APPROVAL_HMAC_KEY, AUDIT_HMAC_KEY, SECRET_KEY, env
+from .base import APPROVAL_HMAC_KEY, AUDIT_HMAC_KEY, DEMO_DATA_ENABLED, SECRET_KEY, env
 
 DEBUG = env.bool("DEBUG", default=False)
 
@@ -27,6 +27,7 @@ STORAGES = {
 
 validate_production_settings(
     debug=DEBUG,
+    demo_enabled=DEMO_DATA_ENABLED,
     allowed_hosts=ALLOWED_HOSTS,
     secrets_by_name={
         "DJANGO_SECRET_KEY": SECRET_KEY,

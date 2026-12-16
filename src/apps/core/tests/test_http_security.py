@@ -100,6 +100,7 @@ GOOD = "a" * 60
     "kwargs",
     [
         {"debug": True},
+        {"demo_enabled": True},  # review finding R-03
         {"allowed_hosts": []},
         {"allowed_hosts": ["*"]},
         {
@@ -161,3 +162,10 @@ def test_check_deploy_has_no_warnings_with_prod_settings(tmp_path):
         timeout=120,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_nul_byte_in_query_or_path_gets_400_not_500(client):
+    """Review finding R-04: `?q=%00` made PostgreSQL raise and the user list answered 500."""
+    for url in ("/accounts/login/?next=%00", "/policies/?q=%00x", "/admin-panel/users/?q=a%00b"):
+        r = client.get(url)
+        assert r.status_code == 400, url

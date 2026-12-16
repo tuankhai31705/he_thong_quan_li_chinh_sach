@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### Security / Fixed (Review độc lập Phase 7–14, 2026-12-16 – docs/REVIEW_PHASE7_14.md)
+- R-02 (High): Markdown quadratic DoS – giới hạn liên kết/dấu ngoặc, hiển thị thô khi vượt, service từ chối lưu. R-01: giới hạn difflib. R-03: production từ chối `DEMO_DATA_ENABLED`. R-04: NUL byte → 400. R-05: backup/restore không đưa mật khẩu lên dòng lệnh. R-08/R-09: test `seed_load`, cập nhật PROJECT_PLAN/README.
+
 ### Added (Phase 14 – Hoàn thiện, 2026-12-16)
 - USER_GUIDE theo 6 vai trò; DEMO_SCENARIO 16 bước + 6 tình huống an toàn + dự phòng; test tự động `test_demo_scenario.py`, `test_demo_safety.py`.
 - DEPLOYMENT_GUIDE: dữ liệu demo và kết quả cài lại từ môi trường sạch; README cập nhật trạng thái.

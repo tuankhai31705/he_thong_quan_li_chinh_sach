@@ -426,3 +426,26 @@ def test_markdown_preview_requires_permission_and_post(emp_hr, author1):
     assert _client(author1).get("/markdown/preview/").status_code == 405
     r = _client(author1).post("/markdown/preview/", {"text": "**đậm**"})
     assert r.status_code == 200 and "<strong>đậm</strong>" in r.content.decode()
+
+
+def test_markdown_with_pathological_link_density_is_refused_and_rendered_safely(author1, make_policy):
+    """Review finding R-02: Python-Markdown is quadratic on dense inline links (14 KB ≈ 10 s)."""
+    import time
+
+    from apps.core.exceptions import BusinessRuleViolation
+    from apps.policies.rendering import render_markdown
+
+    version = make_policy()
+    bomb = "[a](b) " * 3000
+    with pytest.raises(BusinessRuleViolation) as exc:
+        services.save_draft(
+            author1,
+            version,
+            {"title": "x", "purpose": "p", "scope_text": "s", "content": bomb, "classification": "INTERNAL"},
+            version.lock_version,
+        )
+    assert exc.value.code == "VALIDATION_ERROR"
+    start = time.perf_counter()
+    html = render_markdown(bomb * 5)  # content that is already stored must still render quickly and safely
+    assert time.perf_counter() - start < 2 and html.startswith("<pre>") and "<a " not in html
+    assert "<a " in render_markdown("Xem [chính sách](https://example.org/a).")

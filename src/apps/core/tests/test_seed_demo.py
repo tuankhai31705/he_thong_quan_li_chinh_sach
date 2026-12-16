@@ -87,3 +87,26 @@ def test_employee_does_not_see_confidential_policy_of_another_department(seeded)
     client.force_login(User.objects.get(username="demo_emp_hr1"))
     confidential = Policy.objects.get(code="POL-103")
     assert client.get(f"/policies/{confidential.pk}/").status_code == 404
+
+
+def test_seed_load_builds_a_consistent_data_set_and_is_guarded(settings):
+    """Review finding R-08: seed_load had 0% coverage."""
+    from apps.audit.verification import run_verification
+    from apps.integrity.services import run_integrity_check
+    from apps.policies.models import PolicyVersion
+
+    settings.DEBUG = False
+    settings.DEMO_DATA_ENABLED = False
+    with pytest.raises(CommandError):
+        call_command("seed_load", stdout=StringIO())
+    settings.DEMO_DATA_ENABLED = True
+    out = StringIO()
+    call_command("seed_load", users=30, policies=6, versions=12, audit=40, stdout=out)
+    assert User.objects.filter(username__startswith="load").count() == 30
+    assert PolicyVersion.objects.count() == 12
+    assert PolicyVersion.objects.filter(status="EFFECTIVE").count() == 3
+    assert run_verification().ok
+    auditor = User.objects.filter(groups__name="Auditor").first()
+    assert run_integrity_check(auditor).mismatch_count == 0
+    with pytest.raises(CommandError):
+        call_command("seed_load", stdout=StringIO())

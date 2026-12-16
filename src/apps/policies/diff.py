@@ -6,6 +6,8 @@ from __future__ import annotations
 import difflib
 
 CONTEXT_LINES = 3
+EXACT_DIFF_LINES = 2000  # above this, difflib's popularity heuristic keeps the cost near-linear
+MAX_DIFF_LINES = 100_000  # beyond this the comparison is refused (CPU guard)
 LABELS = {
     "title": "Tên chính sách",
     "classification": "Phân loại",
@@ -19,7 +21,10 @@ LABELS = {
 def line_diff(old: str, new: str, context: int = CONTEXT_LINES) -> dict:
     """Rows are (kind, text) with kind in same/add/del/gap; long unchanged runs collapse to a gap."""
     a, b = old.splitlines(), new.splitlines()
-    matcher = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    if max(len(a), len(b)) > MAX_DIFF_LINES:
+        return {"rows": [], "added": 0, "removed": 0, "changes": 0, "identical": False, "too_large": True}
+    # Exact matching is quadratic on repetitive text (a 500 KB document could pin a worker for hours).
+    matcher = difflib.SequenceMatcher(None, a, b, autojunk=max(len(a), len(b)) > EXACT_DIFF_LINES)
     rows: list[tuple[str, str]] = []
     added = removed = blocks = 0
     for tag, i1, i2, j1, j2 in matcher.get_opcodes():
@@ -37,6 +42,7 @@ def line_diff(old: str, new: str, context: int = CONTEXT_LINES) -> dict:
         "removed": removed,
         "changes": blocks,
         "identical": blocks == 0,
+        "too_large": False,
     }
 
 
