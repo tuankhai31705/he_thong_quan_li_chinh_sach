@@ -2,6 +2,7 @@
 
 import csv
 import io
+import re
 from datetime import timedelta
 
 import pytest
@@ -236,3 +237,16 @@ def test_csv_neutralises_formula_titles(world, auditor, author1):
 
 def test_summary_selector_without_scope(hr_emp):
     assert selectors.scope_of(hr_emp) is None
+
+
+def test_dashboard_bars_show_effective_over_total(world, auditor):
+    """QA-01: each bar must match its label ("x hiệu lực / y"): value = effective, max = total."""
+    html = _client(auditor).get("/dashboard/").content.decode()
+    pattern = r'<progress class="w-100" value="(\d+)" max="(\d+)" aria-label="[^"]*hiệu lực trên'
+    shown = sorted((int(v), int(m)) for v, m in re.findall(pattern, html))
+    expected = []
+    for chart in (selectors.by_category(auditor), selectors.by_department(auditor)):
+        eff, other = (s["data"] for s in chart["series"])
+        expected += [(e, max(e + o, 1)) for e, o in zip(eff, other, strict=True)]
+    assert shown and shown == sorted(expected)
+    assert all(v <= m for v, m in shown)

@@ -3,7 +3,7 @@
 {% block content %}
 <h1 class="h4 mb-3">{% if creating %}Tạo tài khoản{% else %}Sửa tài khoản {{ target.username }}{% endif %}</h1>
 <div class="card"><div class="card-body form-medium">
-  {% if creating %}<p class="small text-body-secondary">Tài khoản mới được gán vai trò Employee và phải đổi mật khẩu ở lần đăng nhập đầu tiên.</p>{% endif %}
+  {% if creating %}<p class="small text-body-secondary">Tài khoản mới được gán vai trò Nhân viên và phải đổi mật khẩu ở lần đăng nhập đầu tiên.</p>{% endif %}
   <form method="post" novalidate>
     {% csrf_token %}
     {% include "includes/form_fields.html" %}

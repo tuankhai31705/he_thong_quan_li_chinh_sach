@@ -20,6 +20,14 @@ def bs_field(bound_field):
 
 
 @register.filter
+def role_label(name):
+    """Vietnamese display name of a role (Group name); unknown names are returned unchanged."""
+    from apps.accounts.roles import role_label as label
+
+    return label(name)
+
+
+@register.filter
 def get_item(mapping, key):
     return mapping.get(key, "")
 

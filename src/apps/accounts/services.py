@@ -423,7 +423,7 @@ def assign_roles(actor, target, groups: Iterable[Group], *, meta=None):
         ):
             _deny(
                 ErrorCode.SOD_VIOLATION,
-                "Auditor không được kiêm Policy Author, Policy Reviewer hoặc Policy Approver (SOD-06).",
+                "Kiểm toán viên không được kiêm Tác giả, Người thẩm định hoặc Người phê duyệt (SOD-06).",
             )
         old_names = set(_role_names(user))
         removes_admin = roles.ADMINISTRATOR in old_names and roles.ADMINISTRATOR not in new_names

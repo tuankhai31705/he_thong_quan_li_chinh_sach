@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model, password_validation
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.models import Group, Permission
 
+from . import roles
 from .models import Department
 from .roles import FORBIDDEN_CODENAMES, MANAGED_APP_LABELS
 
@@ -126,6 +127,10 @@ class RoleAssignForm(forms.Form):
         widget=forms.CheckboxSelectMultiple,
         required=False,
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["roles"].label_from_instance = lambda g: roles.role_label(g.name)
 
 
 def managed_permissions():

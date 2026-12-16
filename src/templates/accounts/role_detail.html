@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Vai trò {{ role.name }}{% endblock %}
+{% load ui %}
+{% block title %}Vai trò {{ role.name|role_label }}{% endblock %}
 {% block content %}
-<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'accounts:role_list' %}">Vai trò</a></li><li class="breadcrumb-item active" aria-current="page">{{ role.name }}</li></ol></nav>
-<h1 class="h4 mb-3">Vai trò {{ role.name }}</h1>
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'accounts:role_list' %}">Vai trò</a></li><li class="breadcrumb-item active" aria-current="page">{{ role.name|role_label }}</li></ol></nav>
+<h1 class="h4 mb-3">Vai trò {{ role.name|role_label }} <small class="text-body-secondary fs-6">({{ role.name }})</small></h1>
 <div class="row g-3">
   <div class="col-lg-7"><div class="card"><div class="card-body">
     {% if can_manage %}

@@ -7,6 +7,21 @@ POLICY_APPROVER = "Policy Approver"
 EMPLOYEE = "Employee"
 AUDITOR = "Auditor"
 
+# Display names for the UI. The Group names above stay English: they are code identifiers.
+ROLE_LABELS = {
+    ADMINISTRATOR: "Quản trị viên",
+    POLICY_AUTHOR: "Tác giả chính sách",
+    POLICY_REVIEWER: "Người thẩm định",
+    POLICY_APPROVER: "Người phê duyệt",
+    EMPLOYEE: "Nhân viên",
+    AUDITOR: "Kiểm toán viên",
+}
+
+
+def role_label(name: str) -> str:
+    return ROLE_LABELS.get(name, name)
+
+
 ALL_ROLES = (ADMINISTRATOR, POLICY_AUTHOR, POLICY_REVIEWER, POLICY_APPROVER, EMPLOYEE, AUDITOR)
 
 # SOD-06: Auditor may not be combined with business-writing roles.

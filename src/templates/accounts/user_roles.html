@@ -4,9 +4,9 @@
 <h1 class="h4 mb-3">Vai trò của {{ target.username }}</h1>
 <div class="card"><div class="card-body form-medium">
   <ul class="small text-body-secondary">
-    <li>Vai trò Employee luôn được giữ cho mọi tài khoản.</li>
-    <li>Không được gỡ vai trò của Administrator cuối cùng đang hoạt động.</li>
-    <li>Auditor không kiêm Policy Author / Reviewer / Approver (SOD-06).</li>
+    <li>Vai trò Nhân viên luôn được giữ cho mọi tài khoản.</li>
+    <li>Không được gỡ vai trò Quản trị viên cuối cùng đang hoạt động.</li>
+    <li>Kiểm toán viên không kiêm Tác giả / Người thẩm định / Người phê duyệt (SOD-06).</li>
   </ul>
   <form method="post" novalidate>{% csrf_token %}
     {% include "includes/form_fields.html" %}

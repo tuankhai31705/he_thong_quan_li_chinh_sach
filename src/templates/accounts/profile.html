@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ui %}
 {% block title %}Hồ sơ cá nhân{% endblock %}
 {% block content %}
 <h1 class="h4 mb-3">Hồ sơ cá nhân</h1>
@@ -9,7 +10,7 @@
         <dt class="col-sm-4">Tên đăng nhập</dt><dd class="col-sm-8">{{ user.username }}</dd>
         <dt class="col-sm-4">Email</dt><dd class="col-sm-8">{{ user.email }}</dd>
         <dt class="col-sm-4">Phòng ban</dt><dd class="col-sm-8">{{ user.department|default:"—" }}</dd>
-        <dt class="col-sm-4">Vai trò</dt><dd class="col-sm-8">{% for g in user.groups.all %}<span class="badge text-bg-secondary me-1">{{ g.name }}</span>{% endfor %}</dd>
+        <dt class="col-sm-4">Vai trò</dt><dd class="col-sm-8">{% for g in user.groups.all %}<span class="badge text-bg-secondary me-1">{{ g.name|role_label }}</span>{% endfor %}</dd>
       </dl>
       <p class="small text-body-secondary mt-2 mb-0">Email, phòng ban và vai trò do quản trị viên thay đổi.</p>
     </div></div>

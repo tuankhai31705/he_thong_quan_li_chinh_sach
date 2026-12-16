@@ -64,11 +64,8 @@ class DashboardView(PermissionRequiredMixin, View):
 
 
 def _pairs(chart):
-    top = max(
-        [a + b for a, b in zip(chart["series"][0]["data"], chart["series"][1]["data"], strict=True)] + [1]
-    )
     return [
-        {"label": label, "effective": e, "other": o, "total": e + o, "max": top}
+        {"label": label, "effective": e, "other": o, "total": e + o}
         for label, e, o in zip(
             chart["labels"], chart["series"][0]["data"], chart["series"][1]["data"], strict=True
         )

@@ -25,11 +25,11 @@
 <div class="row g-3">
   <div class="col-lg-6"><div class="card h-100"><div class="card-body"><h2 class="h6">Theo danh mục</h2>
     {% for r in by_category %}<div class="mb-2"><div class="d-flex justify-content-between small"><span>{{ r.label }}</span><span>{{ r.effective }} hiệu lực / {{ r.total }}</span></div>
-      <progress class="w-100" value="{{ r.total }}" max="{{ r.max }}" aria-label="{{ r.label }}: {{ r.total }} chính sách"></progress></div>
+      <progress class="w-100" value="{{ r.effective }}" max="{{ r.total|default:1 }}" aria-label="{{ r.label }}: {{ r.effective }} hiệu lực trên {{ r.total }} chính sách"></progress></div>
     {% empty %}<p class="text-body-secondary small">Chưa có dữ liệu.</p>{% endfor %}</div></div></div>
   <div class="col-lg-6"><div class="card h-100"><div class="card-body"><h2 class="h6">Theo phòng ban phụ trách</h2>
     {% for r in by_department %}<div class="mb-2"><div class="d-flex justify-content-between small"><span>{{ r.label }}</span><span>{{ r.effective }} hiệu lực / {{ r.total }}</span></div>
-      <progress class="w-100" value="{{ r.total }}" max="{{ r.max }}" aria-label="{{ r.label }}: {{ r.total }} chính sách"></progress></div>
+      <progress class="w-100" value="{{ r.effective }}" max="{{ r.total|default:1 }}" aria-label="{{ r.label }}: {{ r.effective }} hiệu lực trên {{ r.total }} chính sách"></progress></div>
     {% empty %}<p class="text-body-secondary small">Chưa có dữ liệu.</p>{% endfor %}</div></div></div>
   {% if ack %}
   <div class="col-lg-6"><div class="card h-100"><div class="card-body"><h2 class="h6">Tỷ lệ xác nhận tiếp nhận</h2>

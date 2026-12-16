@@ -6,6 +6,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 from django.views.generic import TemplateView
 
+from apps.accounts import roles
+
 from .permissions import PermissionRequiredMixin, public_view
 
 logger = logging.getLogger(__name__)
@@ -36,5 +38,5 @@ class HomeView(PermissionRequiredMixin, TemplateView):
         user = self.request.user
         return {
             **super().get_context_data(**kwargs),
-            "user_roles": sorted(user.groups.values_list("name", flat=True)),
+            "user_roles": [roles.role_label(n) for n in sorted(user.groups.values_list("name", flat=True))],
         }
