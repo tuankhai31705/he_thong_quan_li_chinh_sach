@@ -1,0 +1,38 @@
+[project]
+name = "isplm"
+version = "0.1.0"
+description = "Information security policy lifecycle management system"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+pythonpath = ["src"]
+testpaths = ["src"]
+python_files = ["test_*.py", "tests.py"]
+addopts = "-ra --strict-markers"
+markers = [
+    "postgres_only: needs PostgreSQL (row locks, concurrency); skipped and reported Not Run on SQLite",
+    "tc(id): link to a test case ID in docs/TEST_CASES.md",
+]
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["*/migrations/*", "*/tests/*", "src/manage.py", "src/config/wsgi.py", "src/config/asgi.py"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+src = ["src"]
+extend-exclude = ["src/apps/*/migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "DJ", "C4", "SIM"]
+ignore = ["S101"]  # assert is fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"src/**/tests/*.py" = ["S105", "S106", "S311"]
+# Audit log: NULL means "not applicable" and is distinct from "" inside the hashed payload.
+"src/apps/audit/models.py" = ["DJ001"]
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]

@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements/dev.txt
+      - name: Ruff
+        run: ruff check src && ruff format --check src
+      - name: Bandit (application code)
+        run: bandit -c pyproject.toml -r src
+      - name: pip-audit (pinned dependencies)
+        run: pip-audit -r requirements/dev.txt
+
+  test-sqlite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements/dev.txt
+      - name: Tests on SQLite (postgres_only tests are skipped = Not Run)
+        run: pytest --junitxml=junit-sqlite.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: junit-sqlite
+          path: junit-sqlite.xml
+
+  test-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: isplm
+          POSTGRES_USER: isplm
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U isplm"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://isplm:ci-only-password@localhost:5432/isplm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements/dev.txt
+      - name: Tests on PostgreSQL 16 (includes postgres_only)
+        run: pytest --cov --cov-report=term --cov-report=xml --junitxml=junit-postgres.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: junit-postgres
+          path: |
+            junit-postgres.xml
+            coverage.xml
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t isplm:ci .
+      - name: Validate compose file
+        run: |
+          cp .env.example .env
+          docker compose config --quiet

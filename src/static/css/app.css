@@ -1,0 +1,4 @@
+/* Application styles. No inline styles anywhere (CSP style-src 'self'). */
+.demo-banner { background: #ffc107; color: #212529; }
+.nav-link.active { font-weight: 600; background: #e9ecef; border-radius: .375rem; }
+.error-code { font-size: 3rem; font-weight: 700; }

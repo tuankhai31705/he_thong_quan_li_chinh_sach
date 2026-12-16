@@ -1,0 +1,23 @@
+# Runtime dependencies – pinned after install test on 2026-12-16 (Python 3.14.5, Windows).
+# Update: pip install -U <pkg>, run full test suite, then re-pin. Checked by pip-audit in CI.
+Django==5.2.20
+djangorestframework==3.18.3
+psycopg[binary]==3.3.10
+psycopg-binary==3.3.10
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.2.0
+cffi==2.1.1
+pycparser==3.12
+django-axes==9.1.0
+django-environ==0.14.0
+django-csp==4.0
+nh3==0.3.8
+Markdown==3.11.4
+gunicorn==27.0.1
+reportlab==5.1.3
+pillow==13.0.0
+charset-normalizer==3.5.3
+asgiref==3.14.0
+sqlparse==0.6.1
+packaging==26.4
+tzdata==2026.6

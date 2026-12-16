@@ -1,0 +1,17 @@
+from django.conf import settings
+from django.urls import path
+
+from apps.core import views as core_views
+
+urlpatterns = [
+    path("healthz", core_views.healthz, name="healthz"),
+]
+
+if settings.ADMIN_ENABLED:  # ADR-017: off by default, never in production
+    from django.contrib import admin
+
+    urlpatterns.append(path("django-admin/", admin.site.urls))
+
+handler403 = "apps.core.views_errors.permission_denied"
+handler404 = "apps.core.views_errors.page_not_found"
+handler500 = "apps.core.views_errors.server_error"

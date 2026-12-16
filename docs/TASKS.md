@@ -26,17 +26,17 @@ Cập nhật: 2026-12-16. Trạng thái: `[ ]` chưa làm · `[~]` đang làm ·
 - [x] T1.08 TEST_PLAN + TEST_CASES khung cho 3.3.1–3.3.6 + bổ sung; RTM đầy đủ
 
 ## Phase 2 – Nền tảng
-- [ ] T2.01 Cấu trúc `src/config`, `src/apps/*`, settings base/dev/test/prod, django-environ
-- [ ] T2.02 `requirements/base.txt`, `dev.txt` ghim phiên bản (sau khi cài thử)
-- [ ] T2.03 `.gitignore`, `.env.example`, kiểm tra secret khi khởi động prod
-- [ ] T2.04 Dockerfile (non-root user), docker-compose (web, db, nginx, scheduler), healthcheck
-- [ ] T2.05 Logging JSON + middleware Request ID
-- [ ] T2.06 App `audit`: model, `record_event`, hash chain + HMAC, trigger chặn UPDATE/DELETE, test
-- [ ] T2.07 Security baseline: headers, CSP, cookie, session timeout
-- [ ] T2.08 pytest, factory-boy, coverage, ruff, bandit, pip-audit
-- [ ] T2.09 GitHub Actions CI với PostgreSQL service (nguồn duy nhất kiểm chứng test `postgres_only`)
-- [ ] T2.11 Settings DB theo `DATABASE_URL` (mặc định SQLite cho dev); migration trigger có bản PostgreSQL và SQLite; marker pytest `postgres_only`
-- [ ] T2.10 Base template Bootstrap 5 vendored, layout, menu theo quyền
+- [x] T2.01 Cấu trúc `src/config`, `src/apps/*`, settings base/dev/test/prod, django-environ
+- [x] T2.02 `requirements/base.txt`, `dev.txt` ghim phiên bản (sau khi cài thử)
+- [x] T2.03 `.gitignore`, `.env.example`, kiểm tra secret khi khởi động prod
+- [~] T2.04 Dockerfile (non-root user), docker-compose (web, db, nginx, scheduler), healthcheck – **đã viết, chưa build/chạy** (không có Docker; job `docker-build` trong CI sẽ kiểm chứng)
+- [x] T2.05 Logging JSON + middleware Request ID
+- [x] T2.06 App `audit`: model, `record_event`, hash chain + HMAC, trigger chặn UPDATE/DELETE, test
+- [x] T2.07 Security baseline: headers, CSP, cookie, session timeout
+- [x] T2.08 pytest, factory-boy, coverage, ruff, bandit, pip-audit
+- [~] T2.09 GitHub Actions CI với PostgreSQL service – **đã viết `.github/workflows/ci.yml`, chưa chạy** (cần push lên GitHub)
+- [x] T2.11 Settings DB theo `DATABASE_URL` (mặc định SQLite cho dev); migration trigger có bản PostgreSQL và SQLite; marker pytest `postgres_only`
+- [x] T2.10 Base template Bootstrap 5 vendored, layout, menu theo quyền
 
 ## Phase 3 – M01
 - [ ] T3.01 Custom User (`AUTH_USER_MODEL`), Department, profile

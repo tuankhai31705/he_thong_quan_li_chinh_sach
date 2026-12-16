@@ -224,7 +224,8 @@ Ràng buộc bổ sung:
 | failure_reason | varchar(500) | NULL | |
 | prev_hash | char(64) | NN | Bản ghi đầu: 64 số `0` |
 | entry_hash | char(64) | NN, UQ | `SHA256(prev_hash ‖ canonical(entry))` |
-| hmac | char(64) | NN | `HMAC-SHA256(AUDIT_HMAC_KEY, entry_hash)` |
+| hmac_key_id | varchar(8) | NN default `v1` | Phiên bản khóa (hỗ trợ xoay khóa, ADR-018) |
+| hmac | char(64) | NN | `HMAC-SHA256(AUDIT_HMAC_KEY, "v1\|" ‖ entry_hash)` |
 
 Trigger `trg_auditlog_append_only` BEFORE UPDATE OR DELETE ⇒ `RAISE EXCEPTION`. Model Django: `save()` từ chối khi `pk` đã có; `delete()` ném lỗi; `Meta.default_permissions = ('view',)`.
 `audit_auditcheckpoint`: id, sequence, entry_hash, created_at, export_path – checkpoint định kỳ xuất ra file ngoài (volume backup) để phát hiện xóa phần đuôi.

@@ -6,8 +6,8 @@
 
 ## Trạng thái hiện tại
 
-**Phase 0: hoàn thành. Phase 1 (thiết kế): hoàn thành v1, chờ rà soát.** Tiếp theo: Phase 2 (nền tảng). Xem [docs/PROGRESS.md](docs/PROGRESS.md).
-Chưa có mã nguồn ứng dụng. Chưa có chức năng nào được nghiệm thu.
+**Phase 0–1: hoàn thành. Phase 2 (nền tảng): đạt có điều kiện** – chạy được trên máy dev (SQLite), 51 test pass; CI và Docker Compose đã viết nhưng chưa chạy. Tiếp theo: Phase 3 (Module 01). Xem [docs/PROGRESS.md](docs/PROGRESS.md).
+Mới có nền tảng (cấu hình, audit log, bảo mật cơ bản); chưa có module nghiệp vụ nào được nghiệm thu.
 
 ## Công nghệ (đề xuất, xem [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DECISIONS.md](docs/DECISIONS.md))
 
@@ -30,9 +30,28 @@ Python · Django 5.2 LTS · Django REST Framework (giới hạn) · PostgreSQL 1
 | [docs/STANDARDS_MAPPING.md](docs/STANDARDS_MAPPING.md) | Đối chiếu ISO 27001/27002, NIST CSF 2.0, OWASP | Bản đầu |
 | [docs/WORKFLOW_DESIGN.md](docs/WORKFLOW_DESIGN.md), [docs/RBAC_MATRIX.md](docs/RBAC_MATRIX.md), [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), [docs/SECURITY_DESIGN.md](docs/SECURITY_DESIGN.md) | Thiết kế | Thiết kế v1 (Phase 1) |
 | [docs/UI_DESIGN.md](docs/UI_DESIGN.md), [docs/API_SPECIFICATION.md](docs/API_SPECIFICATION.md) | Giao diện (25 màn hình), API JSON giới hạn | Thiết kế v1 |
-| [docs/TEST_PLAN.md](docs/TEST_PLAN.md), [docs/TEST_CASES.md](docs/TEST_CASES.md), [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md) | Kế hoạch, 133 ca kiểm thử, sổ kết quả | Đặc tả v1; **0 ca đã chạy** |
-| docs/DEPLOYMENT_GUIDE.md, USER_GUIDE.md, DEMO_SCENARIO.md, EVALUATION_REPORT.md | Triển khai, sử dụng, đánh giá | Phase 13–14 – chưa thực hiện |
+| [docs/TEST_PLAN.md](docs/TEST_PLAN.md), [docs/TEST_CASES.md](docs/TEST_CASES.md), [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md) | Kế hoạch, 133 ca kiểm thử, sổ kết quả | 5/133 ca Pass, 128 Not Run |
+| [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) | Cài đặt dev (đã kiểm chứng), Docker (chưa chạy) | Phase 2 |
+| docs/USER_GUIDE.md, DEMO_SCENARIO.md, EVALUATION_REPORT.md | Sử dụng, demo, đánh giá | Phase 13–14 – chưa thực hiện |
 
-## Cài đặt
+## Cài đặt nhanh (máy phát triển, SQLite)
 
-Chưa áp dụng (Phase 2). Hướng dẫn sẽ có tại `docs/DEPLOYMENT_GUIDE.md`.
+```powershell
+py -m venv .venv
+.venv\Scripts\python -m pip install -r requirements\dev.txt
+.venv\Scripts\python scripts\init_env.py
+cd src; ..\.venv\Scripts\python manage.py migrate; ..\.venv\Scripts\python manage.py runserver
+```
+
+Kiểm thử: `.venv\Scripts\python -m pytest --cov` (từ thư mục gốc). Chi tiết và Docker Compose: [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md).
+
+## Cấu trúc mã nguồn
+
+```
+src/config/            settings base/dev/test/prod, urls, wsgi
+src/apps/core/         request id, IP client, header bảo mật, log JSON, hashing, healthz, scheduler, 403 audit
+src/apps/audit/        AuditLog append-only, hash chain + HMAC, trigger DB, xác minh, checkpoint
+src/apps/accounts/     User, Department (dịch vụ Module 01: Phase 3)
+src/templates/, src/static/vendor/   layout Bootstrap 5.3.9 tự lưu trữ (không CDN)
+docker/, Dockerfile, docker-compose.yml, .github/workflows/ci.yml
+```

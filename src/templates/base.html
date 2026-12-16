@@ -1,0 +1,59 @@
+{% load static %}<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ISPLM{% endblock %} · Quản lý chính sách ATTT</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-5.3.9/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons-1.13.2/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="bg-body-tertiary">
+<a class="visually-hidden-focusable btn btn-primary position-absolute m-2" href="#main">Bỏ qua tới nội dung chính</a>
+{% if DEMO_DATA_ENABLED %}
+  <div class="demo-banner text-center fw-semibold py-1" role="status">MÔI TRƯỜNG DEMO – DỮ LIỆU GIẢ LẬP</div>
+{% endif %}
+<header class="navbar navbar-dark bg-dark px-3">
+  <span class="navbar-brand mb-0 h1"><i class="bi bi-shield-check" aria-hidden="true"></i> ISPLM</span>
+  {% if user.is_authenticated %}
+    <div class="d-flex align-items-center gap-3 text-white">
+      <span>{{ user.full_name|default:user.username }}</span>
+      {% block user_actions %}{% endblock %}
+    </div>
+  {% endif %}
+</header>
+<div class="container-fluid">
+  <div class="row">
+    {% if main_menu %}
+    <nav class="col-md-3 col-lg-2 bg-white border-end min-vh-100 py-3" aria-label="Menu chính">
+      <ul class="nav flex-column">
+        {% for item in main_menu %}
+          <li class="nav-item">
+            <a class="nav-link{% if request.path == item.url %} active{% endif %}" href="{{ item.url }}"
+               {% if request.path == item.url %}aria-current="page"{% endif %}>
+              <i class="bi bi-{{ item.icon }}" aria-hidden="true"></i> {{ item.label }}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    {% endif %}
+    <main id="main" class="{% if main_menu %}col-md-9 col-lg-10{% else %}col-12{% endif %} py-4 px-md-4">
+      {% if messages %}
+        <div aria-live="polite">
+        {% for message in messages %}
+          <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+          </div>
+        {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="{% static 'vendor/bootstrap-5.3.9/bootstrap.bundle.min.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

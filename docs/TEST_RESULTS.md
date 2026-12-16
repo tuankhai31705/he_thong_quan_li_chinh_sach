@@ -1,6 +1,6 @@
 # TEST_RESULTS – Kết quả kiểm thử
 
-Cập nhật: 2026-12-16 · **Chưa có ca nào được thực hiện** (chưa có mã nguồn).
+Cập nhật: 2026-12-16 (Phase 2). 5 ca đã thực hiện; các ca còn lại Not Run vì module tương ứng chưa được xây dựng.
 
 Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (SQLite/PostgreSQL CI/thủ công), lệnh hoặc tên test, minh chứng và ngày (TEST_PLAN §7). Bảng này được cập nhật bằng `scripts/test_report.py` từ JUnit XML khi có.
 
@@ -8,7 +8,7 @@ Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (S
 
 | Tổng | Pass | Fail | Not Run |
 |---|---|---|---|
-| 133 | 0 | 0 | 133 |
+| 133 | 5 (TC-AL-07 chỉ trên SQLite) | 0 | 128 |
 
 ## Sổ kết quả
 
@@ -19,7 +19,7 @@ Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (S
 | TC-UA-03 | Username không tồn tại | A | — | — | Not Run | — | — |
 | TC-UA-04 | Khóa sau 5 lần sai | A | — | — | Not Run | — | — |
 | TC-UA-05 | Tài khoản bị khóa thủ công | A | — | — | Not Run | — | — |
-| TC-UA-06 | Lưu MK bằng Argon2id | A | — | — | Not Run | — | — |
+| TC-UA-06 | Lưu MK bằng Argon2id | A | SQLite (Win, Py 3.14.5) | Hash bắt đầu `argon2$argon2id$`, không chứa MK gốc | Pass | `apps/accounts/tests/test_models.py::test_password_stored_with_argon2id` | 2026-12-16 |
 | TC-UA-07 | Đổi mật khẩu | A | — | — | Not Run | — | — |
 | TC-UA-08 | Buộc đổi MK lần đầu | A | — | — | Not Run | — | — |
 | TC-UA-09 | Hết hạn phiên & thuộc tính cookie | A | — | — | Not Run | — | — |
@@ -118,7 +118,7 @@ Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (S
 | TC-AL-04 | Tính đầy đủ nhật ký | A | — | — | Not Run | — | — |
 | TC-AL-05 | Tính nhất quán nhật ký | A | — | — | Not Run | — | — |
 | TC-AL-06 | Không có chức năng sửa/xóa log | A | — | — | Not Run | — | — |
-| TC-AL-07 | Trigger chặn sửa log | A | — | — | Not Run | — | — |
+| TC-AL-07 | Trigger chặn sửa log | A | SQLite; PostgreSQL: Not Run | UPDATE và DELETE thô bị trigger chặn (DatabaseError), dữ liệu và chuỗi giữ nguyên | Pass (SQLite) | `test_audit_chain.py::test_database_trigger_blocks_raw_sql[*]` | 2026-12-16 |
 | TC-AL-08 | Xác minh chuỗi sạch | A | — | — | Not Run | — | — |
 | TC-AL-09 | Phát hiện sửa log | A | — | — | Not Run | — | — |
 | TC-AL-10 | Phát hiện xóa đuôi | A | — | — | Not Run | — | — |
@@ -137,19 +137,41 @@ Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (S
 | TC-RPT-09 | Biểu đồ thống kê | A | — | — | Not Run | — | — |
 | TC-NFR-01 | Phản hồi trang danh sách/chi tiết | M, PG | — | — | Not Run | — | — |
 | TC-NFR-02 | Dashboard, xuất CSV | M, PG | — | — | Not Run | — | — |
-| TC-NFR-03 | Headers và cấu hình triển khai | A | — | — | Not Run | — | — |
-| TC-NFR-04 | SAST/SCA | A | — | — | Not Run | — | — |
+| TC-NFR-03 | Headers và cấu hình triển khai | A | SQLite, `config.settings.prod` | `check --deploy --fail-level WARNING` exit 0 (W021 bỏ qua có chủ đích – ADR-021); header CSP, XFO DENY, nosniff, Referrer-Policy, COOP, Permissions-Policy có mặt; kiểm tra thêm bằng curl với runserver | Pass | `test_http_security.py::test_security_headers_present`, `::test_check_deploy_has_no_warnings_with_prod_settings`; curl /healthz | 2026-12-16 |
+| TC-NFR-04 | SAST/SCA | A | Win, Py 3.14.5 | bandit (mã ứng dụng): 0 vấn đề; pip-audit `requirements/dev.txt`: "No known vulnerabilities found" | Pass | Lệnh `bandit -c pyproject.toml -r src`, `pip-audit -r requirements/dev.txt` | 2026-12-16 |
 | TC-NFR-05 | Accessibility | M | — | — | Not Run | — | — |
 | TC-NFR-06 | Coverage, lint | A | — | — | Not Run | — | — |
 | TC-NFR-07 | Rollback khi lỗi giữa chừng | A | — | — | Not Run | — | — |
-| TC-NFR-08 | Healthz | A | — | — | Not Run | — | — |
+| TC-NFR-08 | Healthz | A | SQLite | 200 `{"status":"ok"}`; lỗi CSDL giả lập → 503 `{"status":"unavailable"}` không lộ chi tiết | Pass | `test_http_security.py::test_healthz_ok`, `::test_healthz_reports_unavailable_without_details` | 2026-12-16 |
 | TC-NFR-09 | Xác nhận ≤ 3 thao tác | M | — | — | Not Run | — | — |
 | TC-BCK-01 | Tạo bản sao lưu | M, PG | — | — | Not Run | — | — |
 | TC-BCK-02 | Khôi phục + xác minh | M, PG | — | — | Not Run | — | — |
 | TC-BCK-03 | Bản sao lưu bị sửa | M, PG | — | — | Not Run | — | — |
 
+## Lần chạy 2026-12-16 – Phase 2 (hạ tầng)
+
+- Môi trường: Windows 11, Python 3.14.5, SQLite 3.50.4, `config.settings.test`.
+- Lệnh: `.venv\Scripts\python -m pytest --cov` → **51 passed, 1 skipped** (skip: `test_concurrent_writers_keep_chain_linear`, `postgres_only` = Not Run trên SQLite). Coverage tổng 92%.
+- `ruff check src`: sạch; `ruff format --check src`: sạch; bandit: 0 vấn đề; pip-audit: không có lỗ hổng đã biết.
+- Smoke test thủ công: `runserver` + curl `/healthz` (200 + header), trang 404, file tĩnh vendored (200).
+- CI GitHub Actions (SQLite, PostgreSQL 16, docker build): **chưa chạy** (chưa push).
+
+Test hạ tầng đã Pass nhưng **chưa đủ để đóng TC** (ghi để truy vết, TC vẫn Not Run):
+
+| TC | Phần đã kiểm | Phần còn thiếu |
+|---|---|---|
+| TC-AL-06 | Model/QuerySet từ chối save/delete/update/bulk_update | Kiểm tra không có route sửa/xóa log (Phase 9) |
+| TC-AL-08 | Chuỗi 5 sự kiện xác minh OK | Đặc tả dùng 500 sự kiện; chạy lại ở Phase 9 |
+| TC-AL-09 | Sửa `action` bản ghi #3 → phát hiện đúng vị trí; viết lại chuỗi SHA-256 không có khóa → HMAC_MISMATCH | Đặc tả dùng 500 sự kiện, bản ghi #250 |
+| TC-AL-10 | Xóa đuôi + xóa checkpoint trong DB → phát hiện nhờ checkpoint file ngoài; giới hạn khi không có checkpoint được kiểm chứng | Chạy trên PostgreSQL |
+| TC-AL-11 | Redaction khóa nhạy cảm trong `changes` | Quét log của luồng đăng nhập/đổi MK thật (Phase 3) |
+| TC-UA-19 | 403 (PermissionDenied, CSRF) ghi `ACCESS_DENIED` với IP, path, request_id | Kịch bản EMP truy cập /audit/ (Phase 3, 9) |
+| TC-VC-08 | Canonical JSON: NFC/NFD, thứ tự khóa, CRLF, 1 ký tự khác | Thứ tự tệp đính kèm trong hash phiên bản (Phase 4) |
+
 ## Lỗi phát hiện
 
 | Bug ID | TC | Mô tả | Mức độ | Trạng thái |
 |---|---|---|---|---|
-| — | — | Chưa có | — | — |
+| BUG-001 | (dev) | `services.verify_chain`: dùng biểu thức gán trong comprehension → SyntaxError | Medium | Đã sửa 2026-12-16 |
+| BUG-002 | test_scheduler | `run_due_jobs` coi job chưa chạy như đã chạy ở thời điểm 0 → không chạy lần đầu khi đồng hồ nhỏ hơn chu kỳ | Medium | Đã sửa 2026-12-16 (sửa code, không sửa test) |
+| BUG-003 | smoke test | Log `django.request` có `request_id: null` vì ghi sau khi middleware trả contextvar | Low | Đã sửa 2026-12-16 + test |

@@ -1,0 +1,9 @@
+{% load static %}<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Lỗi hệ thống · ISPLM</title>
+<link rel="stylesheet" href="{% static 'vendor/bootstrap-5.3.9/bootstrap.min.css' %}"></head>
+<body><main class="text-center py-5">
+  <h1 class="h4">Đã xảy ra lỗi hệ thống</h1>
+  <p>Vui lòng thử lại sau. Nếu lỗi lặp lại, gửi mã tra cứu này cho quản trị viên.</p>
+  {% if request_id %}<p>Mã tra cứu: <code>{{ request_id }}</code></p>{% endif %}
+  <a class="btn btn-primary" href="/">Về trang chủ</a>
+</main></body></html>
