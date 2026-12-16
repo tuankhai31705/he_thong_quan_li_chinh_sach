@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Thông tin chung {{ policy.code }}{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Thông tin chung của {{ policy.code }}</h1>
+<div class="card"><div class="card-body form-medium">
+  <p class="small text-body-secondary">Mã chính sách bất biến. Nội dung phiên bản được sửa ở bản nháp, không sửa ở đây.</p>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <button class="btn btn-primary" type="submit">Lưu</button>
+    <a class="btn btn-link" href="{% url 'policies:detail' policy.pk %}">Hủy</a>
+  </form>
+</div></div>
+{% endblock %}

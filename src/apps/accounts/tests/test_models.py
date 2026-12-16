@@ -26,8 +26,8 @@ def test_email_unique_case_insensitive():
 def test_system_user_cannot_be_active():
     with pytest.raises(IntegrityError), transaction.atomic():
         User.objects.create(
-            username="system",
-            email="system@example.invalid",
+            username="svc_system",
+            email="svc@example.invalid",
             full_name="System",
             is_system=True,
             is_active=True,
@@ -39,3 +39,36 @@ def test_department_cannot_be_its_own_parent():
     d.parent_id = d.pk
     with pytest.raises(IntegrityError), transaction.atomic():
         d.save()
+
+
+def test_seeded_system_actor_cannot_log_in():
+    system = User.objects.get(username="system")
+    assert system.is_system and not system.is_active
+    assert not system.has_usable_password()
+
+
+def test_create_admin_command(monkeypatch):
+    from django.core.management import CommandError, call_command
+
+    from apps.audit.models import AuditLog
+
+    monkeypatch.setenv("BOOTSTRAP_PW", "Khoi-Tao-Quan-Tri-2026!")
+    call_command(
+        "create_admin",
+        username="root_admin",
+        email="root@example.org",
+        full_name="Quản trị",
+        password_env="BOOTSTRAP_PW",
+    )
+    user = User.objects.get(username="root_admin")
+    assert set(user.groups.values_list("name", flat=True)) == {"Administrator", "Employee"}
+    assert not user.is_superuser and user.must_change_password
+    assert user.has_perm("accounts.assign_role")
+    entry = AuditLog.objects.filter(action="USER_CREATED").latest("sequence")
+    assert entry.actor_id is None and "Khoi-Tao" not in str(entry.changes)
+
+    monkeypatch.setenv("WEAK_PW", "12345678")
+    with pytest.raises(CommandError):
+        call_command(
+            "create_admin", username="weak", email="weak@example.org", full_name="W", password_env="WEAK_PW"
+        )

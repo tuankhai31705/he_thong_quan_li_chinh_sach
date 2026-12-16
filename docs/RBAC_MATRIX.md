@@ -1,6 +1,6 @@
 # RBAC_MATRIX – Ma trận phân quyền
 
-Cập nhật: 2026-12-16 · Phase 1 (T1.02) · Trạng thái: **Thiết kế v1 – chưa triển khai**
+Cập nhật: 2026-12-16 · Phase 3 · Trạng thái: **Đã triển khai cho Module 01** (seed `accounts/0002_seed_roles`; quyền các app sau được cấp trong migration của từng app). Màn hình vai trò: xem cần `accounts.manage_role` hoặc `audit.view_auditlog` (Auditor chỉ đọc); sửa cần `manage_role` và không giữ vai trò đó (ADR-023).
 
 ## 1. Mô hình
 
@@ -27,7 +27,8 @@ Cập nhật: 2026-12-16 · Phase 1 (T1.02) · Trạng thái: **Thiết kế v1 
 | policies | `add_policyversion` | Tạo phiên bản mới (T16) |
 | policies | `change_policyversion` | Soạn/sửa bản nháp (T02, T10) – kèm điều kiện tác giả/owner |
 | policies | `manage_category` | Danh mục chính sách |
-| policies | `change_policy_metadata` | Đổi owner, phòng ban, phạm vi, chu kỳ rà soát (owner hoặc người có quyền) |
+| policies | `change_policy_metadata` | Đổi owner, phòng ban, phạm vi, chu kỳ rà soát của chính sách do mình phụ trách |
+| policies | `manage_any_policy` | Như trên nhưng cho mọi chính sách (ADR-026; cấp cho Policy Approver) |
 | policies | `verify_integrity` | Chạy kiểm tra toàn vẹn |
 | workflow | `submit_for_review`, `perform_review`, `submit_for_approval`, `approve_version`, `publish_version`, `withdraw_policy`, `archive_policy` | Hành động workflow |
 | distribution | `manage_distribution` | Thêm người nhận, gửi nhắc nhở |
@@ -56,6 +57,7 @@ Không tồn tại quyền `change_auditlog`/`delete_auditlog` (đã tắt `defa
 | change_policyversion | — | ✔ (đk) | — | — | — | — |
 | manage_category | — | ✔ | — | ✔ | — | — |
 | change_policy_metadata | — | ✔ (đk owner) | — | ✔ | — | — |
+| manage_any_policy | — | — | — | ✔ | — | — |
 | submit_for_review / submit_for_approval | — | ✔ (đk) | — | — | — | — |
 | perform_review | — | — | ✔ (đk được giao) | — | — | — |
 | approve_version | — | — | — | ✔ (đk được giao) | — | — |

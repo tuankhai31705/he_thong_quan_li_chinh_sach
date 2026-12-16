@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Danh mục chính sách{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Danh mục chính sách</h1>
+  <a class="btn btn-primary" href="{% url 'policies:category_create' %}">Thêm danh mục</a>
+</div>
+<table class="table bg-white align-middle"><thead><tr><th scope="col">Mã</th><th scope="col">Tên</th><th scope="col">Số chính sách</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead><tbody>
+{% for c in categories %}<tr><td>{{ c.code }}</td><td>{{ c.name }}</td><td>{{ c.policy_count }}</td>
+  <td>{% if c.is_active %}<span class="badge text-bg-success">Đang dùng</span>{% else %}<span class="badge text-bg-secondary">Ngừng dùng</span>{% endif %}</td>
+  <td class="d-flex gap-2"><a class="btn btn-sm btn-outline-primary" href="{% url 'policies:category_update' c.pk %}">Sửa</a>
+    <form method="post" action="{% url 'policies:category_status' c.pk %}">{% csrf_token %}<input type="hidden" name="active" value="{% if c.is_active %}0{% else %}1{% endif %}"><button class="btn btn-sm btn-outline-secondary" type="submit">{% if c.is_active %}Ngừng dùng{% else %}Dùng lại{% endif %}</button></form></td></tr>
+{% empty %}<tr><td colspan="5" class="text-center text-body-secondary">Chưa có danh mục.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

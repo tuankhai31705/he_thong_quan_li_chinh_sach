@@ -23,7 +23,7 @@ omit = ["*/migrations/*", "*/tests/*", "src/manage.py", "src/config/wsgi.py", "s
 line-length = 110
 target-version = "py312"
 src = ["src"]
-extend-exclude = ["src/apps/*/migrations"]
+extend-exclude = ["src/apps/*/migrations", "docs", "*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "DJ", "C4", "SIM"]
@@ -33,6 +33,8 @@ ignore = ["S101"]  # assert is fine in tests
 "src/**/tests/*.py" = ["S105", "S106", "S311"]
 # Audit log: NULL means "not applicable" and is distinct from "" inside the hashed payload.
 "src/apps/audit/models.py" = ["DJ001"]
+# Hash columns: NULL means "not set yet" and is guarded by DB triggers/CHECKs, never "".
+"src/apps/policies/models.py" = ["DJ001"]
 
 [tool.bandit]
 exclude_dirs = ["tests", ".venv"]

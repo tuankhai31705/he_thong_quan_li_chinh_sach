@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Trang chủ{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Xin chào, {{ user.full_name|default:user.username }}</h1>
+<p>Vai trò hiện tại:
+  {% for r in user_roles %}<span class="badge text-bg-secondary me-1">{{ r }}</span>{% empty %}<span class="text-body-secondary">chưa có</span>{% endfor %}
+</p>
+{% if main_menu %}
+<div class="row g-3">
+  {% for item in main_menu %}
+  <div class="col-sm-6 col-lg-4">
+    <a class="card h-100 text-decoration-none" href="{{ item.url }}"><div class="card-body">
+      <i class="bi bi-{{ item.icon }} fs-4" aria-hidden="true"></i> <span class="fw-semibold">{{ item.label }}</span>
+    </div></a>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="text-body-secondary">Chưa có chức năng nào được cấp cho tài khoản của bạn.</p>
+{% endif %}
+{% endblock %}

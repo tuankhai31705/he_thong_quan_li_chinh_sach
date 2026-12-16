@@ -1,10 +1,13 @@
 from django.conf import settings
-from django.urls import path
+from django.urls import include, path
 
 from apps.core import views as core_views
 
 urlpatterns = [
     path("healthz", core_views.healthz, name="healthz"),
+    path("", include("apps.core.urls")),
+    path("", include("apps.accounts.urls")),
+    path("", include("apps.policies.urls")),
 ]
 
 if settings.ADMIN_ENABLED:  # ADR-017: off by default, never in production

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Phòng ban{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Phòng ban</h1>
+  {% if perms.accounts.manage_department %}<a class="btn btn-primary" href="{% url 'accounts:department_create' %}">Thêm phòng ban</a>{% endif %}
+</div>
+<div class="table-responsive"><table class="table bg-white align-middle">
+  <thead><tr><th scope="col">Mã</th><th scope="col">Tên</th><th scope="col">Phòng ban cha</th><th scope="col">Số người dùng</th><th scope="col">Trạng thái</th>{% if perms.accounts.manage_department %}<th scope="col">Thao tác</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for d in departments %}
+    <tr>
+      <td>{{ d.code }}</td><td>{{ d.name }}</td><td>{{ d.parent|default:"—" }}</td><td>{{ d.user_count }}</td>
+      <td>{% if d.is_active %}<span class="badge text-bg-success">Hoạt động</span>{% else %}<span class="badge text-bg-secondary">Ngừng hoạt động</span>{% endif %}</td>
+      {% if perms.accounts.manage_department %}
+      <td class="d-flex gap-2">
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'accounts:department_update' d.pk %}">Sửa</a>
+        <form method="post" action="{% url 'accounts:department_status' d.pk %}">{% csrf_token %}
+          <input type="hidden" name="active" value="{% if d.is_active %}0{% else %}1{% endif %}">
+          <button class="btn btn-sm btn-outline-secondary" type="submit">{% if d.is_active %}Ngừng hoạt động{% else %}Kích hoạt{% endif %}</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-body-secondary">Chưa có phòng ban.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

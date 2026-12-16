@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Chính sách{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Chính sách</h1>
+  {% if can_create %}<a class="btn btn-primary" href="{% url 'policies:create' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Tạo chính sách</a>{% endif %}
+</div>
+<form method="get" class="row g-2 mb-3" role="search">
+  <div class="col-md-3"><label class="visually-hidden" for="f-q">Tìm kiếm</label>
+    <input class="form-control" id="f-q" name="q" value="{{ filter_values.q }}" placeholder="Mã, tên hoặc nội dung"></div>
+  <div class="col-md-2"><label class="visually-hidden" for="f-cat">Danh mục</label>
+    <select class="form-select" id="f-cat" name="category"><option value="">Mọi danh mục</option>
+      {% for c in categories %}<option value="{{ c.code }}"{% if filter_values.category == c.code %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><label class="visually-hidden" for="f-status">Trạng thái</label>
+    <select class="form-select" id="f-status" name="status"><option value="">Mọi trạng thái</option>
+      {% for value, label in statuses %}<option value="{{ value }}"{% if filter_values.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><label class="visually-hidden" for="f-dept">Phòng ban</label>
+    <select class="form-select" id="f-dept" name="department"><option value="">Mọi phòng ban</option>
+      {% for d in departments %}<option value="{{ d.code }}"{% if filter_values.department == d.code %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><label class="visually-hidden" for="f-class">Phân loại</label>
+    <select class="form-select" id="f-class" name="classification"><option value="">Mọi mức</option>
+      {% for value, label in classifications %}<option value="{{ value }}"{% if filter_values.classification == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="col-md-1"><button class="btn btn-outline-secondary w-100" type="submit">Lọc</button></div>
+</form>
+<div class="table-responsive"><table class="table table-hover bg-white align-middle">
+  <thead><tr>
+    <th scope="col"><a href="?{% for k, v in filters.items %}{% if k != 'sort' %}{{ k }}={{ v|urlencode }}&amp;{% endif %}{% endfor %}sort=code">Mã</a></th>
+    <th scope="col">Tên</th><th scope="col">Danh mục</th><th scope="col">Phiên bản</th><th scope="col">Trạng thái</th>
+    <th scope="col">Phòng ban</th><th scope="col"><a href="?{% for k, v in filters.items %}{% if k != 'sort' %}{{ k }}={{ v|urlencode }}&amp;{% endif %}{% endfor %}sort=review">Rà soát tới</a></th></tr></thead>
+  <tbody>
+  {% for p in page %}{% with v=p.display_version %}
+    <tr>
+      <td><a href="{% url 'policies:detail' p.pk %}">{{ p.code }}</a></td>
+      <td>{{ v.title|default:"—" }}</td><td>{{ p.category.name }}</td>
+      <td>{% if v %}{{ v.label }} <span class="badge text-bg-light border">{{ v.get_status_display }}</span>{% endif %}</td>
+      <td>{{ p.get_status_display }}</td><td>{{ p.owner_department.name }}</td>
+      <td>{{ p.next_review_date|date:"d/m/Y"|default:"—" }}</td>
+    </tr>{% endwith %}
+  {% empty %}<tr><td colspan="7" class="text-center text-body-secondary">Không có chính sách phù hợp.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

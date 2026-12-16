@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Tạo chính sách{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Tạo chính sách mới</h1>
+<p class="text-body-secondary">Hệ thống tạo đồng thời phiên bản 1.0 ở trạng thái bản nháp. Mã chính sách không thể đổi sau khi tạo.</p>
+<div class="card"><div class="card-body">
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <button class="btn btn-secondary mb-2" type="button" id="md-preview-button" data-source="id_content" data-target="md-preview" data-url="{% url 'policies:markdown_preview' %}" data-csrf="{{ csrf_token }}">Xem trước nội dung</button>
+    <div id="md-preview" class="border rounded p-3 mb-3 bg-white" hidden></div>
+    <div><button class="btn btn-primary" type="submit">Tạo chính sách</button>
+    <a class="btn btn-link" href="{% url 'policies:list' %}">Hủy</a></div>
+  </form>
+</div></div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/markdown-preview.js' %}"></script>{% endblock %}

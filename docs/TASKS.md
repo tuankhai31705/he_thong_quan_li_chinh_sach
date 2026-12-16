@@ -39,22 +39,28 @@ Cập nhật: 2026-12-16. Trạng thái: `[ ]` chưa làm · `[~]` đang làm ·
 - [x] T2.10 Base template Bootstrap 5 vendored, layout, menu theo quyền
 
 ## Phase 3 – M01
-- [ ] T3.01 Custom User (`AUTH_USER_MODEL`), Department, profile
-- [ ] T3.02 Seed roles/permissions qua data migration
-- [ ] T3.03 Login/logout/đổi MK, Argon2id, password validators, axes lockout
-- [ ] T3.04 Quản lý user, khóa/mở khóa, buộc đổi MK
-- [ ] T3.05 Quản lý phòng ban, vai trò, quyền, gán vai trò (chặn tự nâng quyền, chặn gỡ Admin cuối)
-- [ ] T3.06 Session control (timeout, rotate, hủy phiên khi khóa/đổi MK)
-- [ ] T3.07 Decorator/mixin quyền + log ACCESS_DENIED; trang 403/404
-- [ ] T3.08 Audit tích hợp; test 3.3.1
+- [x] T3.01 Custom User (`AUTH_USER_MODEL`), Department, profile (`/accounts/profile/`, chỉ họ tên/chức danh/SĐT)
+- [x] T3.02 Seed roles/permissions qua data migration (`accounts/0002_seed_roles`, user `system`) + lệnh `create_admin` (ADR-022)
+- [x] T3.03 Login/logout (POST)/đổi MK, Argon2id, password validators, axes lockout (429, thông báo chung), buộc đổi MK
+- [x] T3.04 Quản lý user: tạo/sửa/vô hiệu hóa/kích hoạt, khóa/mở khóa (xóa lockout axes), buộc đổi MK, đặt MK tạm
+- [x] T3.05 Quản lý phòng ban, vai trò, quyền, gán vai trò (SOD-05, SOD-06, BR-01.04/05; ADR-023)
+- [x] T3.06 Session control (timeout 30', rotate khi login, hủy phiên khi khóa/vô hiệu hóa/đổi MK/đặt MK tạm; ADR-024)
+- [x] T3.07 Mixin/decorator quyền deny-by-default + test mọi URL khai báo quyền + ma trận vai trò × route; log ACCESS_DENIED; trang 403/404
+- [x] T3.08 Audit tích hợp (`LOGIN_*`, `LOGOUT`, `ACCOUNT_*`, `PASSWORD_*`, `USER_*`, `ROLE_*`, `DEPARTMENT_*`, `PROFILE_UPDATED`, DENIED); test 3.3.1 (TC-UA-17/18 chờ Module 02)
+- [ ] T3.09 (chuyển) S25 Cài đặt hệ thống (`core.manage_settings`) – làm cùng Phase 6/8 khi có tham số tiêu thụ (ngưỡng nhắc hạn, email)
+- [ ] T3.10 (chuyển) Chạy lại TC-UA-11/12/16/19/21 đúng đặc tả khi có route Module 02/07 (đang Pass biến thể/một phần)
 
 ## Phase 4 – M02
-- [ ] T4.01 Models Policy, PolicyVersion, PolicyCategory, PolicyAttachment + constraints
-- [ ] T4.02 Canonical content hash
-- [ ] T4.03 Tạo/sửa bản nháp, Markdown preview sanitize, optimistic lock
-- [ ] T4.04 Upload/download an toàn
-- [ ] T4.05 Danh sách, tìm kiếm, lọc, chi tiết, lịch sử hoạt động; selectors phạm vi
-- [ ] T4.06 Danh mục, owner, phạm vi áp dụng; test IDOR/XSS/upload
+- [x] T4.01 Models Policy, PolicyVersion, PolicyCategory, PolicyAttachment, StoredFile, Contributor + constraints; trigger bất biến/không xóa (SQLite đã chạy; PostgreSQL **chưa chạy**)
+- [x] T4.02 Canonical content hash (`policies/integrity.py`, gồm tệp đính kèm)
+- [x] T4.03 Tạo/sửa bản nháp, Markdown preview sanitize (nh3), optimistic lock
+- [x] T4.04 Upload/download an toàn (kích thước, đuôi, chữ ký, zip bomb, macro; UUID ngoài web root; kiểm SHA-256 khi tải)
+- [x] T4.05 Danh sách, tìm kiếm (icontains), lọc, chi tiết, hoạt động (từ audit log); selectors phạm vi, 404 + audit ngoài phạm vi
+- [x] T4.06 Danh mục, owner, phạm vi áp dụng; test IDOR/XSS/upload
+- [ ] T4.07 (chuyển Phase 5) Hủy bản nháp (`DISCARDED`), WorkflowTransition cho T01, gộp lịch sử transition vào tab Hoạt động
+- [ ] T4.08 (chuyển Phase 6) Chính sách CONFIDENTIAL cho người nhận phân phối; Reviewer/Approver được giao thấy phiên bản chờ xử lý (cập nhật `selectors.py`)
+- [ ] T4.09 Full-text PostgreSQL (GIN/`to_tsvector`) – hiện dùng `icontains` trên cả hai DBMS; làm khi có PostgreSQL để đo (NFR-PERF)
+- [ ] T4.10 Chạy lại TC-UA-17 đúng đặc tả, TC-WF-24 (bình luận), TC-WF-28 (10 chính sách), TC-WF-29 (transition) khi có Phase 5/6
 
 ## Phase 5 – Workflow + M03
 - [ ] T5.01 Engine `perform_transition` + bảng transition

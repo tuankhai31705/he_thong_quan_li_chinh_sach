@@ -1,0 +1,156 @@
+"""Expected HTTP status per (role, method, route) for TC-UA-16.
+
+Placeholders {user} / {dept} / {role} are filled by the test with real object ids.
+Codes: 200 page, 302 redirect after success/validation, 403 forbidden.
+Every new route must be added here (test_all_routes_have_expectations enforces it).
+"""
+
+ROLES = ("ADM", "AUT", "REV", "APP", "EMP", "AUD")
+
+# route name -> (method, path template, {role: expected status})
+EXPECTATIONS = {
+    "core:home": ("GET", "/", dict.fromkeys(ROLES, 200)),
+    "accounts:profile": ("GET", "/accounts/profile/", dict.fromkeys(ROLES, 200)),
+    "accounts:password_change": ("GET", "/accounts/password/", dict.fromkeys(ROLES, 200)),
+    "accounts:user_list": (
+        "GET",
+        "/admin-panel/users/",
+        {**dict.fromkeys(ROLES, 403), "ADM": 200, "AUD": 200},
+    ),
+    "accounts:user_detail": (
+        "GET",
+        "/admin-panel/users/{user}/",
+        {**dict.fromkeys(ROLES, 403), "ADM": 200, "AUD": 200},
+    ),
+    "accounts:user_create": ("GET", "/admin-panel/users/new/", {**dict.fromkeys(ROLES, 403), "ADM": 200}),
+    "accounts:user_update": (
+        "GET",
+        "/admin-panel/users/{user}/edit/",
+        {**dict.fromkeys(ROLES, 403), "ADM": 200},
+    ),
+    "accounts:user_roles": (
+        "GET",
+        "/admin-panel/users/{user}/roles/",
+        {**dict.fromkeys(ROLES, 403), "ADM": 200},
+    ),
+    "accounts:user_reset_password": (
+        "GET",
+        "/admin-panel/users/{user}/reset-password/",
+        {**dict.fromkeys(ROLES, 403), "ADM": 200},
+    ),
+    "accounts:user_action": (
+        "POST",
+        "/admin-panel/users/{user}/force-password/",
+        {**dict.fromkeys(ROLES, 403), "ADM": 302},
+    ),
+    "accounts:department_list": (
+        "GET",
+        "/admin-panel/departments/",
+        {**dict.fromkeys(ROLES, 403), "ADM": 200, "AUD": 200},
+    ),
+    "accounts:department_create": (
+        "GET",
+        "/admin-panel/departments/new/",
+        {**dict.fromkeys(ROLES, 403), "ADM": 200},
+    ),
+    "accounts:department_update": (
+        "GET",
+        "/admin-panel/departments/{dept}/edit/",
+        {**dict.fromkeys(ROLES, 403), "ADM": 200},
+    ),
+    "accounts:department_status": (
+        "POST",
+        "/admin-panel/departments/{dept}/status/",
+        {**dict.fromkeys(ROLES, 403), "ADM": 302},
+    ),
+    "accounts:role_list": (
+        "GET",
+        "/admin-panel/roles/",
+        {**dict.fromkeys(ROLES, 403), "ADM": 200, "AUD": 200},
+    ),
+    "accounts:role_detail": (
+        "GET",
+        "/admin-panel/roles/{role}/",
+        {**dict.fromkeys(ROLES, 403), "ADM": 200, "AUD": 200},
+    ),
+    # ---- Module 02 (policy owned by the AUT user; the policy is a DRAFT, so only owner/Auditor see it)
+    "policies:list": ("GET", "/policies/", dict.fromkeys(ROLES, 200)),
+    "policies:create": ("GET", "/policies/new/", {**dict.fromkeys(ROLES, 403), "AUT": 200}),
+    "policies:category_list": (
+        "GET",
+        "/policies/categories/",
+        {**dict.fromkeys(ROLES, 403), "AUT": 200, "APP": 200},
+    ),
+    "policies:category_create": (
+        "GET",
+        "/policies/categories/new/",
+        {**dict.fromkeys(ROLES, 403), "AUT": 200, "APP": 200},
+    ),
+    "policies:category_update": (
+        "GET",
+        "/policies/categories/{category}/edit/",
+        {**dict.fromkeys(ROLES, 403), "AUT": 200, "APP": 200},
+    ),
+    "policies:category_status": (
+        "POST",
+        "/policies/categories/{category}/status/",
+        {**dict.fromkeys(ROLES, 403), "AUT": 302, "APP": 302},
+    ),
+    "policies:detail": ("GET", "/policies/{policy}/", {**dict.fromkeys(ROLES, 404), "AUT": 200, "AUD": 200}),
+    "policies:metadata": (
+        "GET",
+        "/policies/{policy}/metadata/",
+        {**dict.fromkeys(ROLES, 403), "AUT": 200, "APP": 200},
+    ),
+    "policies:version_detail": (
+        "GET",
+        "/versions/{version}/",
+        {**dict.fromkeys(ROLES, 404), "AUT": 200, "AUD": 200},
+    ),
+    "policies:version_edit": ("GET", "/versions/{version}/edit/", {**dict.fromkeys(ROLES, 403), "AUT": 200}),
+    "policies:attachment_upload": (
+        "POST",
+        "/versions/{version}/attachments/",
+        {**dict.fromkeys(ROLES, 403), "AUT": 302},
+    ),
+    "policies:attachment_download": (
+        "GET",
+        "/attachments/{attachment}/download/",
+        {**dict.fromkeys(ROLES, 404), "AUT": 200, "AUD": 200},
+    ),
+    "policies:attachment_remove": (
+        "POST",
+        "/attachments/{attachment}/remove/",
+        {**dict.fromkeys(ROLES, 403), "AUT": 302},
+    ),
+    "policies:markdown_preview": ("POST", "/markdown/preview/", {**dict.fromkeys(ROLES, 403), "AUT": 200}),
+}
+
+# Routes that are public or session-only and therefore not part of the role matrix.
+EXCLUDED = {"healthz", "accounts:login", "accounts:logout"}
+
+# Write endpoints (POST) used by TC-UA-21: Auditor must get 403/404 on all of them.
+WRITE_ENDPOINTS = [
+    "/admin-panel/users/new/",
+    "/admin-panel/users/{user}/edit/",
+    "/admin-panel/users/{user}/roles/",
+    "/admin-panel/users/{user}/reset-password/",
+    "/admin-panel/users/{user}/lock/",
+    "/admin-panel/users/{user}/unlock/",
+    "/admin-panel/users/{user}/force-password/",
+    "/admin-panel/users/{user}/deactivate/",
+    "/admin-panel/users/{user}/activate/",
+    "/admin-panel/departments/new/",
+    "/admin-panel/departments/{dept}/edit/",
+    "/admin-panel/departments/{dept}/status/",
+    "/admin-panel/roles/{role}/",
+    "/policies/new/",
+    "/policies/categories/new/",
+    "/policies/categories/{category}/edit/",
+    "/policies/categories/{category}/status/",
+    "/policies/{policy}/metadata/",
+    "/versions/{version}/edit/",
+    "/versions/{version}/attachments/",
+    "/attachments/{attachment}/remove/",
+    "/markdown/preview/",
+]

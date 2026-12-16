@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ policy.code }} v{{ version.label }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'policies:list' %}">Chính sách</a></li><li class="breadcrumb-item"><a href="{% url 'policies:detail' policy.pk %}">{{ policy.code }}</a></li><li class="breadcrumb-item active" aria-current="page">v{{ version.label }}</li></ol></nav>
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <h1 class="h4 mb-0">{{ version.title }} <small class="text-body-secondary">v{{ version.label }}</small></h1>
+  {% if can_edit %}<a class="btn btn-primary" href="{% url 'policies:version_edit' version.pk %}">Sửa bản nháp</a>{% endif %}
+</div>
+<p><span class="badge text-bg-secondary">{{ version.get_status_display }}</span> <span class="badge text-bg-light border">{{ version.get_classification_display }}</span>
+   <span class="small text-body-secondary ms-2">Mã băm nội dung (SHA-256): <code>{{ version.content_hash }}</code></span></p>
+<div class="row g-3">
+  <div class="col-lg-8"><div class="card"><div class="card-body">
+    <h2 class="h6">Mục đích</h2><p>{{ version.purpose|linebreaksbr }}</p>
+    <h2 class="h6">Phạm vi áp dụng</h2><p>{{ version.scope_text|linebreaksbr }}</p>
+    <h2 class="h6">Nội dung</h2>
+    <div class="policy-content">{{ version.content|markdown_safe }}</div>
+  </div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-body">
+    <h2 class="h6">Tệp đính kèm ({{ attachments|length }}/5)</h2>
+    <ul class="list-unstyled">
+    {% for a in attachments %}
+      <li class="d-flex justify-content-between align-items-center mb-2">
+        <a href="{% url 'policies:attachment_download' a.pk %}"><i class="bi bi-paperclip" aria-hidden="true"></i> {{ a.original_name }}</a>
+        {% if can_edit %}<form method="post" action="{% url 'policies:attachment_remove' a.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Gỡ {{ a.original_name }}">Gỡ</button></form>{% endif %}
+      </li>
+    {% empty %}<li class="text-body-secondary">Chưa có tệp.</li>{% endfor %}
+    </ul>
+    {% if can_edit %}
+    <form method="post" action="{% url 'policies:attachment_upload' version.pk %}" enctype="multipart/form-data">{% csrf_token %}
+      {% include "includes/form_fields.html" with form=upload_form %}
+      <button class="btn btn-outline-primary" type="submit">Tải lên</button>
+    </form>{% endif %}
+  </div></div></div>
+</div>
+{% endblock %}

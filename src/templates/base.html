@@ -14,11 +14,13 @@
   <div class="demo-banner text-center fw-semibold py-1" role="status">MÔI TRƯỜNG DEMO – DỮ LIỆU GIẢ LẬP</div>
 {% endif %}
 <header class="navbar navbar-dark bg-dark px-3">
-  <span class="navbar-brand mb-0 h1"><i class="bi bi-shield-check" aria-hidden="true"></i> ISPLM</span>
+  <a class="navbar-brand mb-0 h1" href="{% if user.is_authenticated %}{% url 'core:home' %}{% else %}{% url 'accounts:login' %}{% endif %}"><i class="bi bi-shield-check" aria-hidden="true"></i> ISPLM</a>
   {% if user.is_authenticated %}
     <div class="d-flex align-items-center gap-3 text-white">
-      <span>{{ user.full_name|default:user.username }}</span>
-      {% block user_actions %}{% endblock %}
+      <a class="link-light" href="{% url 'accounts:profile' %}"><i class="bi bi-person-circle" aria-hidden="true"></i> {{ user.full_name|default:user.username }}</a>
+      <form method="post" action="{% url 'accounts:logout' %}" class="m-0">{% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-outline-light"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Đăng xuất</button>
+      </form>
     </div>
   {% endif %}
 </header>

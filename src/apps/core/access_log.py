@@ -44,3 +44,26 @@ class AccessDeniedAuditMiddleware:
         except DatabaseError:
             # Never turn a 403 into a 500; the technical log keeps the trace.
             logger.exception("Could not record ACCESS_DENIED audit event")
+
+
+def record_out_of_scope(request, resource_type: str, resource_id) -> None:
+    """BR-01.06: an existing resource outside the user's scope answers 404 (no ID probing),
+    and the attempt is still audited as ACCESS_DENIED (TH-14)."""
+    from apps.audit.models import Category, Result
+    from apps.audit.services import record_event
+
+    user = getattr(request, "user", None)
+    try:
+        record_event(
+            category=Category.ACCESS,
+            action="ACCESS_DENIED",
+            result=Result.DENIED,
+            actor=user if user is not None and user.is_authenticated else None,
+            resource_type=resource_type,
+            resource_id=resource_id,
+            changes={"method": request.method, "path": request.path[:300]},
+            failure_reason="OUT_OF_SCOPE",
+            request_meta=RequestMeta.from_request(request),
+        )
+    except DatabaseError:
+        logger.exception("Could not record out-of-scope ACCESS_DENIED event")

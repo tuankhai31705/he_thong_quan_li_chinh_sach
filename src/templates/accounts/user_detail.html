@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Tài khoản {{ target.username }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'accounts:user_list' %}">Người dùng</a></li><li class="breadcrumb-item active" aria-current="page">{{ target.username }}</li></ol></nav>
+<h1 class="h4 mb-3">{{ target.full_name }} <small class="text-body-secondary">({{ target.username }})</small></h1>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card"><div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Email</dt><dd class="col-sm-8">{{ target.email }}</dd>
+      <dt class="col-sm-4">Phòng ban</dt><dd class="col-sm-8">{{ target.department|default:"—" }}</dd>
+      <dt class="col-sm-4">Chức danh</dt><dd class="col-sm-8">{{ target.job_title|default:"—" }}</dd>
+      <dt class="col-sm-4">Điện thoại</dt><dd class="col-sm-8">{{ target.phone|default:"—" }}</dd>
+      <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">{% include "accounts/_user_status.html" with u=target %}</dd>
+      {% if target.is_locked %}<dt class="col-sm-4">Lý do khóa</dt><dd class="col-sm-8">{{ target.locked_reason }} ({{ target.locked_at|date:"d/m/Y H:i" }})</dd>{% endif %}
+      <dt class="col-sm-4">Vai trò</dt><dd class="col-sm-8">{% for r in target_roles %}<span class="badge text-bg-secondary me-1">{{ r }}</span>{% endfor %}</dd>
+      <dt class="col-sm-4">Đăng nhập gần nhất</dt><dd class="col-sm-8">{{ target.last_login|date:"d/m/Y H:i"|default:"—" }}</dd>
+    </dl>
+  </div></div></div>
+  <div class="col-lg-6">
+    {% if is_self %}
+      <div class="alert alert-info" role="status">Đây là tài khoản của bạn. Không thể tự khóa, tự vô hiệu hóa hoặc tự gán vai trò (SOD-05).</div>
+    {% endif %}
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      {% if perms.accounts.change_user %}<a class="btn btn-outline-primary" href="{% url 'accounts:user_update' target.pk %}">Sửa thông tin</a>{% endif %}
+      {% if perms.accounts.assign_role and not is_self %}<a class="btn btn-outline-primary" href="{% url 'accounts:user_roles' target.pk %}">Gán vai trò</a>{% endif %}
+      {% if perms.accounts.lock_user and not is_self %}
+        <a class="btn btn-outline-secondary" href="{% url 'accounts:user_reset_password' target.pk %}">Đặt mật khẩu tạm thời</a>
+        <form method="post" action="{% url 'accounts:user_action' target.pk 'force-password' %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">Buộc đổi mật khẩu</button></form>
+        {% if target.is_locked %}
+          <form method="post" action="{% url 'accounts:user_action' target.pk 'unlock' %}">{% csrf_token %}<button class="btn btn-outline-success" type="submit">Mở khóa</button></form>
+        {% endif %}
+      {% endif %}
+      {% if perms.accounts.change_user and not is_self and not target.is_active %}
+        <form method="post" action="{% url 'accounts:user_action' target.pk 'activate' %}">{% csrf_token %}<button class="btn btn-outline-success" type="submit">Kích hoạt</button></form>
+      {% endif %}
+    </div>
+    {% if not is_self %}
+      {% if perms.accounts.lock_user and not target.is_locked %}
+      <form method="post" action="{% url 'accounts:user_action' target.pk 'lock' %}" class="card card-body mb-3">{% csrf_token %}
+        <label class="form-label" for="lock-reason">Lý do khóa tài khoản</label>
+        <textarea class="form-control mb-2" id="lock-reason" name="reason" rows="2" maxlength="500" required></textarea>
+        <button class="btn btn-danger" type="submit">Khóa tài khoản</button>
+      </form>
+      {% endif %}
+      {% if perms.accounts.change_user and target.is_active %}
+      <form method="post" action="{% url 'accounts:user_action' target.pk 'deactivate' %}" class="card card-body">{% csrf_token %}
+        <label class="form-label" for="deactivate-reason">Lý do vô hiệu hóa</label>
+        <textarea class="form-control mb-2" id="deactivate-reason" name="reason" rows="2" maxlength="500" required></textarea>
+        <button class="btn btn-outline-danger" type="submit">Vô hiệu hóa tài khoản</button>
+        <div class="form-text">Tài khoản không bị xóa; lịch sử và nhật ký được giữ nguyên.</div>
+      </form>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

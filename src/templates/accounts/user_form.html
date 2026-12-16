@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{% if creating %}Tạo tài khoản{% else %}Sửa tài khoản{% endif %}{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">{% if creating %}Tạo tài khoản{% else %}Sửa tài khoản {{ target.username }}{% endif %}</h1>
+<div class="card"><div class="card-body form-medium">
+  {% if creating %}<p class="small text-body-secondary">Tài khoản mới được gán vai trò Employee và phải đổi mật khẩu ở lần đăng nhập đầu tiên.</p>{% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <button class="btn btn-primary" type="submit">Lưu</button>
+    <a class="btn btn-link" href="{% if target %}{% url 'accounts:user_detail' target.pk %}{% else %}{% url 'accounts:user_list' %}{% endif %}">Hủy</a>
+  </form>
+</div></div>
+{% endblock %}

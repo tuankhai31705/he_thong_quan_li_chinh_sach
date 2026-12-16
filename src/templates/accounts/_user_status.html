@@ -1,0 +1,1 @@
+{% if not u.is_active %}<span class="badge text-bg-secondary">Vô hiệu hóa</span>{% elif u.is_locked %}<span class="badge text-bg-danger">Bị khóa</span>{% else %}<span class="badge text-bg-success">Hoạt động</span>{% endif %}{% if u.must_change_password %} <span class="badge text-bg-warning">Phải đổi MK</span>{% endif %}

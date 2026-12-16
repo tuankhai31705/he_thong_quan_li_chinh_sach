@@ -2,7 +2,7 @@
 
 Cập nhật: 2026-12-16 · Phase 2. Mục 1 đã được chạy thực tế trên máy phát triển; mục 2 **chưa được chạy** (máy phát triển không có Docker – ADR-020) và chỉ được coi là kiểm chứng khi chạy thành công trên CI hoặc một máy có Docker.
 
-## 1. Môi trường phát triển (Windows, SQLite) – đã kiểm chứng 2026-12-16
+## 1. Môi trường phát triển (Windows, SQLite) – đã kiểm chứng 2026-12-16 (Phase 2, Phase 3)
 
 Yêu cầu: Python ≥ 3.12 (đã thử 3.14.5), Git.
 
@@ -12,9 +12,16 @@ py -m venv .venv
 .venv\Scripts\python -m pip install -r requirements\dev.txt
 .venv\Scripts\python scripts\init_env.py        # tạo .env với secret ngẫu nhiên (không commit)
 cd src
-..\.venv\Scripts\python manage.py migrate
-..\.venv\Scripts\python manage.py runserver     # http://127.0.0.1:8000/healthz
+..\.venv\Scripts\python manage.py migrate      # tạo bảng + 6 vai trò + user `system`
+..\.venv\Scripts\python manage.py create_admin --username admin1 --email admin1@example.org --full-name "Quản trị viên"
+#   (nhập mật khẩu ≥12 ký tự khi được hỏi; hoặc --password-env TEN_BIEN để đọc từ biến môi trường)
+..\.venv\Scripts\python manage.py runserver     # http://127.0.0.1:8000/  → đăng nhập, đổi mật khẩu lần đầu
 ```
+
+- Tài khoản tạo bằng `create_admin` có vai trò Administrator (quản trị tài khoản, phòng ban, vai trò) – **không** có quyền nghiệp vụ chính sách và không phải superuser (ADR-022). Tài khoản người dùng khác do Administrator tạo tại `/admin-panel/users/`.
+- Administrator không tự gán vai trò cho mình (SOD-05): cần ít nhất 2 Administrator nếu muốn một người kiêm vai trò khác.
+
+Tệp đính kèm lưu tại `PRIVATE_MEDIA_ROOT` (mặc định `var/private_media`, ngoài web root, không được Nginx phục vụ trực tiếp); sao lưu thư mục này cùng cơ sở dữ liệu (tệp được xác định bằng SHA-256 trong bảng `policies_storedfile`). Trong Docker, mount một volume ghi được cho thư mục này khi dùng `read_only` (chưa chạy thử).
 
 Kiểm thử và kiểm tra chất lượng (từ thư mục gốc):
 
@@ -25,7 +32,7 @@ $env:PYTHONIOENCODING="utf-8"; .venv\Scripts\bandit -c pyproject.toml -r src
 .venv\Scripts\pip-audit -r requirements\dev.txt
 ```
 
-Ghi chú: trên console Windows, bandit cần `PYTHONIOENCODING=utf-8` để in được tiếng Việt.
+Ghi chú: trên console Windows, bandit cần `PYTHONIOENCODING=utf-8` để in được tiếng Việt (`manage.py` tự cấu hình UTF-8 – BUG-004).
 
 Chạy test trên PostgreSQL (nếu có máy chủ PostgreSQL): đặt `DATABASE_URL=postgres://user:pass@host:5432/db` trước khi chạy `pytest`.
 
@@ -39,6 +46,7 @@ cp .env.example .env
 docker compose up -d --build
 docker compose ps                 # web phải ở trạng thái healthy
 curl -k https://localhost/healthz # {"status": "ok"}
+docker compose exec web python manage.py create_admin --username <tên> --email <email> --full-name "<họ tên>"
 ```
 
 - `web`: khi khởi động chạy `migrate`, `collectstatic`, rồi `gunicorn` (user không phải root, filesystem chỉ đọc).

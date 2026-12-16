@@ -1,5 +1,78 @@
 # PROGRESS – Tiến độ dự án
 
+## Cập nhật 2026-12-16 – Phiên 4 (Phase 4 – Module 02)
+
+### Đã hoàn thành
+- **Phase 4 – Soạn thảo & lưu trữ chính sách: Đạt có điều kiện** (điều kiện: trigger PostgreSQL chưa chạy; một số TC chỉ đạt một phần/biến thể vì phụ thuộc Phase 5–6).
+  - App `policies`: models + ràng buộc + trigger SQLite; hash chuẩn hóa; Markdown nh3; upload/download an toàn; services (tạo, sửa nháp có khóa lạc quan, thông tin chung, danh mục, tệp đính kèm); selectors phạm vi; 8 màn hình.
+  - Phạm vi xem deny-by-default (ADR-027): ngoài phạm vi 404 + audit `ACCESS_DENIED`.
+- Kiểm thử thực tế (Windows, Python 3.14.5, SQLite): **145 passed, 1 skipped (postgres_only)**; coverage 94%; ruff sạch; bandit 0 (4.649 dòng); pip-audit 0; smoke test HTTP đạt (TEST_RESULTS). TC: 42/133 Pass (gồm một phần/biến thể), 91 Not Run.
+- Lỗi phát hiện và đã sửa: BUG-007 (SQL PostgreSQL có comment trong chuỗi), BUG-008 (thiếu audit 404 ngoài phạm vi), BUG-009 (500 khi sửa thông tin chung).
+
+### Đang thực hiện
+- Không có.
+
+### Chưa thực hiện / điều kiện còn mở
+- **Trigger PL/pgSQL của `policies/0002` chưa từng chạy trên PostgreSQL**; cần CI (push – chỉ khi người dùng yêu cầu) hoặc PostgreSQL cục bộ. Cùng điều kiện cũ: CI/Docker chưa chạy, `postgres_only` Not Run.
+- T4.07–T4.10 (xem TASKS): hủy bản nháp, WorkflowTransition cho T01, CONFIDENTIAL theo người nhận, full-text PostgreSQL, chạy lại TC theo đặc tả.
+- T3.09/T3.10 (từ Phase 3). Phase 5–14.
+
+### Vấn đề tồn tại
+- Q-01: không có file đề cương gốc.
+- Tệp có thể mồ côi trên đĩa nếu transaction rollback sau khi ghi tệp (ADR-028) – cần thủ tục dọn trong Phase 11.
+- `FileScanner` mặc định không quét virus (điểm mở rộng ClamAV chưa nối).
+- Trong Docker, filesystem `read_only` cần volume ghi cho `PRIVATE_MEDIA_ROOT` (chưa chạy thử).
+- DB dev có dữ liệu smoke test (`smoke_adm3`, `smoke_auth`, phòng ban ATTT, danh mục SMK, POL-777, 1 tệp trong `var/private_media`) và tài khoản Phase 3; mật khẩu đã hủy. Có thể xóa `var/` để làm lại.
+- Mục tiêu coverage ≥95% cho services quyền: `policies/services.py` 96% đạt, `accounts/services.py` 94% chưa đạt.
+
+### Quyết định kỹ thuật
+- ADR-025…028 (T01/T02 trong policies.services, `manage_any_policy`, phạm vi xem + 404 audit, lưu tệp theo SHA-256).
+
+### Công việc tiếp theo – Phase 5 (Workflow Engine + Module 03)
+1. `apps/workflow`: bảng transition T01–T18, `perform_transition` (khóa Policy → Version, RBAC + SoD + guard hash, audit cùng transaction), WorkflowTransition.
+2. Review request/assignment/comment; approval request/decision có chữ ký HMAC; idempotency; test race (PostgreSQL).
+3. Thông báo trong ứng dụng; màn hình chờ thẩm định/phê duyệt; mở rộng `selectors` cho reviewer/approver được giao.
+4. Test TC-WF-05…23, TC-AL-02; chạy lại TC-WF-24/29, TC-UA-16/21.
+
+## Cập nhật 2026-12-16 – Phiên 3 (Phase 3 – Module 01)
+
+### Đã hoàn thành
+- **Phase 3 – Module 01 Tài khoản & phân quyền: Đạt có điều kiện** (điều kiện: TC-UA-17/18 cần Module 02; TC-UA-11/12/16/19/21 đang Pass biến thể/một phần; chưa chạy trên PostgreSQL).
+  - Seed 6 vai trò + quyền (migration `accounts/0002_seed_roles`), user `system`; lệnh `create_admin` (ADR-022).
+  - Đăng nhập/đăng xuất (POST)/đổi MK/buộc đổi MK; lockout axes 5 lần/15' (429, thông báo chung); backend chặn tài khoản khóa/không hoạt động/hệ thống ở mọi request.
+  - `/admin-panel/` người dùng, phòng ban, vai trò & quyền; hồ sơ cá nhân; trang chủ.
+  - Quy tắc: SOD-05 (không tự gán vai trò/tự khóa/tự mở khóa/sửa quyền vai trò mình giữ), SOD-06 (Auditor không kiêm AUT/REV/APP), BR-01.04/05/07, Employee luôn được giữ, không xóa cứng.
+  - Deny-by-default: mọi URL phải khai báo quyền (test), ma trận vai trò × route (16 route × 6 vai trò).
+  - Audit đầy đủ cho mọi hành động thành công và bị từ chối.
+- Kiểm thử thực tế (Windows, Python 3.14.5, SQLite): **100 passed, 1 skipped (postgres_only)**; coverage 94%; ruff sạch; bandit 0; pip-audit 0; smoke test runserver + curl đạt (chi tiết TEST_RESULTS). TC: 27/133 Pass, 106 Not Run.
+- Lỗi phát hiện và đã sửa: BUG-004 (console Windows), BUG-005 (khóa audit bị redaction), BUG-006 (biến template `perms` bị ghi đè).
+
+### Đang thực hiện
+- Không có.
+
+### Chưa thực hiện / điều kiện còn mở
+- Phase 2: CI GitHub Actions và Docker chưa chạy (cần push – chỉ khi người dùng yêu cầu) ⇒ mọi test trên PostgreSQL = Not Run.
+- T3.09 Cài đặt hệ thống (S25) chuyển sang Phase 6/8; T3.10 chạy lại TC biến thể khi có Module 02/07.
+- NFR-06: mục tiêu ≥95% cho services quyền chưa đạt (`accounts/services.py` 94%).
+- Phase 4–14.
+
+### Vấn đề tồn tại
+- Q-01: không có file đề cương gốc.
+- Hủy phiên quét toàn bộ bảng session (ADR-024) – đủ cho quy mô tổ chức, cần xem lại nếu số phiên lớn.
+- Quyền của vai trò Administrator chỉ đổi được qua migration (hệ quả có chủ đích của ADR-023).
+- DB dev (`var/db.sqlite3`) có 2 tài khoản smoke test `smoke_admin`, `smoke_admin2` (mật khẩu ngẫu nhiên đã hủy) – chỉ môi trường dev; có thể xóa file DB dev để tạo lại.
+- Tách role PostgreSQL `isplm_migrator`/`isplm_app` chưa tự động hóa (Phase 11).
+
+### Quyết định kỹ thuật
+- ADR-022 (`create_admin`), ADR-023 (SoD khi sửa quyền vai trò, loại quyền `delete_*`), ADR-024 (hủy phiên).
+
+### Công việc tiếp theo – Phase 4 (Module 02 – Soạn thảo chính sách)
+1. Models Policy, PolicyVersion, PolicyCategory, PolicyAttachment, StoredFile + ràng buộc/trigger bất biến (DATABASE_DESIGN).
+2. Canonical content hash; Markdown + nh3 sanitize; optimistic lock bản nháp.
+3. Upload/download an toàn (kích thước, phần mở rộng, magic bytes, tên hệ thống sinh, view kiểm quyền).
+4. Selectors phạm vi (CONFIDENTIAL, phòng ban, owner) – 404 ngoài phạm vi; seed quyền policies cho vai trò.
+5. Test TC-WF-01..04, 24..30, TC-UA-17/18, chạy lại TC-UA-11/16/21 với route mới.
+
 ## Cập nhật 2026-12-16 – Phiên 2 (Phase 2)
 
 ### Đã hoàn thành
@@ -32,7 +105,7 @@
 ### Kết quả kiểm thử gần nhất
 - 2026-12-16: 51 passed, 1 skipped (SQLite). TEST_RESULTS: 5/133 TC Pass, 128 Not Run.
 
-### Công việc tiếp theo – Phase 3 (Module 01)
+### Công việc tiếp theo – Phase 3 (Module 01) (đã thực hiện ở Phiên 3)
 1. Data migration seed 6 vai trò + quyền theo RBAC_MATRIX §3; user `system`.
 2. Backend xác thực kiểm `is_locked`/`is_system`; login/logout (POST), đổi mật khẩu, buộc đổi MK lần đầu; tích hợp axes + audit (`LOGIN_*`, `ACCOUNT_LOCKED`).
 3. Session control: hủy phiên khi khóa/đổi MK/vô hiệu hóa.

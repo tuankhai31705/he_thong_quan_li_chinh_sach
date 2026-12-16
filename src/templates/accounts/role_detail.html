@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Vai trò {{ role.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'accounts:role_list' %}">Vai trò</a></li><li class="breadcrumb-item active" aria-current="page">{{ role.name }}</li></ol></nav>
+<h1 class="h4 mb-3">Vai trò {{ role.name }}</h1>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-body">
+    {% if can_manage %}
+      <form method="post" novalidate>{% csrf_token %}
+        {% include "includes/form_fields.html" %}
+        <button class="btn btn-primary" type="submit">Lưu quyền</button>
+      </form>
+    {% else %}
+      {% if holds_role and perms.accounts.manage_role %}<div class="alert alert-warning" role="status">Bạn đang giữ vai trò này nên không thể sửa quyền của nó (SOD-05).</div>{% endif %}
+      <h2 class="h6">Quyền hiện có</h2>
+      <ul class="list-unstyled mb-0">
+      {% for p in role_perms %}<li><code>{{ p.content_type.app_label }}.{{ p.codename }}</code> – {{ p.name }}</li>{% empty %}<li class="text-body-secondary">Chưa có quyền.</li>{% endfor %}
+      </ul>
+    {% endif %}
+  </div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-body">
+    <h2 class="h6">Thành viên</h2>
+    <ul class="mb-0">{% for m in members %}<li>{{ m.username }} – {{ m.full_name }}</li>{% empty %}<li class="text-body-secondary">Không có.</li>{% endfor %}</ul>
+  </div></div></div>
+</div>
+{% endblock %}

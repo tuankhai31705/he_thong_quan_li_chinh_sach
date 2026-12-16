@@ -33,5 +33,6 @@ def test_demo_banner_only_when_enabled(settings):
 def test_menu_empty_for_anonymous_and_skips_unimplemented_urls(django_user_model):
     assert visible_menu(AnonymousUser()) == []
     user = django_user_model.objects.create_user("m", email="m@example.org", full_name="M")
-    # No module URLs exist yet in Phase 2, so nothing may be linked (no dead links).
-    assert visible_menu(user) == []
+    # A plain employee only sees entries that exist and need no special permission; unimplemented
+    # modules (workflow, distribution, reports...) must not produce dead links.
+    assert [item["label"] for item in visible_menu(user)] == ["Chính sách"]

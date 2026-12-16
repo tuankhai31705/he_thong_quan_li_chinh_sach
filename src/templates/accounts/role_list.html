@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Vai trò và quyền{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Vai trò và quyền</h1>
+{% if not can_manage %}<div class="alert alert-info" role="status">Chế độ chỉ đọc.</div>{% endif %}
+<div class="table-responsive"><table class="table bg-white align-middle">
+  <thead><tr><th scope="col">Vai trò</th><th scope="col">Số người dùng</th><th scope="col">Số quyền</th></tr></thead>
+  <tbody>
+  {% for r in roles %}
+    <tr><td><a href="{% url 'accounts:role_detail' r.pk %}">{{ r.name }}</a></td><td>{{ r.user_count }}</td><td>{{ r.perm_count }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

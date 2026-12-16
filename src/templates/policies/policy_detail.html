@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ policy.code }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'policies:list' %}">Chính sách</a></li><li class="breadcrumb-item active" aria-current="page">{{ policy.code }}</li></ol></nav>
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <h1 class="h4 mb-0">{{ policy.code }} – {{ shown.title|default:"(chưa có phiên bản)" }}</h1>
+  <div class="d-flex gap-2">
+    {% if can_edit %}<a class="btn btn-primary" href="{% url 'policies:version_edit' draft.pk %}">Sửa bản nháp</a>{% endif %}
+    {% if can_meta %}<a class="btn btn-outline-secondary" href="{% url 'policies:metadata' policy.pk %}">Sửa thông tin chung</a>{% endif %}
+  </div>
+</div>
+<ul class="nav nav-tabs mb-3" role="tablist">
+  <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-overview" type="button" role="tab">Tổng quan</button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-versions" type="button" role="tab">Phiên bản ({{ versions|length }})</button></li>
+  {% if activity is not None %}<li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-activity" type="button" role="tab">Hoạt động</button></li>{% endif %}
+</ul>
+<div class="tab-content">
+  <div class="tab-pane fade show active" id="tab-overview" role="tabpanel">
+    <div class="row g-3">
+      <div class="col-lg-5"><div class="card"><div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-5">Danh mục</dt><dd class="col-sm-7">{{ policy.category.name }}</dd>
+          <dt class="col-sm-5">Trạng thái</dt><dd class="col-sm-7">{{ policy.get_status_display }}</dd>
+          <dt class="col-sm-5">Người phụ trách</dt><dd class="col-sm-7">{{ policy.owner.full_name }}</dd>
+          <dt class="col-sm-5">Phòng ban phụ trách</dt><dd class="col-sm-7">{{ policy.owner_department.name }}</dd>
+          <dt class="col-sm-5">Phạm vi áp dụng</dt><dd class="col-sm-7">{% if policy.applies_to_all %}Toàn tổ chức{% else %}{% for d in scope_departments %}{{ d.name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}{% endif %}</dd>
+          <dt class="col-sm-5">Chu kỳ rà soát</dt><dd class="col-sm-7">{{ policy.review_cycle_months }} tháng</dd>
+          <dt class="col-sm-5">Rà soát tiếp theo</dt><dd class="col-sm-7">{{ policy.next_review_date|date:"d/m/Y"|default:"—" }}</dd>
+        </dl>
+      </div></div></div>
+      <div class="col-lg-7">{% if shown %}<div class="card"><div class="card-body">
+        <h2 class="h6">Phiên bản {{ shown.label }} <span class="badge text-bg-secondary">{{ shown.get_status_display }}</span> <span class="badge text-bg-light border">{{ shown.get_classification_display }}</span></h2>
+        <p class="mb-1"><strong>Mục đích:</strong> {{ shown.purpose }}</p>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'policies:version_detail' shown.pk %}">Xem nội dung</a>
+      </div></div>{% endif %}</div>
+    </div>
+  </div>
+  <div class="tab-pane fade" id="tab-versions" role="tabpanel">
+    <table class="table bg-white"><thead><tr><th scope="col">Phiên bản</th><th scope="col">Trạng thái</th><th scope="col">Phân loại</th><th scope="col">Cập nhật</th></tr></thead><tbody>
+    {% for v in versions %}<tr><td><a href="{% url 'policies:version_detail' v.pk %}">{{ v.label }}</a></td><td>{{ v.get_status_display }}</td><td>{{ v.get_classification_display }}</td><td>{{ v.updated_at|date:"d/m/Y H:i" }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="text-body-secondary text-center">Không có phiên bản nào trong phạm vi của bạn.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+  {% if activity is not None %}
+  <div class="tab-pane fade" id="tab-activity" role="tabpanel">
+    <table class="table table-sm bg-white"><thead><tr><th scope="col">Thời gian</th><th scope="col">Hành động</th><th scope="col">Người thực hiện</th><th scope="col">Kết quả</th></tr></thead><tbody>
+    {% for e in activity %}<tr><td>{{ e.timestamp|date:"d/m/Y H:i:s" }}</td><td>{{ e.action }}</td><td>{{ e.actor_username|default:"hệ thống" }}</td><td>{{ e.get_result_display }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="text-body-secondary text-center">Chưa có hoạt động.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

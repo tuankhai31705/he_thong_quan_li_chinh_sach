@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Người dùng{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Người dùng</h1>
+  {% if perms.accounts.add_user %}<a class="btn btn-primary" href="{% url 'accounts:user_create' %}"><i class="bi bi-person-plus" aria-hidden="true"></i> Tạo tài khoản</a>{% endif %}
+</div>
+<form method="get" class="row g-2 mb-3" role="search">
+  <div class="col-md-4"><label class="visually-hidden" for="f-q">Tìm kiếm</label>
+    <input class="form-control" id="f-q" name="q" value="{{ filters.q }}" placeholder="Tên đăng nhập, họ tên, email"></div>
+  <div class="col-md-2"><label class="visually-hidden" for="f-dept">Phòng ban</label>
+    <select class="form-select" id="f-dept" name="department"><option value="">Mọi phòng ban</option>
+      {% for d in departments %}<option value="{{ d.code }}"{% if filters.department == d.code %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><label class="visually-hidden" for="f-role">Vai trò</label>
+    <select class="form-select" id="f-role" name="role"><option value="">Mọi vai trò</option>
+      {% for r in roles %}<option value="{{ r }}"{% if filters.role == r %} selected{% endif %}>{{ r }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><label class="visually-hidden" for="f-status">Trạng thái</label>
+    <select class="form-select" id="f-status" name="status">
+      <option value="">Mọi trạng thái</option>
+      <option value="active"{% if filters.status == "active" %} selected{% endif %}>Hoạt động</option>
+      <option value="locked"{% if filters.status == "locked" %} selected{% endif %}>Bị khóa</option>
+      <option value="inactive"{% if filters.status == "inactive" %} selected{% endif %}>Vô hiệu hóa</option>
+    </select></div>
+  <div class="col-md-2"><button class="btn btn-outline-secondary w-100" type="submit">Lọc</button></div>
+</form>
+<div class="table-responsive">
+<table class="table table-hover bg-white align-middle">
+  <thead><tr><th scope="col">Tên đăng nhập</th><th scope="col">Họ tên</th><th scope="col">Phòng ban</th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th></tr></thead>
+  <tbody>
+  {% for u in page %}
+    <tr>
+      <td><a href="{% url 'accounts:user_detail' u.pk %}">{{ u.username }}</a></td>
+      <td>{{ u.full_name }}</td>
+      <td>{{ u.department|default:"—" }}</td>
+      <td>{% for g in u.groups.all %}<span class="badge text-bg-light border me-1">{{ g.name }}</span>{% endfor %}</td>
+      <td>{% include "accounts/_user_status.html" with u=u %}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" class="text-center text-body-secondary">Không có tài khoản phù hợp.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

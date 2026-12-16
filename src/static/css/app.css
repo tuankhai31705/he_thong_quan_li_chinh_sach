@@ -2,3 +2,10 @@
 .demo-banner { background: #ffc107; color: #212529; }
 .nav-link.active { font-weight: 600; background: #e9ecef; border-radius: .375rem; }
 .error-code { font-size: 3rem; font-weight: 700; }
+
+.form-narrow { max-width: 32rem; }
+.form-medium { max-width: 40rem; }
+
+.policy-content { overflow-wrap: anywhere; }
+.policy-content table { width: 100%; margin-bottom: 1rem; }
+.policy-content th, .policy-content td { border: 1px solid #dee2e6; padding: .35rem .5rem; }
