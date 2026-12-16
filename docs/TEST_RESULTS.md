@@ -222,6 +222,9 @@ Kết quả và phát hiện: `docs/REVIEW_PHASE6.md`. Sau khắc phục: **212 
 - **Run #4, commit `12f8717` "push docker": cả 5 job `success`**, gồm job mới `docker-smoke` chạy thật stack Docker Compose trên runner Ubuntu (db PostgreSQL 16, web/gunicorn với `config.settings.prod`, scheduler, nginx/TLS) bằng khóa ngẫu nhiên dùng một lần và chứng chỉ tự ký. Các bước đều đạt: build + khởi động; web healthy (migrate + collectstatic trong entrypoint chạy được); `http://` → 301; `https://…/healthz` 200; trang đăng nhập 200 kèm HSTS, CSP, `X-Content-Type-Options: nosniff`; tệp CSS tĩnh phục vụ được qua nginx; `/media/…` không truy cập được; `check --deploy --fail-level WARNING` sạch; `makemigrations --check` không thay đổi; `create_admin`; `verify_audit_chain`; `run_effective_transitions`; scheduler chạy 30 giây không có `traceback`/`failed` trong log.
 - Giới hạn của `docker-smoke`: là kiểm tra khói, không phải kiểm thử chức năng trong container. **Chưa kiểm:** đăng nhập và luồng nghiệp vụ qua nginx, giới hạn tần suất đăng nhập của nginx, tải tệp lên volume chỉ-ghi-cho-isplm, khởi động lại/giữ dữ liệu qua `down`/`up` (volume), sao lưu/khôi phục, SMTP thật, hiệu năng. Số lượng test trong CI vẫn không đọc được (cần đăng nhập GitHub).
 
+- **Run #5 (`3f29d31` "update phase7") và run #6 (`6b9679d` "update i", mã nguồn gồm Phase 7–10, working tree sạch lúc đọc): cả 5 job `success`** (`lint-and-security`, `test-sqlite`, `test-postgres`, `docker-build`, `docker-smoke`), đọc qua API công khai ngày 2026-12-16. Run #6 build image **có lớp cài `fonts-dejavu-core`** (Dockerfile) và stack smoke chạy được với migration mới (reviews, integrity, reports). Số lượng test trong CI vẫn không đọc được (cần đăng nhập GitHub); số liệu test là số đo cục bộ ở các mục Phase 7–10.
+- Chưa kiểm trong container: xuất PDF thực tế có dấu tiếng Việt bằng font DejaVu (smoke test không gọi chức năng này), các luồng nghiệp vụ mới qua nginx.
+
 ## Lỗi phát hiện
 
 | Bug ID | TC | Mô tả | Mức độ | Trạng thái |
@@ -270,3 +273,23 @@ Kết quả và phát hiện: `docs/REVIEW_PHASE6.md`. Sau khắc phục: **212 
 - Môi trường: Windows 11, Python 3.14.5. SQLite: `pytest -q --cov=apps` → **289 passed, 4 skipped (postgres_only)**, coverage 95%. PostgreSQL 16.9 (portable): toàn bộ suite một lượt → **293 passed, 0 skipped**. ruff sạch, bandit 0 vấn đề, `makemigrations --check` không đổi.
 - Biểu đồ: không có thư viện vẽ biểu đồ ở phía trình duyệt (CSP không cho script/style nội tuyến); dashboard hiển thị bằng thẻ `<progress>` và SVG sinh ở máy chủ. **Chưa xem bằng trình duyệt thật**, chưa kiểm tra hiển thị/trợ năng.
 - Chưa kiểm: PDF trên Docker (font DejaVu), báo cáo với dữ liệu lớn, hiệu năng dashboard.
+
+## Phase 11 – Hardening theo SECURITY_DESIGN §12 (2026-12-16)
+
+Môi trường: Windows 11, Python 3.14.5, PostgreSQL 16.9 cục bộ (cổng 5433) cho diễn tập sao lưu.
+
+| # | Mục checklist | Cách kiểm | Kết quả thực tế |
+|---|---|---|---|
+| 1 | Mọi URL khai báo quyền; ma trận RBAC | `apps/core/tests/test_access_control.py` (mọi route trong `rbac_expectations.py`) nằm trong suite đầy đủ | Pass (suite 306 passed, 4 skipped postgres_only) |
+| 2 | Không `\|safe`/`mark_safe` ngoài bộ render đã lọc | grep mã nguồn | Chỉ `markdown_safe` (qua nh3, có `nosec`) |
+| 3 | Không `raw()/extra()/cursor.execute` nối chuỗi | grep + bandit | Không có; bandit 0 phát hiện |
+| 4 | `check --deploy` sạch | `DEBUG=false DJANGO_SETTINGS_MODULE=config.settings.prod manage.py check --deploy --fail-level WARNING` với khoá ngẫu nhiên | "no issues (1 silenced)". Header kiểm bằng curl **chưa** làm cục bộ (CI docker-smoke run #6 đã kiểm) |
+| 5 | pip-audit, bandit | `pip_audit -r requirements/base.txt`; `bandit -r src -c pyproject.toml` | pip-audit: không có lỗ hổng đã biết; bandit: 0 High/Medium/Low |
+| 6 | Upload: ≥10 mẫu độc hại bị chặn | `test_upload_hardening.py` (16 mẫu) + 9 mẫu cũ ở `test_attachments.py` | 17 passed (16 mẫu + 1 kiểm số lượng) |
+| 7 | Sửa DB ⇒ phát hiện; sửa nhật ký ⇒ phát hiện | test integrity/audit đã có (Phase 5–9) | Pass trong suite |
+| 8 | Không có bí mật trong repo | `git ls-files` + grep mẫu khoá/mật khẩu | Chỉ `.env.example` (placeholder); khớp duy nhất là test dùng mật khẩu giả. **Chưa** chạy gitleaks |
+| 9 | Log không chứa trường nhạy cảm | `accounts/tests/test_sensitive_data.py` (luồng đăng nhập/đổi mật khẩu, mức DEBUG) | Pass; chưa quét log của mọi luồng nghiệp vụ |
+| 10 | Diễn tập sao lưu/phục hồi | `scripts/backup.sh` → `restore.sh` trên PostgreSQL (DB nguồn có admin + 2 sự kiện audit + checkpoint + 1 tệp media) | Phục hồi vào DB trống OK, `verify_integrity` và `verify_audit_chain` OK, tệp media khôi phục đúng. Từ chối khi DB đích không trống (mã 2); sửa 1 byte `db.dump` ⇒ `SHA256SUMS` báo lỗi và dừng |
+
+- Lint: ruff check + format sạch (188 tệp). Tồn đọng High/Critical: **0** (theo công cụ trên).
+- Hạn chế: diễn tập dữ liệu nhỏ, chưa trong Docker Compose; không đo thời gian RTO/RPO; Windows dùng Git Bash.

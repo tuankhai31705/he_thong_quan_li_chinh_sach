@@ -97,7 +97,7 @@ Cập nhật: 2026-12-16. Trạng thái: `[ ]` chưa làm · `[~]` đang làm ·
 - [x] T10.02 Báo cáo phiên bản, rà soát, kiểm toán; xuất CSV/PDF; test phạm vi
 
 ## Phase 11–14
-- [ ] T11.* Hardening theo checklist SECURITY_DESIGN
+- [x] T11.* Hardening theo checklist SECURITY_DESIGN (2026-12-16, xem TEST_RESULTS §Phase 11; còn mở: quét bí mật bằng gitleaks, kiểm header bằng curl trên container, tách vai trò DB)
 - [ ] T12.* Thực thi TEST_CASES, đo NFR, ghi TEST_RESULTS
 - [ ] T13.01 Seed tổ chức giả lập (5 phòng ban, ~30 tài khoản, 10 chính sách, đủ trạng thái) – chỉ chạy khi `DEMO_DATA_ENABLED=true`
 - [ ] T13.02 Thực nghiệm, EVALUATION_REPORT, STANDARDS_MAPPING cuối

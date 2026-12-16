@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Added (Phase 11 – Hardening, 2026-12-16)
+- `scripts/backup.sh` và `scripts/restore.sh` (pg_dump -Fc + media + checkpoint + SHA256SUMS; restore vào DB trống rồi chạy verify_integrity/verify_audit_chain); ADR-043.
+- Test `test_upload_hardening.py` (16 mẫu tệp độc hại). Kết quả rà soát: check --deploy sạch, bandit 0, pip-audit 0.
+
 ### Added (Phase 10 – Module 08 Thống kê và báo cáo, 2026-12-16)
 - App `reports`: dashboard `/dashboard/` (8 thẻ số liệu, theo danh mục/phòng ban, tỷ lệ xác nhận, hoạt động theo ngày) với phạm vi theo quyền; API `/api/v1/dashboard/summary` và `/charts/<chart>` (whitelist, 400 khi sai tham số).
 - Báo cáo lịch sử phiên bản, tình trạng rà soát, bằng chứng kiểm toán của một chính sách (kiểm lại chữ ký phê duyệt); xuất CSV (chống công thức) và PDF; ghi `REPORT_EXPORTED`.

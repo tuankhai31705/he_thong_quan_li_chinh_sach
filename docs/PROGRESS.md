@@ -7,7 +7,7 @@
 - Kiểm thử thực tế: SQLite 289 passed + 4 skipped, coverage 95%; PostgreSQL 293 passed; ruff, bandit sạch. TC: 122/133 Pass (TC-RPT-01..09 đều Pass).
 
 ### Điều kiện còn mở
-- Chưa xem giao diện bằng trình duyệt thật (biểu đồ là `<progress>`/SVG phía máy chủ); PDF chưa kiểm trong Docker; chưa push nên CI chưa chạy cho Phase 7–10; pip-audit chưa chạy lại.
+- Chưa xem giao diện bằng trình duyệt thật (biểu đồ là `<progress>`/SVG phía máy chủ); PDF chưa kiểm trong Docker; CI run #6 (Phase 7–10) 5/5 `success` (xem TEST_RESULTS); PDF trong container chưa kiểm.
 - Còn mở từ trước: F-11, T3.09/T3.10, T4.09, tách vai trò DB, luồng chức năng trong Docker, Q-01, TC-AL-01.
 
 ### Công việc tiếp theo – Phase 11 (hardening theo checklist SECURITY_DESIGN)
@@ -197,3 +197,7 @@ Chu kỳ/ngày rà soát, danh sách đến hạn/quá hạn, nhiệm vụ & k�
 - Đã cài PostgreSQL 16.9 cục bộ (`var/pgsql`) và chạy toàn bộ test: **216 passed trên PostgreSQL**, 212 passed + 4 skipped trên SQLite. Tìm ra và sửa BUG-015 (migration không chạy được trên PostgreSQL). TC-WF-20, TC-VC-15 đã Pass. CI GitHub Actions đã chạy: run #3 (295918d) 4/4 job success; run #4 (12f8717) 5/5 job success, gồm `docker-smoke` chạy thật cả stack Docker Compose (kiểm tra khói; chưa kiểm luồng nghiệp vụ trong container).
 
 ### Tiếp theo – Phase 7 (phiên bản, so sánh, thu hồi, lưu trữ)
+
+## Phiên 11 – Phase 11 Hardening (2026-12-16)
+- Đã chạy: check --deploy (prod), bandit, pip-audit (đều sạch); thêm 16 mẫu upload độc hại; viết và diễn tập `backup.sh`/`restore.sh` trên PostgreSQL cục bộ; rà soát grep `mark_safe`/SQL thô/bí mật. Chi tiết ở TEST_RESULTS §Phase 11. Suite: 306 passed, 4 skipped (SQLite).
+- Còn mở: gitleaks, kiểm header bằng curl trên container, tách vai trò DB, diễn tập trong Docker Compose. Tiếp theo: Phase 12 (thực thi TEST_CASES, đo NFR).

@@ -66,4 +66,9 @@ docker compose exec web python manage.py create_admin --username <tên> --email 
 
 ## 3. Sao lưu và phục hồi
 
-Chưa triển khai (Phase 13, SECURITY_DESIGN §10).
+Hai script ở `scripts/` (ADR-043):
+
+- `DATABASE_URL=postgres://... scripts/backup.sh [thư_mục_sao_lưu]` – `pg_dump -Fc`, nén `PRIVATE_MEDIA_ROOT` và `AUDIT_CHECKPOINT_DIR`, ghi `SHA256SUMS`; giữ 7 bản hằng ngày + 4 bản tuần (Chủ nhật). Nên dùng `PGPASSWORD`/`~/.pgpass` thay vì để mật khẩu trong lịch cron.
+- `DATABASE_URL=postgres://.../csdl_trong scripts/restore.sh <thư_mục_bản_sao> [media_dir] [checkpoint_dir]` – kiểm `SHA256SUMS`, từ chối nếu CSDL đích không trống, `pg_restore`, giải nén media/checkpoint, rồi chạy `verify_integrity` và `verify_audit_chain`; thất bại ở bất kỳ bước nào ⇒ thoát mã khác 0.
+- Biến tuỳ chọn: `PG_BIN` (thư mục chứa `pg_dump`/`pg_restore`/`psql`), `PYTHON`, `MANAGE`.
+- Đã diễn tập một lần trên PostgreSQL 16.9 cục bộ (xem TEST_RESULTS, Phase 11); chưa diễn tập trong Docker Compose.
