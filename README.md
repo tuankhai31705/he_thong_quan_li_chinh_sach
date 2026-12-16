@@ -1,6 +1,8 @@
 # Hệ thống quản lý vòng đời chính sách an toàn thông tin (ISPLM)
 
 > Đồ án môn học – Đề tài: **Xây dựng hệ thống quản lý vòng đời chính sách an toàn thông tin cho tổ chức.**
+>
+> Người mới: đọc **[HUONG_DAN_SU_DUNG.md](HUONG_DAN_SU_DUNG.md)**, gồm các bước từ cài đặt đến demo sản phẩm.
 
 Ứng dụng web quản lý tập trung chính sách ATTT qua toàn bộ vòng đời: soạn thảo → thẩm định → phê duyệt → ban hành → phổ biến/xác nhận đã đọc → rà soát định kỳ → thay thế/thu hồi → lưu trữ. Hệ thống có kiểm soát phiên bản, phân tách trách nhiệm (SoD), kiểm tra toàn vẹn bằng SHA-256 và nhật ký kiểm toán không sửa được.
 
