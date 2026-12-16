@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Rà soát {{ task.policy.code }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'reviews:schedule' %}">Lịch rà soát</a></li><li class="breadcrumb-item active" aria-current="page">{{ task.policy.code }}</li></ol></nav>
+<h1 class="h4">Nhiệm vụ rà soát {{ task.policy.code }}</h1>
+<p><span class="badge text-bg-secondary">{{ task.get_status_display }}</span> Hạn: {{ task.due_date|date:"d/m/Y" }} · Người được giao: {{ task.assigned_to.full_name|default:task.assigned_to.username }} · Giao bởi: {{ task.assigned_by.full_name|default:task.assigned_by.username }}</p>
+<p>Phiên bản rà soát: <a href="{% url 'policies:version_detail' task.version.pk %}">v{{ task.version.label }}</a>{% if task.note %} · Ghi chú: {{ task.note }}{% endif %}{% if task.cancel_reason %} · Lý do hủy: {{ task.cancel_reason }}{% endif %}</p>
+{% if result %}
+<div class="card mb-3"><div class="card-body">
+  <h2 class="h6">Kết quả: {{ result.get_outcome_display }}</h2>
+  <p>{{ result.comments|linebreaksbr }}</p>
+  <p class="small text-body-secondary">{{ result.reviewed_by.full_name|default:result.reviewed_by.username }} · {{ result.reviewed_at|date:"d/m/Y H:i" }}</p>
+  {% if new_version %}<p>Phiên bản cập nhật: <a href="{% url 'policies:version_detail' new_version.pk %}">v{{ new_version.label }}</a></p>{% endif %}
+</div></div>
+{% endif %}
+{% if can_record %}
+<div class="card mb-3 form-medium"><div class="card-body"><h2 class="h6">Ghi nhận kết quả</h2>
+  <form method="post" action="{% url 'reviews:task_result' task.pk %}">{% csrf_token %}
+    {% include "includes/form_fields.html" with form=result_form %}
+    <button class="btn btn-primary" type="submit">Lưu kết quả</button></form></div></div>
+{% endif %}
+{% if can_create_version %}
+<div class="card mb-3 form-medium"><div class="card-body"><h2 class="h6">Tạo phiên bản cập nhật</h2>
+  <form method="post" action="{% url 'reviews:task_new_version' task.pk %}">{% csrf_token %}
+    {% include "includes/form_fields.html" with form=version_form %}
+    <button class="btn btn-primary" type="submit">Tạo bản nháp</button></form></div></div>
+{% endif %}
+{% if can_cancel %}
+<div class="card form-medium"><div class="card-body"><h2 class="h6">Hủy nhiệm vụ</h2>
+  <form method="post" action="{% url 'reviews:task_cancel' task.pk %}">{% csrf_token %}
+    {% include "includes/form_fields.html" with form=cancel_form %}
+    <button class="btn btn-outline-danger" type="submit">Hủy nhiệm vụ</button></form></div></div>
+{% endif %}
+{% endblock %}

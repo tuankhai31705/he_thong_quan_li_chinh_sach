@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Sự kiện #{{ entry.sequence }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'audit:log_list' %}">Nhật ký</a></li><li class="breadcrumb-item active" aria-current="page">#{{ entry.sequence }}</li></ol></nav>
+<h1 class="h4">{{ entry.action }}</h1>
+<dl class="row">
+  <dt class="col-sm-3">Thời điểm</dt><dd class="col-sm-9">{{ entry.timestamp|date:"d/m/Y H:i:s" }}</dd>
+  <dt class="col-sm-3">Người thực hiện</dt><dd class="col-sm-9">{{ entry.actor_username|default:"hệ thống" }}</dd>
+  <dt class="col-sm-3">Nhóm / kết quả</dt><dd class="col-sm-9">{{ entry.get_category_display }} / {{ entry.get_result_display }}</dd>
+  <dt class="col-sm-3">Tài nguyên</dt><dd class="col-sm-9">{{ entry.resource_type|default:"—" }} {{ entry.resource_id|default:"" }}</dd>
+  <dt class="col-sm-3">Phiên bản liên quan</dt><dd class="col-sm-9">{{ entry.policy_version_id|default:"—" }}</dd>
+  <dt class="col-sm-3">Trạng thái trước → sau</dt><dd class="col-sm-9">{{ entry.before_state|default:"—" }} → {{ entry.after_state|default:"—" }}</dd>
+  <dt class="col-sm-3">IP / yêu cầu</dt><dd class="col-sm-9">{{ entry.ip_address|default:"—" }} / {{ entry.request_id|default:"—" }}</dd>
+  {% if entry.failure_reason %}<dt class="col-sm-3">Lý do lỗi</dt><dd class="col-sm-9">{{ entry.failure_reason }}</dd>{% endif %}
+  <dt class="col-sm-3">Mã băm</dt><dd class="col-sm-9"><code>{{ entry.entry_hash }}</code><br><span class="small text-body-secondary">trước đó: <code>{{ entry.prev_hash }}</code></span></dd>
+</dl>
+<h2 class="h6">Thay đổi (đã che dữ liệu nhạy cảm)</h2>
+<pre class="bg-white border p-2">{{ changes_json }}</pre>
+{% endblock %}

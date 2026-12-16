@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Giao rà soát {{ policy.code }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'policies:detail' policy.pk %}">{{ policy.code }}</a></li><li class="breadcrumb-item active" aria-current="page">Giao rà soát</li></ol></nav>
+<h1 class="h4">Giao rà soát {{ policy.code }}</h1>
+<div class="card form-medium"><div class="card-body">
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "includes/form_fields.html" with form=form %}
+    <button class="btn btn-primary" type="submit">Giao nhiệm vụ</button>
+    <a class="btn btn-link" href="{% url 'policies:detail' policy.pk %}">Hủy</a>
+  </form>
+</div></div>
+{% endblock %}

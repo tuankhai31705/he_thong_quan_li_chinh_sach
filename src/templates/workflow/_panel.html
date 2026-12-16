@@ -1,15 +1,16 @@
 {% load ui %}
-{% if workflow_actions or can_publish or publication_link %}
+{% if workflow_actions or can_publish or publication_link or can_withdraw %}
 <div class="card mb-3"><div class="card-body">
   <h2 class="h6">Quy trình</h2>
   {% if can_publish %}<p><a class="btn btn-primary" href="{% url 'distribution:publish' version.pk %}">Ban hành</a></p>{% endif %}
+  {% if can_withdraw %}<p><a class="btn btn-outline-danger" href="{% url 'reviews:withdraw' version.pk %}">Thu hồi chính sách</a></p>{% endif %}
   {% if publication_link %}<p><a href="{% url 'distribution:publication_detail' publication_link %}">Xem phân phối và xác nhận</a></p>{% endif %}
   {% for a in workflow_actions %}
     {% with slug=action_slugs|get_item:a.action %}
     <form method="post" action="{% url 'workflow:transition' version.pk slug %}" class="mb-3">{% csrf_token %}
       {% if a.action == "submit_review" %}{% include "includes/form_fields.html" with form=submit_review_form %}
       {% elif a.action == "submit_approval" %}{% include "includes/form_fields.html" with form=submit_approval_form %}
-      {% elif a.action == "discard" or a.action == "cancel_approved" or a.action == "reopen" %}{% include "includes/form_fields.html" with form=reason_form %}{% endif %}
+      {% elif a.action == "discard" or a.action == "cancel_approved" or a.action == "reopen" or a.action == "archive" %}{% include "includes/form_fields.html" with form=reason_form %}{% endif %}
       <button class="btn btn-outline-primary" type="submit">{{ a.label }}</button>
     </form>
     {% endwith %}

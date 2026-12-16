@@ -48,6 +48,8 @@ INSTALLED_APPS = [
     "apps.notifications",
     "apps.distribution",
     "apps.integrity",
+    "apps.reviews",
+    "apps.reports",
 ]
 
 ADMIN_ENABLED = env.bool("ADMIN_ENABLED", default=False)  # ADR-017
@@ -173,6 +175,7 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 2_621_440
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2_621_440
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 1000
 PRIVATE_MEDIA_ROOT = _path(env.str("PRIVATE_MEDIA_ROOT", default="var/private_media"))
+AUDIT_PDF_FONT = env.str("AUDIT_PDF_FONT", default="")
 AUDIT_CHECKPOINT_DIR = _path(env.str("AUDIT_CHECKPOINT_DIR", default="var/audit_checkpoints"))
 
 # --- I18N ---------------------------------------------------------------------
@@ -208,6 +211,7 @@ EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="isplm@example.invalid")
 
 ACK_MANUAL_REMINDER_COOLDOWN_MINUTES = env.int("ACK_MANUAL_REMINDER_COOLDOWN_MINUTES", default=60)
+REVIEW_WARNING_DAYS = env.int("REVIEW_WARNING_DAYS", default=30)
 ACK_REMINDER_DAYS_BEFORE = env.int("ACK_REMINDER_DAYS_BEFORE", default=3)
 ACK_REMINDER_INTERVAL_HOURS = env.int("ACK_REMINDER_INTERVAL_HOURS", default=24)
 

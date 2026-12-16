@@ -455,7 +455,9 @@ def _source_version(policy):
 
 
 @denied_on_violation("VERSION_CREATED", "policy", Category.POLICY)
-def create_new_version(actor, policy, change_type: str, reason: str, *, meta=None) -> PolicyVersion:
+def create_new_version(
+    actor, policy, change_type: str, reason: str, *, review_result=None, meta=None
+) -> PolicyVersion:
     """T16 (FR-05.01/02/05): copy the current content into a new DRAFT version. The EFFECTIVE
     version stays in force while the new one goes through review and approval (BR-06.02)."""
     require_perm(actor, "policies.add_policyversion")
@@ -478,6 +480,14 @@ def create_new_version(actor, policy, change_type: str, reason: str, *, meta=Non
             _deny(ErrorCode.INVALID_TRANSITION, "Chính sách đã thu hồi/lưu trữ, không tạo phiên bản mới.")
         if locked.versions.filter(status__in=IN_PROGRESS_STATUSES).exists():
             _deny(ErrorCode.IN_PROGRESS_EXISTS, "Chính sách đang có phiên bản đang soạn hoặc chờ xử lý.")
+        if review_result is not None and (
+            review_result.task.policy_id != locked.pk
+            or review_result.outcome != "UPDATE_REQUIRED"
+            or PolicyVersion.objects.filter(review_result=review_result).exists()
+        ):
+            _deny(
+                ErrorCode.VALIDATION_ERROR, "Kết quả rà soát không hợp lệ hoặc đã được dùng để tạo phiên bản."
+            )
         source = _source_version(locked)
         if source is None:
             _deny(ErrorCode.INVALID_TRANSITION, "Chính sách chưa có phiên bản nào để sao chép.")
@@ -494,6 +504,7 @@ def create_new_version(actor, policy, change_type: str, reason: str, *, meta=Non
             change_type=change_type,
             change_reason=reason,
             based_on=source,
+            review_result=review_result,
             created_by=actor,
             content_hash="0" * 64,
         )
@@ -533,6 +544,7 @@ def create_new_version(actor, policy, change_type: str, reason: str, *, meta=Non
                 "based_on": source.label,
                 "change_type": change_type,
                 "content_hash": version.content_hash,
+                **({"review_result": review_result.pk} if review_result else {}),
             },
             request_meta=meta,
         )

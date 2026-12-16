@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Lịch rà soát{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Lịch rà soát định kỳ</h1>
+<h2 class="h6">Quá hạn ({{ overdue|length }})</h2>
+<div class="card mb-4"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Chính sách</th><th>Phụ trách</th><th>Hạn rà soát</th></tr></thead>
+  <tbody>{% for p in overdue %}
+    <tr><td><a href="{% url 'policies:detail' p.pk %}">{{ p.code }} – {{ p.current_version.title }}</a></td><td>{{ p.owner.full_name|default:p.owner.username }}</td>
+      <td><span class="badge text-bg-danger">{{ p.next_review_date|date:"d/m/Y" }}</span></td></tr>
+  {% empty %}<tr><td colspan="3" class="text-center text-body-secondary py-3">Không có chính sách quá hạn.</td></tr>{% endfor %}</tbody></table></div></div>
+<h2 class="h6">Sắp đến hạn (trong {{ warning_days }} ngày: {{ due_soon|length }})</h2>
+<div class="card mb-4"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Chính sách</th><th>Phụ trách</th><th>Hạn rà soát</th></tr></thead>
+  <tbody>{% for p in due_soon %}
+    <tr><td><a href="{% url 'policies:detail' p.pk %}">{{ p.code }} – {{ p.current_version.title }}</a></td><td>{{ p.owner.full_name|default:p.owner.username }}</td>
+      <td><span class="badge text-bg-warning">{{ p.next_review_date|date:"d/m/Y" }}</span></td></tr>
+  {% empty %}<tr><td colspan="3" class="text-center text-body-secondary py-3">Không có chính sách sắp đến hạn.</td></tr>{% endfor %}</tbody></table></div></div>
+<h2 class="h6">Nhiệm vụ của tôi</h2>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Chính sách</th><th>Giao bởi</th><th>Hạn</th><th>Trạng thái</th></tr></thead>
+  <tbody>{% for t in tasks %}
+    <tr><td><a href="{% url 'reviews:task_detail' t.pk %}">{{ t.policy.code }}</a></td><td>{{ t.assigned_by.full_name|default:t.assigned_by.username }}</td>
+      <td>{{ t.due_date|date:"d/m/Y" }}</td><td><span class="badge text-bg-secondary">{{ t.get_status_display }}</span></td></tr>
+  {% empty %}<tr><td colspan="4" class="text-center text-body-secondary py-3">Bạn chưa được giao nhiệm vụ nào.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

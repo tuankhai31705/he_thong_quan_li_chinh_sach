@@ -201,6 +201,7 @@ class VersionTransitionView(PermissionRequiredMixin, View):
         "workflow.submit_for_approval",
         "policies.change_policyversion",
         "workflow.publish_version",
+        "workflow.archive_policy",
     )
     http_method_names = ["post"]
     SLUGS = {
@@ -211,6 +212,7 @@ class VersionTransitionView(PermissionRequiredMixin, View):
         "reopen": "reopen",
         "discard": "discard",
         "cancel-approved": "cancel_approved",
+        "archive": "archive",
     }
 
     def post(self, request, pk, slug):
@@ -257,6 +259,7 @@ def version_workflow_context(user, version):
     publication = getattr(version, "publication", None) if hasattr(version, "publication") else None
     return {
         "can_publish": any(a.action == "publish" for a in available),
+        "can_withdraw": any(a.action == "withdraw" for a in available),
         "publication_link": publication.pk
         if publication is not None
         and (

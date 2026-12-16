@@ -4,6 +4,21 @@
 
 ## [Unreleased]
 
+### Added (Phase 10 – Module 08 Thống kê và báo cáo, 2026-12-16)
+- App `reports`: dashboard `/dashboard/` (8 thẻ số liệu, theo danh mục/phòng ban, tỷ lệ xác nhận, hoạt động theo ngày) với phạm vi theo quyền; API `/api/v1/dashboard/summary` và `/charts/<chart>` (whitelist, 400 khi sai tham số).
+- Báo cáo lịch sử phiên bản, tình trạng rà soát, bằng chứng kiểm toán của một chính sách (kiểm lại chữ ký phê duyệt); xuất CSV (chống công thức) và PDF; ghi `REPORT_EXPORTED`.
+- Test: 289 passed + 4 skipped (SQLite, coverage 95%), 293 passed (PostgreSQL); ADR-042.
+
+### Added (Phase 9 – Module 07 Nhật ký kiểm toán, 2026-12-16)
+- Giao diện `/audit/`: tìm/lọc (thời gian, người, nhóm, hành động, tài nguyên, kết quả), chi tiết sự kiện (JSON đã che dữ liệu nhạy cảm), phân quyền Auditor (tất cả) / Administrator (chỉ xác thực và truy cập).
+- Xuất CSV (chống công thức) và PDF, ghi `AUDIT_EXPORTED`; trang xác minh chuỗi (hash + HMAC + checkpoint) ghi `AUDIT_CHAIN_VERIFIED`; lệnh `verify_audit_chain` dùng chung hàm. Dockerfile cài font DejaVu cho PDF; biến `AUDIT_PDF_FONT`.
+- Test: 277 passed + 4 skipped (SQLite, coverage 95%), 281 passed (PostgreSQL); ADR-041.
+
+### Added (Phase 8 – Module 06 Rà soát, thu hồi, lưu trữ, 2026-12-16)
+- App `reviews`: nhiệm vụ rà soát (giao, hủy, ghi kết quả NO_CHANGE/UPDATE_REQUIRED/WITHDRAW_RECOMMENDED), lịch rà soát (quá hạn, sắp đến hạn, nhiệm vụ của tôi), nhắc hạn `send_review_reminders` (đã thêm vào scheduler, biến `REVIEW_WARNING_DAYS`), phiên bản cập nhật liên kết kết quả rà soát, danh sách thu hồi.
+- Engine: T14 thu hồi (SoD, quyết định số/ngày, nhập lại mã, hủy nháp/task/recipient) và T15 lưu trữ; kết quả rà soát và quyết định thu hồi append-only.
+- Test: 265 passed + 4 skipped (SQLite, coverage 95%), 269 passed (PostgreSQL); ADR-039, ADR-040; BUG-018, BUG-019.
+
 ### Added (Phase 7 – Module 05 Quản lý phiên bản, 2026-12-16)
 - Tạo phiên bản mới (T16) từ bản hiện hành: đánh số MINOR/MAJOR, lý do bắt buộc, sao chép nội dung + tệp, chặn khi đang có bản xử lý; danh sách phiên bản với loại/lý do/"hiện hành"; so sánh hai phiên bản (diff theo dòng + metadata).
 - App `integrity`: kiểm tra toàn vẹn theo yêu cầu (toàn bộ/một phiên bản) và hằng ngày (`verify_integrity`, đã thêm vào scheduler): hash nội dung, hash tệp, chữ ký phê duyệt; kết quả append-only (trigger), banner cảnh báo, thông báo (khử trùng 24 giờ), audit `INTEGRITY_CHECK_RUN`/`INTEGRITY_MISMATCH`; menu "Toàn vẹn".

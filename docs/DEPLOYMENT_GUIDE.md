@@ -58,7 +58,7 @@ docker compose exec web python manage.py create_admin --username <tên> --email 
 ```
 
 - `web`: khi khởi động chạy `migrate`, `collectstatic`, rồi `gunicorn` (user không phải root, filesystem chỉ đọc).
-- `scheduler`: `run_scheduler` (ADR-006) chạy định kỳ `verify_audit_chain`, `export_audit_checkpoint`, `clearsessions`, `run_effective_transitions` (15 phút/lần, chuyển PUBLISHED → EFFECTIVE) `send_ack_reminders` và `verify_integrity` (kiểm tra toàn vẹn, hằng ngày; kết quả xem ở menu "Toàn vẹn"). Biến môi trường liên quan: `ACK_REMINDER_DAYS_BEFORE`, `ACK_REMINDER_INTERVAL_HOURS`, `ACK_MANUAL_REMINDER_COOLDOWN_MINUTES`, `EMAIL_*`, `SITE_BASE_URL`.
+- `scheduler`: `run_scheduler` (ADR-006) chạy định kỳ `verify_audit_chain`, `export_audit_checkpoint`, `clearsessions`, `run_effective_transitions` (15 phút/lần, chuyển PUBLISHED → EFFECTIVE) `send_ack_reminders` và `verify_integrity` (kiểm tra toàn vẹn, hằng ngày; kết quả xem ở menu "Toàn vẹn") và `send_review_reminders` (nhắc hạn rà soát, hằng ngày; ngưỡng `REVIEW_WARNING_DAYS`). Biến môi trường liên quan: `ACK_REMINDER_DAYS_BEFORE`, `ACK_REMINDER_INTERVAL_HOURS`, `ACK_MANUAL_REMINDER_COOLDOWN_MINUTES`, `EMAIL_*`, `SITE_BASE_URL`.
 - `db`: không publish cổng ra ngoài; mạng `backend` là internal.
 - Cấu hình production từ chối khởi động nếu `DEBUG=true`, `ALLOWED_HOSTS` rỗng/`*`, hoặc secret ngắn/giữ `change-me`/trùng nhau.
 - `ALLOWED_HOSTS` phải có `localhost` để healthcheck nội bộ của container hoạt động.

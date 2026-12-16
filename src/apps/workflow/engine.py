@@ -6,9 +6,8 @@ legal transition), appends WorkflowTransition + audit event + notifications in t
 transaction. Any violation raises BusinessRuleViolation; the DENIED audit event (and, for hash
 mismatches, an INTEGRITY event) is written afterwards in its own transaction.
 
-Implemented here: T03-T10, T17, T18 (WORKFLOW_DESIGN §5). T11-T16 (publish, activate,
-supersede, withdraw, archive, new version) are added in Phases 6-7 as further entries of
-TRANSITIONS; T01/T02 live in policies.services (ADR-025).
+Implemented here: T03-T15, T17, T18 (WORKFLOW_DESIGN §5). T16 (new version) lives in
+policies.services.create_new_version; T01/T02 live in policies.services (ADR-025).
 """
 
 from __future__ import annotations
@@ -630,6 +629,151 @@ def run_effective_transitions(today=None) -> list[int]:
     return activated
 
 
+def _close_open_requests(version, now) -> None:
+    """Cancel an open review round and a pending approval of a version that is being discarded."""
+    for request in ReviewRequest.objects.filter(version=version, status=ReviewStatus.OPEN):
+        request.assignments.filter(status=AssignmentStatus.PENDING).update(
+            status=AssignmentStatus.CANCELLED, decided_at=now
+        )
+        ReviewRequest.objects.filter(pk=request.pk).update(status=ReviewStatus.CANCELLED, closed_at=now)
+    ApprovalRequest.objects.filter(version=version, status=ApprovalStatus.PENDING).update(
+        status=ApprovalStatus.CANCELLED, closed_at=now
+    )
+
+
+def _discard_in_progress(ctx: Ctx, now, reason: str) -> list[int]:
+    from apps.policies.models import IN_PROGRESS_STATUSES
+
+    discarded = []
+    others = (
+        PolicyVersion.objects.select_for_update()
+        .filter(policy=ctx.policy, status__in=IN_PROGRESS_STATUSES)
+        .exclude(pk=ctx.version.pk)
+    )
+    for other in others:
+        _close_open_requests(other, now)
+        before = other.status
+        PolicyVersion.objects.filter(pk=other.pk).update(
+            status=S.DISCARDED,
+            discarded_at=now,
+            discarded_by=ctx.actor,
+            discard_reason=f"Chính sách bị thu hồi: {reason}"[:4000],
+            updated_at=now,
+        )
+        record_transition(
+            version=other,
+            action="discard",
+            from_status=before,
+            to_status=S.DISCARDED,
+            actor=ctx.actor,
+            comment="Chính sách bị thu hồi",
+        )
+        record_event(
+            category=Category.WORKFLOW,
+            action="VERSION_DISCARDED",
+            actor=ctx.actor,
+            resource_type="policy_version",
+            resource_id=other.pk,
+            policy_version_id=other.pk,
+            before_state=before,
+            after_state=S.DISCARDED,
+            changes={"transition": "T14", "cause": "policy_withdrawn"},
+        )
+        discarded.append(other.pk)
+    return discarded
+
+
+def _t14_withdraw(ctx: Ctx) -> Outcome:
+    from apps.reviews import services as reviews
+    from apps.reviews.models import PolicyWithdrawal
+
+    v, policy, payload = ctx.version, ctx.policy, ctx.payload
+    if ctx.actor.pk in author_ids(v):
+        _deny(ErrorCode.SOD_VIOLATION, "Người đã soạn phiên bản này không được thu hồi chính sách.")
+    reason = _clean_text(payload.get("comment"), required=True, what="Lý do thu hồi")
+    number = (payload.get("decision_number") or "").strip()
+    if not number or len(number) > 50:
+        _deny(ErrorCode.VALIDATION_ERROR, "Số quyết định thu hồi là bắt buộc (tối đa 50 ký tự).")
+    decision_date = payload.get("decision_date")
+    if not isinstance(decision_date, date) or decision_date > timezone.localdate():
+        _deny(ErrorCode.VALIDATION_ERROR, "Ngày quyết định là bắt buộc và không được ở tương lai.")
+    if (payload.get("confirm_code") or "").strip() != policy.code:
+        _deny(ErrorCode.VALIDATION_ERROR, "Mã chính sách nhập lại không khớp.")
+    now = timezone.now()
+    recipients = list(User.objects.filter(policy_recipients__version=v).distinct())
+    cancelled_recipients = distribution.cancel_pending_recipients(v)
+    # An older EFFECTIVE version (when withdrawing a PUBLISHED one) goes down with the policy.
+    for older in (
+        PolicyVersion.objects.select_for_update().filter(policy=policy, status=S.EFFECTIVE).exclude(pk=v.pk)
+    ):
+        PolicyVersion.objects.filter(pk=older.pk).update(status=S.WITHDRAWN, withdrawn_at=now, updated_at=now)
+        distribution.cancel_pending_recipients(older)
+        record_transition(
+            version=older,
+            action="withdraw",
+            from_status=S.EFFECTIVE,
+            to_status=S.WITHDRAWN,
+            actor=ctx.actor,
+            comment=reason,
+        )
+        recipients += list(User.objects.filter(policy_recipients__version=older).distinct())
+    discarded = _discard_in_progress(ctx, now, reason)
+    tasks = reviews.cancel_open_tasks(policy, "Chính sách bị thu hồi", ctx.actor)
+    Policy.objects.filter(pk=policy.pk).update(
+        status="WITHDRAWN", current_version=None, next_review_date=None, updated_at=now
+    )
+    PolicyWithdrawal.objects.create(
+        policy=policy,
+        version=v,
+        decision_number=number,
+        decision_date=decision_date,
+        reason=reason,
+        withdrawn_by=ctx.actor,
+        withdrawn_at=now,
+    )
+    notify(
+        recipients + list(stakeholders(v)),
+        kind="POLICY_WITHDRAWN",
+        title=f"Chính sách {policy.code} đã bị thu hồi (QĐ {number})",
+        body=reason[:500],
+        link_path=_link(v),
+        exclude=ctx.actor,
+    )
+    return Outcome(
+        S.WITHDRAWN,
+        fields={"withdrawn_at": now},
+        changes={
+            "decision_number": number,
+            "decision_date": decision_date.isoformat(),
+            "discarded_versions": discarded,
+            "cancelled_tasks": [t.pk for t in tasks],
+            "cancelled_recipients": cancelled_recipients,
+        },
+        comment=reason,
+    )
+
+
+def _t15_archive(ctx: Ctx) -> Outcome:
+    v, policy = ctx.version, ctx.policy
+    now = timezone.now()
+    live = (
+        PolicyVersion.objects.filter(policy=policy)
+        .exclude(pk=v.pk)
+        .exclude(status__in=[S.ARCHIVED, S.DISCARDED])
+        .exists()
+    )
+    changes = {}
+    if policy.status == "WITHDRAWN" and not live:
+        Policy.objects.filter(pk=policy.pk).update(status="ARCHIVED", updated_at=now)
+        changes["policy_archived"] = True
+    return Outcome(
+        S.ARCHIVED,
+        fields={"archived_at": now},
+        changes=changes,
+        comment=(ctx.payload.get("comment") or "").strip()[:MAX_TEXT],
+    )
+
+
 TRANSITIONS: dict[str, TransitionSpec] = {
     spec.action: spec
     for spec in (
@@ -763,6 +907,26 @@ TRANSITIONS: dict[str, TransitionSpec] = {
             "system",
             _t12_activate,
         ),
+        TransitionSpec(
+            "T14",
+            "withdraw",
+            (S.EFFECTIVE, S.PUBLISHED),
+            "workflow.withdraw_policy",
+            "POLICY_WITHDRAWN",
+            "Thu hồi chính sách",
+            "withdrawer",
+            _t14_withdraw,
+        ),
+        TransitionSpec(
+            "T15",
+            "archive",
+            (S.SUPERSEDED, S.WITHDRAWN),
+            "workflow.archive_policy",
+            "VERSION_ARCHIVED",
+            "Lưu trữ",
+            "any",
+            _t15_archive,
+        ),
     )
 }
 
@@ -777,6 +941,8 @@ def available_actions(user, version) -> list[TransitionSpec]:
         if spec.role == "system" or version.status not in spec.sources or not user.has_perm(spec.permission):
             continue
         if spec.role == "author" and not author_or_owner(user, version):
+            continue
+        if spec.role == "withdrawer" and user.pk in author_ids(version):
             continue
         if (
             spec.role == "reviewer"

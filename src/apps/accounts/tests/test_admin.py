@@ -118,7 +118,12 @@ def test_role_permission_change_takes_effect(admin1, make_user):
     assert entry.changes == {
         "role": "Policy Reviewer",
         "added": ["accounts.view_department"],
-        "removed": ["distribution.acknowledge_policy", "workflow.perform_review"],
+        "removed": [
+            "distribution.acknowledge_policy",
+            "reports.view_dashboard",
+            "reviews.view_review_schedule",
+            "workflow.perform_review",
+        ],
     }
 
 

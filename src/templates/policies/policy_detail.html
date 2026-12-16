@@ -8,6 +8,7 @@
   <div class="d-flex gap-2">
     {% if can_edit %}<a class="btn btn-primary" href="{% url 'policies:version_edit' draft.pk %}">Sửa bản nháp</a>{% endif %}
     {% if can_new_version %}<a class="btn btn-outline-primary" href="{% url 'policies:new_version' policy.pk %}">Tạo phiên bản mới</a>{% endif %}
+    {% if can_assign_review %}<a class="btn btn-outline-primary" href="{% url 'reviews:assign' policy.pk %}">Giao rà soát</a>{% endif %}
     {% if can_meta %}<a class="btn btn-outline-secondary" href="{% url 'policies:metadata' policy.pk %}">Sửa thông tin chung</a>{% endif %}
   </div>
 </div>

@@ -1,5 +1,42 @@
 # PROGRESS – Tiến độ dự án
 
+## Phiên 10 – Phase 10: Module 08 Thống kê và báo cáo (2026-12-16)
+
+### Đã hoàn thành
+- **Phase 10: Đạt có điều kiện.** T10.01 (dashboard + biểu đồ + API), T10.02 (báo cáo phiên bản/rà soát/bằng chứng, xuất CSV/PDF, test phạm vi).
+- Kiểm thử thực tế: SQLite 289 passed + 4 skipped, coverage 95%; PostgreSQL 293 passed; ruff, bandit sạch. TC: 122/133 Pass (TC-RPT-01..09 đều Pass).
+
+### Điều kiện còn mở
+- Chưa xem giao diện bằng trình duyệt thật (biểu đồ là `<progress>`/SVG phía máy chủ); PDF chưa kiểm trong Docker; chưa push nên CI chưa chạy cho Phase 7–10; pip-audit chưa chạy lại.
+- Còn mở từ trước: F-11, T3.09/T3.10, T4.09, tách vai trò DB, luồng chức năng trong Docker, Q-01, TC-AL-01.
+
+### Công việc tiếp theo – Phase 11 (hardening theo checklist SECURITY_DESIGN)
+
+## Phiên 9 – Phase 9: Module 07 Nhật ký kiểm toán (2026-12-16)
+
+### Đã hoàn thành
+- **Phase 9: Đạt có điều kiện.** T9.01 (tìm/lọc, phân quyền đọc), T9.02 (xuất CSV/PDF an toàn), T9.03 (xác minh chuỗi qua giao diện và lệnh, checkpoint).
+- Kiểm thử thực tế: SQLite 277 passed + 4 skipped, coverage 95%; PostgreSQL 281 passed; ruff, bandit sạch. TC: 113/133 Pass (TC-AL-04..06, 08..10, 12..14 Pass).
+
+### Điều kiện còn mở
+- Chưa duyệt giao diện bằng trình duyệt thật; chuỗi 500 sự kiện theo đặc tả chưa chạy; bước cài font trong Docker image chưa được build thử (cần push để CI chạy); pip-audit chưa chạy lại.
+- Còn mở từ trước: F-11, T3.09/T3.10, T4.09, tách vai trò DB, luồng chức năng trong Docker, Q-01, TC-AL-01 (tổng hợp).
+
+### Công việc tiếp theo – Phase 10 (Module 08 Dashboard và báo cáo)
+
+## Phiên 8 – Phase 8: Module 06 Rà soát định kỳ, thu hồi, lưu trữ (2026-12-16)
+
+### Đã hoàn thành
+- **Phase 8: Đạt có điều kiện.** T8.01 (chu kỳ, danh sách, nhắc hạn), T8.02 (nhiệm vụ và kết quả), T8.03 (T14 thu hồi, T15 lưu trữ, thay thế qua bản cập nhật).
+- Kiểm thử thực tế: SQLite 265 passed + 4 skipped, coverage 95%; PostgreSQL 269 passed; ruff, bandit sạch. TC: 104/133 Pass (TC-RV-01..13 đều Pass).
+- Lỗi: BUG-018 (migration OneToOne làm mất trigger trên SQLite), BUG-019 (style nội tuyến bị CSP chặn); đã sửa.
+
+### Điều kiện còn mở
+- Chưa duyệt giao diện bằng trình duyệt thật; chưa test hai luồng cho giao rà soát/thu hồi; T15 tự động bởi hệ thống chưa làm; chưa push nên CI/docker-smoke chưa chạy cho Phase 7–8; pip-audit chưa chạy lại.
+- Còn mở từ trước: F-11, T3.09/T3.10, T4.09, tách vai trò DB, luồng chức năng trong Docker, Q-01.
+
+### Công việc tiếp theo – Phase 9 (xem TASKS.md)
+
 ## Phiên 7 – Phase 7: Module 05 Quản lý phiên bản (2026-12-16)
 
 ### Đã hoàn thành

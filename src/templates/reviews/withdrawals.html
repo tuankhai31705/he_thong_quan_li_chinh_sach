@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Thu hồi chính sách{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Các quyết định thu hồi</h1>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Chính sách</th><th>Số QĐ</th><th>Ngày QĐ</th><th>Lý do</th><th>Người thu hồi</th><th>Thời điểm</th></tr></thead>
+  <tbody>{% for w in withdrawals %}
+    <tr><td><a href="{% url 'policies:version_detail' w.version.pk %}">{{ w.policy.code }} v{{ w.version.label }}</a></td><td>{{ w.decision_number }}</td><td>{{ w.decision_date|date:"d/m/Y" }}</td>
+      <td>{{ w.reason|truncatechars:120 }}</td><td>{{ w.withdrawn_by.full_name|default:w.withdrawn_by.username }}</td><td>{{ w.withdrawn_at|date:"d/m/Y H:i" }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-body-secondary py-4">Chưa có chính sách nào bị thu hồi.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

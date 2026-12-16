@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Thu hồi {{ version.policy.code }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'policies:detail' version.policy.pk %}">{{ version.policy.code }}</a></li><li class="breadcrumb-item active" aria-current="page">Thu hồi</li></ol></nav>
+<h1 class="h4">Thu hồi chính sách {{ version.policy.code }}</h1>
+<div class="alert alert-warning" role="alert">Thu hồi sẽ chấm dứt hiệu lực của chính sách, hủy các bản nháp đang soạn, nhiệm vụ rà soát đang mở và yêu cầu xác nhận chưa hoàn tất. Lịch sử vẫn được giữ nguyên. Hành động này không hoàn tác được.</div>
+<div class="card form-medium"><div class="card-body">
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "includes/form_fields.html" with form=form %}
+    <button class="btn btn-danger" type="submit">Thu hồi chính sách</button>
+    <a class="btn btn-link" href="{% url 'policies:version_detail' version.pk %}">Hủy</a>
+  </form>
+</div></div>
+{% endblock %}

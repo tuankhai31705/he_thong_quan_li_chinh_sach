@@ -27,6 +27,7 @@ MENU = [
     MenuItem("Ban hành", "distribution:publish_queue", "megaphone", "workflow.publish_version"),
     MenuItem("Toàn vẹn", "integrity:overview", "shield-check", "policies.verify_integrity"),
     MenuItem("Lịch rà soát", "reviews:schedule", "calendar-check", "reviews.view_review_schedule"),
+    MenuItem("Thu hồi", "reviews:withdrawals", "archive", "workflow.withdraw_policy"),
     MenuItem("Báo cáo", "reports:index", "bar-chart", "reports.view_reports"),
     MenuItem("Nhật ký kiểm toán", "audit:log_list", "shield-lock", None),
     MenuItem("Người dùng", "accounts:user_list", "people", "accounts.view_user"),

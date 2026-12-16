@@ -83,18 +83,18 @@ Cập nhật: 2026-12-16. Trạng thái: `[ ]` chưa làm · `[~]` đang làm ·
 - [x] T7.04 Trigger DB bất biến nội dung; test 3.3.4
 
 ## Phase 8 – M06
-- [ ] T8.01 Chu kỳ, ngày rà soát, danh sách sắp đến hạn/quá hạn, nhắc hạn
-- [ ] T8.02 Nhiệm vụ & kết quả rà soát
-- [ ] T8.03 Thay thế, thu hồi, lưu trữ; test 3.3.5
+- [x] T8.01 Chu kỳ, ngày rà soát, danh sách sắp đến hạn/quá hạn, nhắc hạn
+- [x] T8.02 Nhiệm vụ & kết quả rà soát
+- [x] T8.03 Thay thế, thu hồi, lưu trữ; test 3.3.5
 
 ## Phase 9 – M07
-- [ ] T9.01 UI tìm/lọc log, phân quyền đọc
-- [ ] T9.02 Xuất CSV/PDF an toàn
-- [ ] T9.03 Verify chain UI + command; checkpoint; test 3.3.6
+- [x] T9.01 UI tìm/lọc log, phân quyền đọc
+- [x] T9.02 Xuất CSV/PDF an toàn
+- [x] T9.03 Verify chain UI + command; checkpoint; test 3.3.6
 
 ## Phase 10 – M08
-- [ ] T10.01 Dashboard thẻ số liệu + biểu đồ
-- [ ] T10.02 Báo cáo phiên bản, rà soát, kiểm toán; xuất CSV/PDF; test phạm vi
+- [x] T10.01 Dashboard thẻ số liệu + biểu đồ
+- [x] T10.02 Báo cáo phiên bản, rà soát, kiểm toán; xuất CSV/PDF; test phạm vi
 
 ## Phase 11–14
 - [ ] T11.* Hardening theo checklist SECURITY_DESIGN

@@ -180,6 +180,15 @@ class PolicyVersion(models.Model):
     change_type = models.CharField(max_length=10, choices=ChangeType.choices, default=ChangeType.INITIAL)
     change_reason = models.TextField("lý do thay đổi", blank=True)
     based_on = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    # FK + partial unique constraint (not OneToOne): on SQLite a unique column forces a table
+    # rebuild, which would drop this table's protective triggers.
+    review_result = models.ForeignKey(
+        "reviews.PolicyReviewResult",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="new_versions",
+    )
     content_hash = models.CharField(max_length=64, editable=False)
     reviewed_hash = models.CharField(max_length=64, null=True, blank=True, editable=False)
     approved_hash = models.CharField(max_length=64, null=True, blank=True, editable=False)
@@ -214,6 +223,11 @@ class PolicyVersion(models.Model):
         default_permissions = ("add", "change")
         constraints = [
             models.UniqueConstraint(fields=["policy", "major", "minor"], name="uq_policy_major_minor"),
+            models.UniqueConstraint(
+                fields=["review_result"],
+                condition=Q(review_result__isnull=False),
+                name="uq_one_version_per_review_result",
+            ),
             models.UniqueConstraint(
                 fields=["policy"], condition=Q(status="EFFECTIVE"), name="uq_one_effective_per_policy"
             ),

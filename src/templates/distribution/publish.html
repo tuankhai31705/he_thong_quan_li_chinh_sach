@@ -7,7 +7,7 @@
 {% if version.status != "APPROVED" %}
   <div class="alert alert-warning">Chỉ phiên bản đã phê duyệt mới ban hành được.</div>
 {% else %}
-<div class="card" style="max-width: 720px"><div class="card-body">
+<div class="card form-medium"><div class="card-body">
   <p class="small text-body-secondary">Hệ thống kiểm tra lại mã băm nội dung và chữ ký phê duyệt trước khi ban hành. Nếu không chọn đối tượng, hệ thống dùng phạm vi áp dụng của chính sách.</p>
   <form method="post" novalidate>{% csrf_token %}
     {% include "includes/form_fields.html" with form=form %}

@@ -1,6 +1,6 @@
 # TEST_RESULTS – Kết quả kiểm thử
 
-Cập nhật: 2026-12-16 (Phase 7). 91 ca đã thực hiện; các ca còn lại Not Run vì module tương ứng chưa được xây dựng. "Pass (một phần)" = đã chạy và đạt trên phạm vi route hiện có, phải chạy lại khi thêm module; "Pass (biến thể)" = route/quyền thay thế vì module đích chưa có, sẽ chạy lại đúng đặc tả.
+Cập nhật: 2026-12-16 (Phase 10). 122 ca đã thực hiện; các ca còn lại Not Run vì module tương ứng chưa được xây dựng. "Pass (một phần)" = đã chạy và đạt trên phạm vi route hiện có, phải chạy lại khi thêm module; "Pass (biến thể)" = route/quyền thay thế vì module đích chưa có, sẽ chạy lại đúng đặc tả.
 
 Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (SQLite/PostgreSQL CI/thủ công), lệnh hoặc tên test, minh chứng và ngày (TEST_PLAN §7). Bảng này được cập nhật bằng `scripts/test_report.py` từ JUnit XML khi có.
 
@@ -8,7 +8,7 @@ Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (S
 
 | Tổng | Pass | Fail | Not Run |
 |---|---|---|---|
-| 133 | 91 (gồm các ca "một phần", "biến thể"; TC-AL-07, TC-VC-07 và ca dùng trigger SQLite chỉ chạy trên SQLite) | 0 | 42 |
+| 133 | 122 (gồm các ca "một phần", "biến thể"; TC-AL-07, TC-VC-07 và ca dùng trigger SQLite chỉ chạy trên SQLite) | 0 | 11 |
 
 ## Sổ kết quả
 
@@ -99,42 +99,42 @@ Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (S
 | TC-VC-13 | Chỉ 1 EFFECTIVE | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Ràng buộc DB `uq_one_effective_per_policy`: bản đang xử lý thứ hai và bản EFFECTIVE thứ hai của cùng chính sách bị DB từ chối | Pass | `apps/policies/tests/test_integrity_db.py::test_one_effective_and_one_in_progress_per_policy` | 2026-12-16 |
 | TC-VC-14 | Sửa đồng thời bản nháp | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Khóa lạc quan: lần lưu thứ hai với `lock_version` cũ → `STALE_LOCK`. **Chỉ kiểm tuần tự**, chưa có test hai luồng thật | Pass (một phần) | `apps/policies/tests/test_versions.py::test_concurrent_save_gets_stale_lock` | 2026-12-16 |
 | TC-VC-15 | Ban hành đồng thời | A, PG | PostgreSQL 16.9 (Win, portable) | 3 luồng cùng ban hành: đúng 1 thắng, 1 PolicyPublication, bản EFFECTIVE. Bỏ `select_for_update` thì test thất bại (đã thử) | Pass | `apps/workflow/tests/concurrency/test_concurrency.py::test_concurrent_publication_creates_one_publication` | 2026-12-16 |
-| TC-RV-01 | Chu kỳ và ngày rà soát | A | — | — | Not Run | — | — |
-| TC-RV-02 | Sắp đến hạn (biên) | A | — | — | Not Run | — | — |
-| TC-RV-03 | Quá hạn | A | — | — | Not Run | — | — |
-| TC-RV-04 | Nhắc hạn tự động | A | — | — | Not Run | — | — |
-| TC-RV-05 | Giao nhiệm vụ | A | — | — | Not Run | — | — |
-| TC-RV-06 | Kết quả giữ nguyên | A | — | — | Not Run | — | — |
-| TC-RV-07 | Kết quả cần cập nhật | A | — | — | Not Run | — | — |
-| TC-RV-08 | Thay thế | A | — | — | Not Run | — | — |
-| TC-RV-09 | Thu hồi hợp lệ | A | — | — | Not Run | — | — |
-| TC-RV-10 | Thu hồi trái quyền | A | — | — | Not Run | — | — |
-| TC-RV-11 | Lịch sử sau thu hồi | A | — | — | Not Run | — | — |
-| TC-RV-12 | Lưu trữ | A | — | — | Not Run | — | — |
-| TC-RV-13 | Biên múi giờ | A | — | — | Not Run | — | — |
+| TC-RV-01 | Chu kỳ và ngày rà soát | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Cuối tháng: hiệu lực 31/01, chu kỳ 3 tháng → `next_review_date` 30/04 | Pass | `apps/reviews/tests/test_reviews.py::test_next_review_date_is_end_of_month_aware` | 2026-12-16 |
+| TC-RV-02 | Sắp đến hạn (biên) | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Biên sắp đến hạn: +30 ngày có, +31 không | Pass | `apps/reviews/tests/test_reviews.py::test_due_soon_and_overdue_boundaries` | 2026-12-16 |
+| TC-RV-03 | Quá hạn | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Quá hạn: hôm qua quá hạn; hôm nay là sắp đến hạn | Pass | `apps/reviews/tests/test_reviews.py::test_due_soon_and_overdue_boundaries` | 2026-12-16 |
+| TC-RV-04 | Nhắc hạn tự động | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Chạy nhắc hạn 2 lần/ngày: owner và người được giao nhận mỗi người 1 thông báo/chính sách/ngày | Pass | `apps/reviews/tests/test_reviews.py::test_reminders_once_per_policy_per_day` | 2026-12-16 |
+| TC-RV-05 | Giao nhiệm vụ | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Người được giao không phải AUT/REV bị từ chối; lần 2 OPEN; lần 3 CONFLICT; chỉ owner/approver giao được; chính sách phải ACTIVE | Pass | `apps/reviews/tests/test_reviews.py::test_assign_rules, ::test_assign_requires_owner_or_manager_and_active_policy` | 2026-12-16 |
+| TC-RV-06 | Kết quả giữ nguyên | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | NO_CHANGE: COMPLETED, `next_review_date` = hôm nay + chu kỳ, audit; chỉ người được giao ghi được, nhận xét bắt buộc, kết quả không sửa/xóa được | Pass | `apps/reviews/tests/test_reviews.py::test_no_change_moves_next_review_date, ::test_result_rules, ::test_result_is_append_only` | 2026-12-16 |
+| TC-RV-07 | Kết quả cần cập nhật | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | UPDATE_REQUIRED không dời ngày; tạo bản nháp liên kết `review_result`; không ban hành được khi chưa qua quy trình; một kết quả chỉ sinh một phiên bản | Pass | `apps/reviews/tests/test_reviews.py::test_update_required_creates_linked_version_that_needs_full_workflow, ::test_review_result_must_belong_to_policy_and_be_update_required` | 2026-12-16 |
+| TC-RV-08 | Thay thế | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Bản cập nhật ban hành: bản cũ SUPERSEDED, bản mới EFFECTIVE, ngày rà soát tính lại | Pass | `apps/reviews/tests/test_reviews.py::test_updated_version_supersedes_and_recomputes_review_date` | 2026-12-16 |
+| TC-RV-09 | Thu hồi hợp lệ | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Thu hồi: version/policy WITHDRAWN, nháp DISCARDED, task CANCELLED, recipient PENDING→CANCELLED, bản ghi quyết định, audit, thông báo; thiếu lý do/số QĐ/ngày/mã nhập lại bị từ chối | Pass | `apps/reviews/tests/test_withdrawal.py::test_valid_withdrawal_cascades, ::test_confirmation_and_decision_fields_are_required, ::test_withdraw_published_also_withdraws_older_effective` | 2026-12-16 |
+| TC-RV-10 | Thu hồi trái quyền | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Employee, Author, Reviewer: PERMISSION_DENIED; người vừa là Approver vừa là tác giả: SOD_VIOLATION; mọi lần từ chối được audit | Pass | `apps/reviews/tests/test_withdrawal.py::test_withdrawal_denied_without_permission_or_as_author, ::test_withdraw_http_flow` | 2026-12-16 |
+| TC-RV-11 | Lịch sử sau thu hồi | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Auditor xem đủ phiên bản/chính sách/danh sách thu hồi; bản ghi thu hồi không sửa/xóa, phiên bản không xóa được | Pass | `apps/reviews/tests/test_withdrawal.py::test_history_is_complete_and_immutable_after_withdrawal` | 2026-12-16 |
+| TC-RV-12 | Lưu trữ | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Lưu trữ bản WITHDRAWN → ARCHIVED, chính sách ARCHIVED, chỉ đọc; bản SUPERSEDED lưu trữ không đổi trạng thái chính sách; Author bị từ chối | Pass | `apps/reviews/tests/test_withdrawal.py::test_archive_withdrawn_policy, ::test_archive_superseded_keeps_policy_active` | 2026-12-16 |
+| TC-RV-13 | Biên múi giờ | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Đồng hồ giả: 23:59 giờ VN ngày 16 chưa kích hoạt; 00:30 ngày 17 (17:30Z) kích hoạt | Pass | `apps/reviews/tests/test_reviews.py::test_effective_day_uses_vietnam_time` | 2026-12-16 |
 | TC-AL-01 | Kiểm soát truy cập trái quyền (tổng hợp) | A | — | — | Not Run | — | — |
 | TC-AL-02 | Phân tách trách nhiệm (tổng hợp) | A | SQLite (Win, Py 3.14.5) | Không có giao nhau tác giả/reviewer/approver trên bản đã duyệt (phần Phase 5) | Pass | `apps/workflow/tests/test_workflow.py::test_sod_aggregate_no_role_overlap_in_approved_version` | 2026-12-16 |
 | TC-AL-03 | Kiểm soát phiên (tổng hợp) | A | SQLite (Win, Py 3.14.5) | TC-UA-05/07/09/10/20 đều Pass | Pass | Xem các TC thành phần | 2026-12-16 |
-| TC-AL-04 | Tính đầy đủ nhật ký | A | — | — | Not Run | — | — |
-| TC-AL-05 | Tính nhất quán nhật ký | A | — | — | Not Run | — | — |
-| TC-AL-06 | Không có chức năng sửa/xóa log | A | — | — | Not Run | — | — |
+| TC-AL-04 | Tính đầy đủ nhật ký | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Luồng tạo → thẩm định → phê duyệt → ban hành → kích hoạt → thu hồi → lưu trữ: mỗi hành động có đúng 1 sự kiện SUCCESS với đúng actor | Pass | `apps/audit/tests/test_audit_ui.py::test_workflow_flow_is_fully_audited_and_consistent` | 2026-12-16 |
+| TC-AL-05 | Tính nhất quán nhật ký | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Mỗi `WorkflowTransition` khớp 1–1 với sự kiện audit (trạng thái trước/sau, actor, chênh lệch thời gian ≤ 1 giây) | Pass | `apps/audit/tests/test_audit_ui.py::test_workflow_transitions_match_audit_entries` | 2026-12-16 |
+| TC-AL-06 | Không có chức năng sửa/xóa log | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Chỉ có 4 route `/audit/…` đều chỉ đọc (GET); POST/PUT/PATCH/DELETE vào chi tiết bị từ chối; model/queryset ném lỗi khi sửa/xóa | Pass | `apps/audit/tests/test_audit_ui.py::test_no_route_can_modify_the_log, apps/audit/tests/test_audit_chain.py::test_application_cannot_update_or_delete` | 2026-12-16 |
 | TC-AL-07 | Trigger chặn sửa log | A | SQLite; PostgreSQL: Not Run | UPDATE và DELETE thô bị trigger chặn (DatabaseError), dữ liệu và chuỗi giữ nguyên | Pass (SQLite) | `test_audit_chain.py::test_database_trigger_blocks_raw_sql[*]` | 2026-12-16 |
-| TC-AL-08 | Xác minh chuỗi sạch | A | — | — | Not Run | — | — |
-| TC-AL-09 | Phát hiện sửa log | A | — | — | Not Run | — | — |
-| TC-AL-10 | Phát hiện xóa đuôi | A | — | — | Not Run | — | — |
+| TC-AL-08 | Xác minh chuỗi sạch | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Xác minh chuỗi qua giao diện (30 sự kiện): thông báo toàn vẹn, ghi sự kiện `AUDIT_CHAIN_VERIFIED` SUCCESS. Chưa chạy với 500 sự kiện như đặc tả | Pass | `apps/audit/tests/test_audit_ui.py::test_verify_page_clean_chain, apps/audit/tests/test_audit_chain.py::test_chain_links_and_verifies` | 2026-12-16 |
+| TC-AL-09 | Phát hiện sửa log | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Sửa `action` của một bản ghi (bỏ qua trigger): giao diện báo `ENTRY_HASH_MISMATCH` đúng STT; ghi sự kiện FAILURE. Dùng 10 sự kiện, chưa dùng 500/#250 | Pass | `apps/audit/tests/test_audit_ui.py::test_verify_page_reports_tampering_position, apps/audit/tests/test_audit_chain.py::test_detects_modified_entry_at_exact_position` | 2026-12-16 |
+| TC-AL-10 | Phát hiện xóa đuôi | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Xóa đuôi chuỗi khi có checkpoint ngoài DB: báo `CHECKPOINT_MISSING`/`CHECKPOINT_MISMATCH` (sự kiện mới có thể đã dùng lại STT bị xóa); không có checkpoint thì không phát hiện (giới hạn BR-07.07) | Pass | `apps/audit/tests/test_audit_ui.py::test_verify_page_detects_tail_deletion_with_checkpoint, apps/audit/tests/test_audit_chain.py::test_tail_deletion_needs_external_checkpoint` | 2026-12-16 |
 | TC-AL-11 | Không có dữ liệu nhạy cảm | A | SQLite (Win, Py 3.14.5) | Đăng nhập sai/đúng, đổi MK, tạo user, đặt MK tạm: không MK, session id, CSRF token nào xuất hiện trong `changes`/`failure_reason`/`user_agent` của audit và trong log kỹ thuật (caplog mọi logger, mức DEBUG) | Pass | `test_sensitive_data.py::test_auth_flows_leave_no_secrets_in_logs` | 2026-12-16 |
-| TC-AL-12 | Lọc/tìm kiếm | A | — | — | Not Run | — | — |
-| TC-AL-13 | Xuất CSV an toàn | A | — | — | Not Run | — | — |
-| TC-AL-14 | Admin chỉ xem log bảo mật | A | — | — | Not Run | — | — |
-| TC-RPT-01 | Số liệu dashboard đúng | A | — | — | Not Run | — | — |
-| TC-RPT-02 | Phạm vi dashboard | A | — | — | Not Run | — | — |
-| TC-RPT-03 | Báo cáo lịch sử phiên bản | A | — | — | Not Run | — | — |
-| TC-RPT-04 | Báo cáo rà soát | A | — | — | Not Run | — | — |
-| TC-RPT-05 | Báo cáo bằng chứng kiểm toán | A | — | — | Not Run | — | — |
-| TC-RPT-06 | Xuất CSV/PDF tiếng Việt | A, M | — | — | Not Run | — | — |
-| TC-RPT-07 | EMP truy cập báo cáo | A | — | — | Not Run | — | — |
-| TC-RPT-08 | Tham số ngoài whitelist | A | — | — | Not Run | — | — |
-| TC-RPT-09 | Biểu đồ thống kê | A | — | — | Not Run | — | — |
+| TC-AL-12 | Lọc/tìm kiếm | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Lọc theo người, hành động, kết quả, nhóm, tài nguyên, khoảng ngày: kết quả khớp truy vấn đối chứng; khoảng ngày sai/đầu vào rác trả danh sách rỗng, không lỗi | Pass | `apps/audit/tests/test_audit_ui.py::test_filters_match_reference_query, ::test_filters_form_rejects_garbage_without_error` | 2026-12-16 |
+| TC-AL-13 | Xuất CSV an toàn | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | CSV: ô bắt đầu bằng `=`,`+`,`@` được thêm `'`; ghi `AUDIT_EXPORTED` (định dạng, số dòng, tiêu chí); PDF xuất được | Pass | `apps/audit/tests/test_audit_ui.py::test_csv_export_neutralises_formulas_and_is_audited, ::test_pdf_export` | 2026-12-16 |
+| TC-AL-14 | Admin chỉ xem log bảo mật | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Administrator chỉ thấy nhóm AUTH/ACCESS; chi tiết nhóm khác 404 + ACCESS_DENIED; xuất/xác minh bị 403 | Pass | `apps/audit/tests/test_audit_ui.py::test_administrator_sees_only_security_log_and_cannot_export, ::test_others_get_403` | 2026-12-16 |
+| TC-RPT-01 | Số liệu dashboard đúng | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | 8 chỉ số API summary khớp tính toán đối chứng độc lập trong Python (kể cả quá hạn/sắp đến hạn ở biên 30 ngày); thu hồi thêm một chính sách thì số liệu đổi | Pass | `apps/reports/tests/test_reports.py::test_dashboard_numbers_match_reference_and_change_with_data` | 2026-12-16 |
+| TC-RPT-02 | Phạm vi dashboard | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | ADM: ACCOUNTS, không có `counts`; AUT: OWNED (chỉ chính sách mình tạo/phụ trách); REV: ASSIGNED; APP và AUD: ORGANIZATION | Pass | `apps/reports/tests/test_reports.py::test_scope_follows_role` | 2026-12-16 |
+| TC-RPT-03 | Báo cáo lịch sử phiên bản | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Báo cáo phiên bản: đủ phiên bản, trạng thái, mốc ngày, mã băm; lọc mã/trạng thái; tiêu đề của phiên bản ngoài phạm vi xem bị che | Pass | `apps/reports/tests/test_reports.py::test_versions_report_lists_everything_and_masks_invisible_titles` | 2026-12-16 |
+| TC-RPT-04 | Báo cáo rà soát | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Báo cáo rà soát: Quá hạn/Sắp đến hạn đúng; chính sách đã thu hồi không có lịch | Pass | `apps/reports/tests/test_reports.py::test_review_report_states` | 2026-12-16 |
+| TC-RPT-05 | Báo cáo bằng chứng kiểm toán | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Chuỗi bằng chứng của một chính sách: tạo, các bước quy trình, quyết định phê duyệt (kiểm chữ ký), ban hành, mã băm, sự kiện audit; sửa bản ghi quyết định thì báo "CHỮ KÝ KHÔNG HỢP LỆ" | Pass | `apps/reports/tests/test_reports.py::test_evidence_report_chain_and_tamper_detection` | 2026-12-16 |
+| TC-RPT-06 | Xuất CSV/PDF tiếng Việt | A, M | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | CSV UTF-8 BOM, tiếng Việt đúng, thoát công thức; PDF xuất được (kiểm tra bằng font Arial; không mở thử bằng Excel/trình đọc PDF); ghi `REPORT_EXPORTED` | Pass | `apps/reports/tests/test_reports.py::test_csv_and_pdf_export_with_vietnamese_and_audit, ::test_csv_neutralises_formula_titles` | 2026-12-16 |
+| TC-RPT-07 | EMP truy cập báo cáo | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | EMP, AUT, REV, ADM: 403 với /reports/, export và (EMP) dashboard | Pass | `apps/reports/tests/test_reports.py::test_employee_and_others_cannot_open_reports` | 2026-12-16 |
+| TC-RPT-08 | Tham số ngoài whitelist | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | chart/days/limit/status/khoảng ngày > 366 ngày/policy sai: 400 (hoặc 404 cho mã không tồn tại) | Pass | `apps/reports/tests/test_reports.py::test_parameters_outside_whitelist_are_rejected, ::test_chart_permissions` | 2026-12-16 |
+| TC-RPT-09 | Biểu đồ thống kê | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | by-category, by-department, ack-rate, activity khớp truy vấn đối chứng | Pass | `apps/reports/tests/test_reports.py::test_chart_data_match_reference` | 2026-12-16 |
 | TC-NFR-01 | Phản hồi trang danh sách/chi tiết | M, PG | — | — | Not Run | — | — |
 | TC-NFR-02 | Dashboard, xuất CSV | M, PG | — | — | Not Run | — | — |
 | TC-NFR-03 | Headers và cấu hình triển khai | A | SQLite, `config.settings.prod` | `check --deploy --fail-level WARNING` exit 0 (W021 bỏ qua có chủ đích – ADR-021); header CSP, XFO DENY, nosniff, Referrer-Policy, COOP, Permissions-Policy có mặt; kiểm tra thêm bằng curl với runserver | Pass | `test_http_security.py::test_security_headers_present`, `::test_check_deploy_has_no_warnings_with_prod_settings`; curl /healthz | 2026-12-16 |
@@ -243,6 +243,8 @@ Kết quả và phát hiện: `docs/REVIEW_PHASE6.md`. Sau khắc phục: **212 
 | BUG-015 | chạy PostgreSQL lần đầu | Migration `audit/0002` và `policies/0002`: `RAISE EXCEPTION 'table % …'` trong hàm PL/pgSQL có ký tự `%` chưa nhân đôi ⇒ psycopg 3 báo `incomplete placeholder`, **không thể migrate trên PostgreSQL** (SQLite không chạy nhánh này) | High | Đã sửa 2026-12-16 (`%%`), kiểm bằng migrate từ DB trống + toàn bộ suite trên PostgreSQL |
 | BUG-016 | chạy PostgreSQL lần đầu | Test dùng `DROP TRIGGER` kiểu SQLite; test scheduler đóng kết nối của transaction test | Low (mã test) | Đã sửa: helper `core/tests/triggers.py` theo DBMS; scheduler test vô hiệu hóa `close_old_connections` |
 | BUG-017 | Phase 7 trên PostgreSQL | `create_new_version`: `select_for_update` + `select_related("current_version")` (FK nullable ⇒ outer join) → `NotSupportedError` trên PostgreSQL, SQLite không phát hiện | High (trên PostgreSQL) | Đã sửa 2026-12-16 (`of=("self",)`) + 10 test đạt trên PostgreSQL |
+| BUG-018 | Phase 8, chạy toàn bộ trên SQLite | `AddField` OneToOne unique trên `policies_policyversion` làm SQLite dựng lại bảng: **mất trigger bảo vệ** và hỏng trigger của bảng khác (`no such table`). Đổi sang FK + ràng buộc unique có điều kiện | High (nếu không phát hiện) | Đã sửa 2026-12-16; test trigger `test_integrity_db` vẫn đạt |
+| BUG-019 | Phase 7, rà soát giao diện | `style="max-width"` trên `publish.html` và `new_version.html` bị CSP (`style-src \'self\'`) chặn | Low | Đã sửa 2026-12-16 (dùng lớp `.form-medium`) |
 
 
 ## Phase 7 – Module 05 Quản lý phiên bản (2026-12-16)
@@ -251,3 +253,20 @@ Kết quả và phát hiện: `docs/REVIEW_PHASE6.md`. Sau khắc phục: **212 
 - Kết quả: **SQLite 239 passed, 4 skipped (postgres_only)**; coverage 95% (đo trước khi tách một test, 238 passed lúc đó). **PostgreSQL: 243 passed, 0 skipped**, chạy thành hai nhóm thư mục do giới hạn thời gian lệnh: `apps/policies apps/integrity apps/core` = 112 passed (chạy sau khi tách test, cuối cùng) và `apps/workflow apps/distribution apps/audit apps/accounts apps/notifications` = 131 passed. `pip-audit -r requirements/base.txt`: không có lỗ hổng. ruff sạch, bandit 0 vấn đề, `makemigrations --check` không đổi.
 - Lỗi chỉ lộ trên PostgreSQL (BUG-017): `select_for_update()` kết hợp `select_related("current_version")` (khóa ngoại cho phép NULL ⇒ outer join) gây `FOR UPDATE cannot be applied to the nullable side of an outer join`; SQLite không khóa hàng nên không thấy. Đã sửa bằng `of=("self",)`; 10 test thất bại trên PostgreSQL trước khi sửa, đạt sau khi sửa.
 - Chưa kiểm: duyệt giao diện diff/banner bằng trình duyệt thật, test hai luồng cho TC-VC-14, trigger append-only của `integrity_*` trên PostgreSQL chỉ được kiểm qua suite PostgreSQL ở trên (test `test_runs_and_findings_are_append_only`).
+
+## Phase 8 – Module 06 Rà soát định kỳ, thu hồi, lưu trữ (2026-12-16)
+
+- Môi trường: Windows 11, Python 3.14.5. SQLite: `pytest -q --cov=apps` → **265 passed, 4 skipped (postgres_only)**, coverage 95%. PostgreSQL 16.9 (portable, cổng 5433): `apps/policies apps/core apps/workflow apps/distribution apps/audit apps/accounts apps/notifications` = 232 passed; `apps/reviews apps/integrity` = 37 passed; tổng **269 passed, 0 skipped**. ruff sạch, bandit 0 vấn đề, `makemigrations --check` không đổi. `pip-audit` không chạy lại (không đổi dependency).
+- Chưa kiểm: duyệt giao diện bằng trình duyệt thật; test đồng thời hai luồng cho giao rà soát/thu hồi (ràng buộc DB `uq_one_open_review_task_per_policy` và khóa Policy có, nhưng chưa có test hai luồng thật); T15 do SYSTEM tự động (chưa làm, chỉ người có `archive_policy`).
+
+## Phase 9 – Module 07 Nhật ký kiểm toán (2026-12-16)
+
+- Môi trường: Windows 11, Python 3.14.5. SQLite: `pytest -q --cov=apps` → **277 passed, 4 skipped (postgres_only)**, coverage 95%. PostgreSQL 16.9 (portable, cổng 5433): toàn bộ suite một lượt → **281 passed, 0 skipped**. ruff sạch, bandit 0 vấn đề, `makemigrations --check` không đổi.
+- PDF: kiểm tra trên máy phát triển với font Arial của Windows (giữ dấu tiếng Việt). Trong Docker cần font DejaVu (đã thêm vào Dockerfile) – **bước thêm font trong image chưa được build thử** (chỉ CI mới build); thiếu font thì PDF tự bỏ dấu (Helvetica). PDF giới hạn 2.000 dòng đầu, CSV 50.000 dòng.
+- Chưa kiểm: duyệt giao diện bằng trình duyệt thật, hiệu năng lọc với dữ liệu lớn (NFR), chuỗi 500 sự kiện theo đặc tả TC-AL-08..10, xuất PDF với nội dung dài.
+
+## Phase 10 – Module 08 Thống kê và báo cáo (2026-12-16)
+
+- Môi trường: Windows 11, Python 3.14.5. SQLite: `pytest -q --cov=apps` → **289 passed, 4 skipped (postgres_only)**, coverage 95%. PostgreSQL 16.9 (portable): toàn bộ suite một lượt → **293 passed, 0 skipped**. ruff sạch, bandit 0 vấn đề, `makemigrations --check` không đổi.
+- Biểu đồ: không có thư viện vẽ biểu đồ ở phía trình duyệt (CSP không cho script/style nội tuyến); dashboard hiển thị bằng thẻ `<progress>` và SVG sinh ở máy chủ. **Chưa xem bằng trình duyệt thật**, chưa kiểm tra hiển thị/trợ năng.
+- Chưa kiểm: PDF trên Docker (font DejaVu), báo cáo với dữ liệu lớn, hiệu năng dashboard.

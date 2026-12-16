@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{% if report %}{{ report.title }}{% else %}Báo cáo{% endif %}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'reports:index' %}">Báo cáo</a></li><li class="breadcrumb-item active" aria-current="page">{% if report %}{{ report.title }}{% else %}{{ key }}{% endif %}</li></ol></nav>
+<form method="get" class="row g-2 mb-3">
+  {% if form %}{% for field in form %}<div class="col-md-3"><label class="form-label small mb-0" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+  {% elif key == "evidence" %}<div class="col-md-4"><label class="form-label small mb-0" for="f-policy">Chính sách</label>
+    <select class="form-select" id="f-policy" name="policy"><option value="">Chọn chính sách</option>{% for p in policies %}<option value="{{ p.pk }}"{% if report and report.criteria.policy == p.code %} selected{% endif %}>{{ p.code }}</option>{% endfor %}</select></div>{% endif %}
+  <div class="col-md-3 align-self-end"><button class="btn btn-primary" type="submit">Xem</button></div>
+</form>
+{% if error %}<div class="alert alert-warning" role="alert">{{ error }}</div>{% endif %}
+{% if report %}
+{% if can_export %}<p>
+  <a class="btn btn-outline-primary btn-sm" href="{% url 'reports:export' key 'csv' %}?{{ query }}">Xuất CSV</a>
+  <a class="btn btn-outline-primary btn-sm" href="{% url 'reports:export' key 'pdf' %}?{{ query }}">Xuất PDF</a></p>{% endif %}
+<div class="table-responsive"><table class="table table-sm table-hover bg-white align-middle">
+  <thead><tr>{% for c in report.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in report.rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+  {% empty %}<tr><td colspan="{{ report.columns|length }}" class="text-center text-body-secondary py-4">Không có dữ liệu.</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% endblock %}

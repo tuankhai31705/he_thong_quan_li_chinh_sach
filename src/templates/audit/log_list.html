@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Nhật ký kiểm toán{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Nhật ký kiểm toán</h1>
+  <div class="d-flex gap-2">
+    {% if can_verify %}<a class="btn btn-outline-secondary" href="{% url 'audit:verify' %}">Xác minh chuỗi</a>{% endif %}
+    {% if can_export %}
+    <a class="btn btn-outline-primary" href="{% url 'audit:export' %}?format=csv&amp;{{ request.GET.urlencode }}">Xuất CSV</a>
+    <a class="btn btn-outline-primary" href="{% url 'audit:export' %}?format=pdf&amp;{{ request.GET.urlencode }}">Xuất PDF</a>
+    {% endif %}
+  </div>
+</div>
+{% if scope_note %}<p class="small text-body-secondary">Bạn chỉ xem được nhật ký xác thực và truy cập.</p>{% endif %}
+<form method="get" class="row g-2 mb-3" role="search">
+  {% for field in form %}
+  <div class="col-md-3"><label class="form-label small mb-0" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>
+  {% endfor %}
+  <div class="col-md-3 align-self-end"><button class="btn btn-primary" type="submit">Lọc</button> <a class="btn btn-link" href="{% url 'audit:log_list' %}">Xóa lọc</a></div>
+  {% if form.non_field_errors %}<div class="col-12 text-danger small">{{ form.non_field_errors }}</div>{% endif %}
+</form>
+<div class="table-responsive"><table class="table table-sm table-hover bg-white align-middle">
+  <thead><tr><th>STT</th><th>Thời điểm</th><th>Người</th><th>Nhóm</th><th>Hành động</th><th>Tài nguyên</th><th>Kết quả</th></tr></thead>
+  <tbody>{% for e in page %}
+    <tr><td><a href="{% url 'audit:log_detail' e.pk %}">{{ e.sequence }}</a></td><td>{{ e.timestamp|date:"d/m/Y H:i:s" }}</td><td>{{ e.actor_username|default:"hệ thống" }}</td>
+      <td>{{ e.get_category_display }}</td><td>{{ e.action }}</td><td>{{ e.resource_type|default:"" }} {{ e.resource_id|default:"" }}</td>
+      <td><span class="badge text-bg-{% if e.result == 'SUCCESS' %}success{% elif e.result == 'DENIED' %}warning{% else %}danger{% endif %}">{{ e.get_result_display }}</span></td></tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-body-secondary py-4">Không có sự kiện phù hợp.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

@@ -9,6 +9,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 RUN groupadd --system isplm && useradd --system --gid isplm --home-dir /app --shell /usr/sbin/nologin isplm
 
+# DejaVu Sans: Unicode font so the audit PDF export keeps Vietnamese diacritics (AUDIT_PDF_FONT overrides).
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 COPY requirements/base.txt requirements/base.txt
 RUN pip install -r requirements/base.txt

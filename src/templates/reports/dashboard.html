@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Tổng quan{% endblock %}
+{% block content %}
+<h1 class="h4 mb-1">Tổng quan</h1>
+<p class="small text-body-secondary">Phạm vi dữ liệu: {% if scope == "ORGANIZATION" %}toàn tổ chức{% elif scope == "OWNED" %}chính sách do bạn tạo hoặc phụ trách{% elif scope == "ASSIGNED" %}chính sách bạn được giao thẩm định{% else %}chỉ số tài khoản{% endif %}. Số liệu tính trực tiếp từ cơ sở dữ liệu.</p>
+{% if summary.accounts %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="small text-body-secondary">Tài khoản</div><div class="fs-3">{{ summary.accounts.total }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="small text-body-secondary">Đang hoạt động</div><div class="fs-3">{{ summary.accounts.active }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="small text-body-secondary">Đang bị khóa</div><div class="fs-3">{{ summary.accounts.locked }}</div></div></div></div>
+</div>
+{% else %}
+<div class="row g-3 mb-4">
+  {% with c=summary.counts %}
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="small text-body-secondary">Tổng chính sách</div><div class="fs-3">{{ c.total }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="small text-body-secondary">Đang hiệu lực</div><div class="fs-3">{{ c.effective }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="small text-body-secondary">Bản nháp</div><div class="fs-3">{{ c.draft }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="small text-body-secondary">Chờ thẩm định</div><div class="fs-3">{{ c.pending_review }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="small text-body-secondary">Chờ phê duyệt</div><div class="fs-3">{{ c.pending_approval }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="small text-body-secondary">Sắp đến hạn rà soát</div><div class="fs-3">{{ c.review_due_soon }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="small text-body-secondary">Quá hạn rà soát</div><div class="fs-3">{{ c.review_overdue }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="small text-body-secondary">Đã thu hồi</div><div class="fs-3">{{ c.withdrawn }}</div></div></div></div>
+  {% endwith %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body"><h2 class="h6">Theo danh mục</h2>
+    {% for r in by_category %}<div class="mb-2"><div class="d-flex justify-content-between small"><span>{{ r.label }}</span><span>{{ r.effective }} hiệu lực / {{ r.total }}</span></div>
+      <progress class="w-100" value="{{ r.total }}" max="{{ r.max }}" aria-label="{{ r.label }}: {{ r.total }} chính sách"></progress></div>
+    {% empty %}<p class="text-body-secondary small">Chưa có dữ liệu.</p>{% endfor %}</div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body"><h2 class="h6">Theo phòng ban phụ trách</h2>
+    {% for r in by_department %}<div class="mb-2"><div class="d-flex justify-content-between small"><span>{{ r.label }}</span><span>{{ r.effective }} hiệu lực / {{ r.total }}</span></div>
+      <progress class="w-100" value="{{ r.total }}" max="{{ r.max }}" aria-label="{{ r.label }}: {{ r.total }} chính sách"></progress></div>
+    {% empty %}<p class="text-body-secondary small">Chưa có dữ liệu.</p>{% endfor %}</div></div></div>
+  {% if ack %}
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body"><h2 class="h6">Tỷ lệ xác nhận tiếp nhận</h2>
+    <p class="small">Tổng thể: {{ ack.overall.acknowledged }}/{{ ack.overall.recipients }}</p>
+    {% for i in ack.items %}<div class="mb-2"><div class="d-flex justify-content-between small"><span>{{ i.policy_code }} v{{ i.version }}</span><span>{{ i.acknowledged }}/{{ i.recipients }}</span></div>
+      <progress class="w-100" value="{{ i.acknowledged }}" max="{% if i.recipients %}{{ i.recipients }}{% else %}1{% endif %}" aria-label="{{ i.policy_code }}: {{ i.acknowledged }} trên {{ i.recipients }}"></progress></div>
+    {% empty %}<p class="text-body-secondary small">Chưa có phiên bản hiệu lực.</p>{% endfor %}
+    {% if ack.by_department %}<h3 class="h6 mt-3">Theo phòng ban</h3><ul class="small mb-0">{% for d in ack.by_department %}<li>{{ d.department }}: {{ d.acknowledged }}/{{ d.recipients }}</li>{% endfor %}</ul>{% endif %}
+  </div></div></div>
+  {% endif %}
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body"><h2 class="h6">Hoạt động {{ activity.labels|length }} ngày ({{ activity_total }} sự kiện)</h2>
+    <svg viewBox="0 0 480 120" role="img" aria-label="Số sự kiện nghiệp vụ theo ngày" class="w-100"><polyline fill="none" stroke="#0d6efd" stroke-width="2" points="{{ activity_points }}"/></svg>
+    <div class="d-flex justify-content-between small text-body-secondary"><span>{{ activity.labels.0 }}</span><span>{{ activity.labels|last }}</span></div></div></div></div>
+</div>
+{% endif %}
+{% endblock %}

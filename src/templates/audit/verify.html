@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Xác minh chuỗi nhật ký{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'audit:log_list' %}">Nhật ký</a></li><li class="breadcrumb-item active" aria-current="page">Xác minh chuỗi</li></ol></nav>
+<h1 class="h4">Xác minh chuỗi nhật ký</h1>
+<p class="small text-body-secondary">Kiểm tra liên kết băm, chữ ký HMAC từng sự kiện và các điểm neo (checkpoint) đã xuất ngoài cơ sở dữ liệu. Việc phát hiện xóa phần đuôi chuỗi chỉ đáng tin khi có checkpoint được lưu ở nơi tách biệt.</p>
+<form method="post">{% csrf_token %}<button class="btn btn-primary" type="submit">Chạy xác minh</button></form>
+{% if result %}
+  {% if result.ok %}<div class="alert alert-success mt-3" role="alert">Chuỗi toàn vẹn: đã kiểm tra {{ result.checked }} sự kiện, không có sai lệch.</div>
+  {% else %}<div class="alert alert-danger mt-3" role="alert"><strong>Phát hiện {{ result.problems|length }} sai lệch</strong> (đã kiểm tra {{ result.checked }} sự kiện).
+    <ul class="mb-0">{% for p in result.problems %}<li>{{ p.kind }}{% if p.sequence %} tại STT {{ p.sequence }}{% endif %}: {{ p.detail }}</li>{% endfor %}</ul></div>{% endif %}
+{% elif last %}<p class="mt-3">Lần xác minh gần nhất: {{ last.timestamp|date:"d/m/Y H:i" }} – {{ last.get_result_display }}.</p>{% endif %}
+{% endblock %}

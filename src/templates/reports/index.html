@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Báo cáo{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Báo cáo</h1>
+<div class="row g-3">
+  <div class="col-md-4"><a class="card h-100 text-decoration-none" href="{% url 'reports:report' 'versions' %}"><div class="card-body"><h2 class="h6">Lịch sử phiên bản</h2><p class="small text-body-secondary mb-0">Mọi phiên bản, trạng thái, mốc ngày, người thực hiện và mã băm.</p></div></a></div>
+  <div class="col-md-4"><a class="card h-100 text-decoration-none" href="{% url 'reports:report' 'reviews' %}"><div class="card-body"><h2 class="h6">Tình trạng rà soát</h2><p class="small text-body-secondary mb-0">Hạn rà soát, quá hạn, sắp đến hạn, nhiệm vụ đang mở.</p></div></a></div>
+  <div class="col-md-4"><a class="card h-100 text-decoration-none" href="{% url 'reports:report' 'evidence' %}"><div class="card-body"><h2 class="h6">Bằng chứng kiểm toán</h2><p class="small text-body-secondary mb-0">Chuỗi soạn – thẩm định – phê duyệt – ban hành – xác nhận – rà soát của một chính sách.</p></div></a></div>
+</div>
+{% endblock %}

@@ -143,6 +143,11 @@ class PolicyDetailView(PermissionRequiredMixin, View):
                 "can_edit": can_edit,
                 "can_meta": can_meta,
                 "can_new_version": can_create_version(request.user, policy),
+                "can_assign_review": policy.status == "ACTIVE"
+                and request.user.has_perm("reviews.add_policyreviewtask")
+                and (
+                    policy.owner_id == request.user.pk or request.user.has_perm("policies.manage_any_policy")
+                ),
                 "integrity_findings": [f for v in versions for f in integrity_services.open_findings(v)],
                 "scope_departments": policy.scope_departments.order_by("name"),
                 "activity": selectors.policy_activity(policy)
