@@ -36,6 +36,14 @@ Ghi chú: trên console Windows, bandit cần `PYTHONIOENCODING=utf-8` để in 
 
 Chạy test trên PostgreSQL (nếu có máy chủ PostgreSQL): đặt `DATABASE_URL=postgres://user:pass@host:5432/db` trước khi chạy `pytest`.
 
+### Chạy PostgreSQL cục bộ không cần cài đặt hệ thống (đã dùng để kiểm thử, 2026-12-16)
+1. Tải bản zip nhị phân PostgreSQL 16 từ EDB (`postgresql-16.9-1-windows-x64-binaries.zip`), giải nén thành `var/pgsql` (thư mục `var/` nằm trong `.gitignore`).
+2. Khởi tạo: ghi mật khẩu ngẫu nhiên vào `var/pg_password.txt` rồi `var/pgsql/bin/initdb -D var/pgdata -U isplm_admin --pwfile=var/pg_password.txt --auth=scram-sha-256 -E UTF8 --locale=C`.
+3. Chạy: `var/pgsql/bin/pg_ctl -D var/pgdata -o "-p 5433 -c listen_addresses=127.0.0.1" -l var/pg.log start` (dừng bằng `pg_ctl ... stop`). Tạo DB: `createdb -h 127.0.0.1 -p 5433 -U isplm_admin isplm_test`.
+4. Test: `DATABASE_URL=postgres://isplm_admin:<mật khẩu>@127.0.0.1:5433/isplm_test python -m pytest` (từ `src/`). Không đưa mật khẩu vào mã nguồn hay lệnh được lưu lại.
+5. Gỡ bỏ: dừng máy chủ rồi xóa `var/pgsql` và `var/pgdata`.
+Đây là cấu hình cho máy phát triển, **không** thay thế triển khai Docker Compose ở mục 2 (vẫn chưa chạy).
+
 ## 2. Triển khai bằng Docker Compose (PostgreSQL 16) – CHƯA CHẠY
 
 ```bash
@@ -50,7 +58,7 @@ docker compose exec web python manage.py create_admin --username <tên> --email 
 ```
 
 - `web`: khi khởi động chạy `migrate`, `collectstatic`, rồi `gunicorn` (user không phải root, filesystem chỉ đọc).
-- `scheduler`: `run_scheduler` (ADR-006) chạy định kỳ `verify_audit_chain`, `export_audit_checkpoint`, `clearsessions`.
+- `scheduler`: `run_scheduler` (ADR-006) chạy định kỳ `verify_audit_chain`, `export_audit_checkpoint`, `clearsessions`, `run_effective_transitions` (15 phút/lần, chuyển PUBLISHED → EFFECTIVE) và `send_ack_reminders` (hằng ngày). Biến môi trường liên quan: `ACK_REMINDER_DAYS_BEFORE`, `ACK_REMINDER_INTERVAL_HOURS`, `ACK_MANUAL_REMINDER_COOLDOWN_MINUTES`, `EMAIL_*`, `SITE_BASE_URL`.
 - `db`: không publish cổng ra ngoài; mạng `backend` là internal.
 - Cấu hình production từ chối khởi động nếu `DEBUG=true`, `ALLOWED_HOSTS` rỗng/`*`, hoặc secret ngắn/giữ `change-me`/trùng nhau.
 - `ALLOWED_HOSTS` phải có `localhost` để healthcheck nội bộ của container hoạt động.

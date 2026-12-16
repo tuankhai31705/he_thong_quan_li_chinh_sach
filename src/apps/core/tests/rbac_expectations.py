@@ -124,6 +124,56 @@ EXPECTATIONS = {
         {**dict.fromkeys(ROLES, 403), "AUT": 302},
     ),
     "policies:markdown_preview": ("POST", "/markdown/preview/", {**dict.fromkeys(ROLES, 403), "AUT": 200}),
+    "notifications:list": ("GET", "/notifications/", dict.fromkeys(ROLES, 200)),
+    "notifications:read_all": ("POST", "/notifications/read-all/", dict.fromkeys(ROLES, 302)),
+    "notifications:read": ("POST", "/notifications/999999/read/", dict.fromkeys(ROLES, 302)),
+    "workflow:review_queue": ("GET", "/workflow/reviews/", {**dict.fromkeys(ROLES, 403), "REV": 200}),
+    "workflow:review_detail": ("GET", "/workflow/reviews/999999/", {**dict.fromkeys(ROLES, 403), "REV": 404}),
+    "workflow:review_action": (
+        "POST",
+        "/workflow/reviews/999999/complete/",
+        {**dict.fromkeys(ROLES, 403), "REV": 404},
+    ),
+    "workflow:approval_queue": ("GET", "/workflow/approvals/", {**dict.fromkeys(ROLES, 403), "APP": 200}),
+    "workflow:approval_detail": (
+        "GET",
+        "/workflow/approvals/999999/",
+        {**dict.fromkeys(ROLES, 403), "APP": 404},
+    ),
+    "workflow:approval_action": (
+        "POST",
+        "/workflow/approvals/999999/approve/",
+        {**dict.fromkeys(ROLES, 403), "APP": 404},
+    ),
+    "distribution:my_policies": ("GET", "/me/policies/", dict.fromkeys(ROLES, 200)),
+    "distribution:my_policy_detail": ("GET", "/me/policies/999999/", dict.fromkeys(ROLES, 404)),
+    "distribution:acknowledge": ("POST", "/me/policies/999999/acknowledge/", dict.fromkeys(ROLES, 404)),
+    "distribution:my_acknowledgements": ("GET", "/me/acknowledgements/", dict.fromkeys(ROLES, 200)),
+    "distribution:publish_queue": (
+        "GET",
+        "/distribution/publish/",
+        {**dict.fromkeys(ROLES, 403), "APP": 200},
+    ),
+    "distribution:publish": (
+        "GET",
+        "/versions/{version}/publish/",
+        {**dict.fromkeys(ROLES, 403), "APP": 404},
+    ),
+    "distribution:publication_detail": (
+        "GET",
+        "/distribution/999999/",
+        {**dict.fromkeys(ROLES, 403), "AUT": 404, "APP": 404, "AUD": 404},
+    ),
+    "distribution:publication_action": (
+        "POST",
+        "/distribution/999999/remind/",
+        {**dict.fromkeys(ROLES, 403), "AUT": 404, "APP": 404},
+    ),
+    "workflow:transition": (
+        "POST",
+        "/versions/{version}/workflow/submit-review/",
+        {**dict.fromkeys(ROLES, 403), "AUT": 302, "APP": 404},
+    ),
 }
 
 # Routes that are public or session-only and therefore not part of the role matrix.
@@ -153,4 +203,10 @@ WRITE_ENDPOINTS = [
     "/versions/{version}/attachments/",
     "/attachments/{attachment}/remove/",
     "/markdown/preview/",
+    "/versions/{version}/workflow/submit-review/",
+    "/versions/{version}/workflow/discard/",
+    "/workflow/reviews/999999/complete/",
+    "/workflow/approvals/999999/approve/",
+    "/me/policies/999999/acknowledge/",
+    "/distribution/999999/remind/",
 ]

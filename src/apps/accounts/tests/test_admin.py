@@ -115,7 +115,11 @@ def test_role_permission_change_takes_effect(admin1, make_user):
     assert r.status_code == 302
     assert c_author.get("/admin-panel/departments/").status_code == 200
     entry = _last("ROLE_PERMISSIONS_CHANGED")
-    assert entry.changes == {"role": "Policy Reviewer", "added": ["accounts.view_department"], "removed": []}
+    assert entry.changes == {
+        "role": "Policy Reviewer",
+        "added": ["accounts.view_department"],
+        "removed": ["distribution.acknowledge_policy", "workflow.perform_review"],
+    }
 
 
 def test_role_permission_catalogue_excludes_delete_permissions(admin1):

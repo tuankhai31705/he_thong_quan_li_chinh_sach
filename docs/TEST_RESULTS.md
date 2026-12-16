@@ -1,6 +1,6 @@
 # TEST_RESULTS – Kết quả kiểm thử
 
-Cập nhật: 2026-12-16 (Phase 4). 42 ca đã thực hiện; các ca còn lại Not Run vì module tương ứng chưa được xây dựng. "Pass (một phần)" = đã chạy và đạt trên phạm vi route hiện có, phải chạy lại khi thêm module; "Pass (biến thể)" = route/quyền thay thế vì module đích chưa có, sẽ chạy lại đúng đặc tả.
+Cập nhật: 2026-12-16 (Phase 6 + chạy PostgreSQL). 79 ca đã thực hiện; các ca còn lại Not Run vì module tương ứng chưa được xây dựng. "Pass (một phần)" = đã chạy và đạt trên phạm vi route hiện có, phải chạy lại khi thêm module; "Pass (biến thể)" = route/quyền thay thế vì module đích chưa có, sẽ chạy lại đúng đặc tả.
 
 Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (SQLite/PostgreSQL CI/thủ công), lệnh hoặc tên test, minh chứng và ngày (TEST_PLAN §7). Bảng này được cập nhật bằng `scripts/test_report.py` từ JUnit XML khi có.
 
@@ -8,7 +8,7 @@ Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (S
 
 | Tổng | Pass | Fail | Not Run |
 |---|---|---|---|
-| 133 | 42 (gồm các ca "một phần", "biến thể"; TC-AL-07 và TC-VC-07 chỉ SQLite) | 0 | 91 |
+| 133 | 79 (gồm các ca "một phần", "biến thể"; TC-AL-07, TC-VC-07 và ca dùng trigger SQLite chỉ chạy trên SQLite) | 0 | 54 |
 
 ## Sổ kết quả
 
@@ -41,25 +41,25 @@ Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (S
 | TC-WF-02 | Validate tạo | A | SQLite (Win, Py 3.14.5) | Mã trùng, mã sai định dạng, thiếu tên, thiếu phạm vi, chu kỳ ngoài danh sách: đều lỗi từng trường, không tạo bản ghi; trường status gửi kèm bị bỏ qua | Pass | `apps/policies/tests/test_authoring.py::test_create_validation`, `::test_status_is_not_a_form_field` | 2026-12-16 |
 | TC-WF-03 | Sửa bản nháp | A | SQLite (Win, Py 3.14.5) | Lưu; lock_version +1; hash đổi; contributor; audit VERSION_UPDATED chỉ liệt kê tên trường, không chứa nội dung; sửa đồng thời bị STALE_LOCK (DENIED) và dữ liệu không đổi | Pass | `apps/policies/tests/test_authoring.py::test_save_draft_updates_hash_lock_and_contributors`, `::test_optimistic_lock_detects_concurrent_edit` | 2026-12-16 |
 | TC-WF-04 | Người khác sửa bản nháp | A | SQLite (Win, Py 3.14.5) | author2 (không phải tác giả/owner): GET/POST 403, dữ liệu không đổi, service cũng từ chối; owner mới (đổi qua metadata) sửa được; bản đã nộp không sửa được | Pass | `apps/policies/tests/test_authoring.py::test_other_author_cannot_edit_draft`, `::test_owner_can_edit_even_if_not_creator`, `::test_submitted_version_cannot_be_edited_by_service_or_view` | 2026-12-16 |
-| TC-WF-05 | Gửi thẩm định hợp lệ | A | — | — | Not Run | — | — |
-| TC-WF-06 | Reviewer là tác giả | A | — | — | Not Run | — | — |
-| TC-WF-07 | Sửa khi đang thẩm định | A | — | — | Not Run | — | — |
-| TC-WF-08 | Yêu cầu chỉnh sửa | A | — | — | Not Run | — | — |
-| TC-WF-09 | Người không được giao thẩm định | A | — | — | Not Run | — | — |
-| TC-WF-10 | Hoàn tất thẩm định | A | — | — | Not Run | — | — |
-| TC-WF-11 | Bỏ qua bước thẩm định | A | — | — | Not Run | — | — |
-| TC-WF-12 | Approver là reviewer | A | — | — | Not Run | — | — |
-| TC-WF-13 | Phê duyệt hợp lệ | A | — | — | Not Run | — | — |
-| TC-WF-14 | Từ chối phê duyệt | A | — | — | Not Run | — | — |
-| TC-WF-15 | Ngăn tự phê duyệt | A | — | — | Not Run | — | — |
-| TC-WF-16 | Phê duyệt nội dung khác bản đã thẩm định | A | — | — | Not Run | — | — |
-| TC-WF-17 | Action sai trạng thái | A | — | — | Not Run | — | — |
-| TC-WF-18 | Gửi kèm trường `status` | A | — | — | Not Run | — | — |
-| TC-WF-19 | Gửi lặp phê duyệt | A | — | — | Not Run | — | — |
-| TC-WF-20 | Phê duyệt đồng thời | A, PG | — | — | Not Run | — | — |
-| TC-WF-21 | Mở lại sau từ chối | A | — | — | Not Run | — | — |
-| TC-WF-22 | Lịch sử thẩm định/phê duyệt | A | — | — | Not Run | — | — |
-| TC-WF-23 | Thông báo theo bước | A | — | — | Not Run | — | — |
+| TC-WF-05 | Gửi thẩm định hợp lệ | A | SQLite (Win, Py 3.14.5) | Request + assignment + thông báo + audit `REVIEW_SUBMITTED` + transition | Pass | `apps/workflow/tests/test_workflow.py::test_submit_review_creates_request_notifies_and_audits` | 2026-12-16 |
+| TC-WF-06 | Reviewer là tác giả | A | SQLite (Win, Py 3.14.5) | Tác giả và người đóng góp bị từ chối (SOD), trạng thái giữ DRAFT, không tạo assignment | Pass | `apps/workflow/tests/test_workflow.py::test_author_cannot_be_reviewer`, `::test_contributor_cannot_be_reviewer` | 2026-12-16 |
+| TC-WF-07 | Sửa khi đang thẩm định | A | SQLite (Win, Py 3.14.5) | Sửa qua service bị từ chối; UPDATE trực tiếp bị trigger chặn (SQLite) | Pass | `apps/workflow/tests/test_workflow.py::test_content_locked_while_pending_review` | 2026-12-16 |
+| TC-WF-08 | Yêu cầu chỉnh sửa | A | SQLite (Win, Py 3.14.5) | Lý do rỗng bị từ chối; sang REVISION_REQUIRED, thông báo tác giả, vòng 2 sau khi sửa | Pass | `apps/workflow/tests/test_workflow.py::test_request_revision_needs_reason_then_returns_to_author` | 2026-12-16 |
+| TC-WF-09 | Người không được giao thẩm định | A | SQLite (Win, Py 3.14.5) | Reviewer không được giao: 404 + audit ACCESS_DENIED; engine PERMISSION_DENIED | Pass | `apps/workflow/tests/test_workflow.py::test_unassigned_reviewer_gets_404_and_audit` | 2026-12-16 |
+| TC-WF-10 | Hoàn tất thẩm định | A | SQLite (Win, Py 3.14.5) | Cần đủ 2 reviewer mới sang REVIEWED, `reviewed_hash` = hash hiện tại, audit `VERSION_REVIEWED` | Pass | `apps/workflow/tests/test_workflow.py::test_two_reviewers_both_must_finish` | 2026-12-16 |
+| TC-WF-11 | Bỏ qua bước thẩm định | A | SQLite (Win, Py 3.14.5) | Nhảy bước bị `INVALID_TRANSITION`, trạng thái không đổi | Pass | `apps/workflow/tests/test_workflow.py::test_cannot_skip_steps` | 2026-12-16 |
+| TC-WF-12 | Approver là reviewer | A | SQLite (Win, Py 3.14.5) | Reviewer làm approver bị từ chối (SOD-03), không tạo ApprovalRequest | Pass | `apps/workflow/tests/test_workflow.py::test_reviewer_cannot_be_approver` | 2026-12-16 |
+| TC-WF-13 | Phê duyệt hợp lệ | A | SQLite (Win, Py 3.14.5) | Lưu hash + chữ ký HMAC hợp lệ; sửa dữ liệu thì chữ ký không khớp | Pass | `apps/workflow/tests/test_workflow.py::test_approve_stores_hash_and_valid_signature`, `::test_tampered_signature_is_detected` | 2026-12-16 |
+| TC-WF-14 | Từ chối phê duyệt | A | SQLite (Win, Py 3.14.5) | Từ chối cần lý do; sang REJECTED; thông báo | Pass | `apps/workflow/tests/test_workflow.py::test_reject_requires_reason` | 2026-12-16 |
+| TC-WF-15 | Ngăn tự phê duyệt | A | SQLite (Win, Py 3.14.5) | Tác giả (đã gán quyền approver, request bị ép) vẫn bị `SOD_VIOLATION`; audit DENIED | Pass | `apps/workflow/tests/test_workflow.py::test_self_approval_blocked_even_if_request_forged` | 2026-12-16 |
+| TC-WF-16 | Phê duyệt nội dung khác bản đã thẩm định | A | SQLite (Win, Py 3.14.5) | Gỡ trigger SQLite rồi sửa nội dung: `INTEGRITY_MISMATCH`, không có ApprovalDecision, audit INTEGRITY | Pass | `apps/workflow/tests/test_workflow.py::test_integrity_mismatch_blocks_approval` | 2026-12-16 |
+| TC-WF-17 | Action sai trạng thái | A | SQLite (Win, Py 3.14.5) | Mọi action sai trạng thái/không tồn tại bị từ chối | Pass | `apps/workflow/tests/test_workflow.py::test_wrong_action_for_state` | 2026-12-16 |
+| TC-WF-18 | Gửi kèm trường `status` | A | SQLite (Win, Py 3.14.5) | POST kèm `status` không đổi trạng thái | Pass | `apps/workflow/tests/test_workflow.py::test_status_field_in_post_is_ignored` | 2026-12-16 |
+| TC-WF-19 | Gửi lặp phê duyệt | A | SQLite (Win, Py 3.14.5) | Lần 2 bị từ chối; chỉ 1 ApprovalDecision | Pass | `apps/workflow/tests/test_workflow.py::test_double_approval_creates_single_decision` | 2026-12-16 |
+| TC-WF-20 | Phê duyệt đồng thời | A, PG | PostgreSQL 16.9 (Win, portable) | 2 luồng cùng phê duyệt: đúng 1 thắng, 1 bị từ chối, 1 ApprovalDecision. Bỏ `select_for_update` thì test thất bại (đã thử) | Pass | `apps/workflow/tests/concurrency/test_concurrency.py::test_concurrent_approval_has_a_single_winner` | 2026-12-16 |
+| TC-WF-21 | Mở lại sau từ chối | A | SQLite (Win, Py 3.14.5) | REJECTED → DRAFT revision 1, xóa reviewed_hash, phải thẩm định lại | Pass | `apps/workflow/tests/test_workflow.py::test_reopen_after_reject_needs_full_cycle` | 2026-12-16 |
+| TC-WF-22 | Lịch sử thẩm định/phê duyệt | A | SQLite (Win, Py 3.14.5) | Chuỗi transition đủ; tác giả thấy "Lịch sử quy trình"; người ngoài phạm vi 404 | Pass | `apps/workflow/tests/test_workflow.py::test_history_shows_full_chain_to_authorised_users` | 2026-12-16 |
+| TC-WF-23 | Thông báo theo bước | A | SQLite (Win, Py 3.14.5) | Thông báo ở từng bước; thông báo chỉ của người nhận | Pass | `apps/workflow/tests/test_workflow.py::test_notification_for_each_step`, `::test_notifications_are_private_to_recipient` | 2026-12-16 |
 | TC-WF-24 | XSS nội dung/bình luận | A | SQLite (Win, Py 3.14.5) | Phần nội dung chính sách và preview: script, onerror, onclick, javascript:, iframe, ảnh ngoài đều bị loại; tiêu đề/mục đích được escape. **Chưa có bình luận** (Module 03) | Pass (một phần – chưa có bình luận) | `apps/policies/tests/test_authoring.py::test_xss_payloads_are_neutralised` | 2026-12-16 |
 | TC-WF-25 | Upload tệp hợp lệ | A | SQLite (Win, Py 3.14.5) | PDF và DOCX lưu ngoài web root dưới tên UUID `ab/cd/<uuid>.bin`, SHA-256 đúng, hash phiên bản gồm tệp; audit ATTACHMENT_UPLOADED | Pass | `apps/policies/tests/test_attachments.py::test_valid_pdf_and_docx_are_stored_privately` | 2026-12-16 |
 | TC-WF-26 | Upload tệp độc hại | A | SQLite (Win, Py 3.14.5) | exe đổi tên .pdf, DOCX có vbaProject.bin, zip bomb (30 MB giải nén), đường dẫn `../` trong zip, ZIP hỏng, DOCX thiếu phần bắt buộc, .html, .pdf.exe, tệp rỗng, vượt kích thước: đều bị từ chối, không có tệp trên đĩa, audit ATTACHMENT_REJECTED. Biến thể: tên `../../x.pdf` được Django cắt về `x.pdf` và lưu an toàn (không thoát thư mục), không bị từ chối; giới hạn kích thước kiểm với ngưỡng hạ xuống 1 KB, chưa chạy tệp 11 MB thật | Pass (biến thể) | `apps/policies/tests/test_attachments.py::test_malicious_uploads_are_rejected[*]`, `::test_oversize_file_rejected`, `::test_client_path_in_filename_never_reaches_disk` | 2026-12-16 |
@@ -68,22 +68,22 @@ Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (S
 | TC-WF-29 | Chi tiết và lịch sử hoạt động | A | SQLite (Win, Py 3.14.5) | Thông tin chung, phiên bản hiện hành, tab Hoạt động từ audit log theo thứ tự thời gian; chỉ owner/creator/Auditor/người có manage_any_policy thấy tab. Chưa có WorkflowTransition (Phase 5) | Pass (một phần) | `apps/policies/tests/test_authoring.py::test_detail_shows_overview_and_activity_only_to_authorised` | 2026-12-16 |
 | TC-WF-30 | Người phụ trách và phạm vi áp dụng | A | SQLite (Win, Py 3.14.5) | Owner đổi owner/phạm vi, audit POLICY_METADATA_UPDATED có old/new; author2 (không owner, không APP) 403; APP sửa được; owner phải là tác giả hợp lệ; mã không đổi được. Người xem ngoài phạm vi: 404 (xem TC-UA-17) | Pass | `apps/policies/tests/test_authoring.py::test_metadata_owner_scope_and_permissions` | 2026-12-16 |
 | TC-WF-31 | Nhận xét thẩm định | A | — | — | Not Run | — | — |
-| TC-PB-01 | Ban hành hiệu lực hôm nay | A | — | — | Not Run | — | — |
-| TC-PB-02 | Ban hành ngày tương lai | A | — | — | Not Run | — | — |
-| TC-PB-03 | Ban hành bản chưa phê duyệt | A | — | — | Not Run | — | — |
-| TC-PB-04 | Hash/chữ ký lệch khi ban hành | A | — | — | Not Run | — | — |
-| TC-PB-05 | Tác giả tự ban hành | A | — | — | Not Run | — | — |
-| TC-PB-06 | Ngày hiệu lực quá khứ | A | — | — | Not Run | — | — |
-| TC-PB-07 | Phân phối đúng đối tượng | A | — | — | Not Run | — | — |
-| TC-PB-08 | Người ngoài danh sách | A | — | — | Not Run | — | — |
-| TC-PB-09 | Xác nhận đúng phiên bản | A | — | — | Not Run | — | — |
-| TC-PB-10 | Xác nhận thay người khác | A | — | — | Not Run | — | — |
-| TC-PB-11 | Xác nhận lặp | A | — | — | Not Run | — | — |
-| TC-PB-12 | Tỷ lệ xác nhận | A | — | — | Not Run | — | — |
-| TC-PB-13 | Nhắc nhở | A | — | — | Not Run | — | — |
-| TC-PB-14 | Thay thế và không chuyển xác nhận | A | — | — | Not Run | — | — |
-| TC-PB-15 | Lỗi gửi email | A | — | — | Not Run | — | — |
-| TC-PB-16 | Lịch sử phân phối và xác nhận | A | — | — | Not Run | — | — |
+| TC-PB-01 | Ban hành hiệu lực hôm nay | A | SQLite (Win, Py 3.14.5) | EFFECTIVE ngay; policy ACTIVE + current_version; next_review_date = +12 tháng; recipients = mọi user hoạt động; audit VERSION_PUBLISHED/EFFECTIVE/DISTRIBUTION_CREATED | Pass | `apps/distribution/tests/test_distribution.py::test_publish_today_makes_effective_and_creates_recipients` | 2026-12-16 |
+| TC-PB-02 | Ban hành ngày tương lai | A | SQLite (Win, Py 3.14.5) | Ngày +2: vẫn PUBLISHED; ngày +3: EFFECTIVE; chạy lại không đổi (idempotent); thông báo chỉ khi hiệu lực. Biến thể: gọi hàm `run_effective_transitions(today=...)`, chưa chạy lệnh qua scheduler/đồng hồ thật | Pass (biến thể) | `apps/distribution/tests/test_distribution.py::test_future_publication_activates_on_the_day` | 2026-12-16 |
+| TC-PB-03 | Ban hành bản chưa phê duyệt | A | SQLite (Win, Py 3.14.5) | Bản REVIEWED: `INVALID_TRANSITION` | Pass | `apps/distribution/tests/test_distribution.py::test_only_approved_can_be_published` | 2026-12-16 |
+| TC-PB-04 | Hash/chữ ký lệch khi ban hành | A | SQLite (Win, Py 3.14.5) | Sửa nội dung (gỡ trigger) và sửa chữ ký (gỡ trigger): đều `INTEGRITY_MISMATCH`, không có publication, audit INTEGRITY | Pass | `apps/distribution/tests/test_distribution.py::test_content_or_signature_tampering_blocks_publication`, `::test_signature_tampering_blocks_publication` | 2026-12-16 |
+| TC-PB-05 | Tác giả tự ban hành | A | SQLite (Win, Py 3.14.5) | Người vừa là tác giả vừa có quyền ban hành bị `SOD_VIOLATION` | Pass | `apps/distribution/tests/test_distribution.py::test_author_cannot_publish_own_version` | 2026-12-16 |
+| TC-PB-06 | Ngày hiệu lực quá khứ | A | SQLite (Win, Py 3.14.5) | Ngày quá khứ/thiếu ngày/hạn xác nhận trước ngày hiệu lực: `VALIDATION_ERROR` | Pass | `apps/distribution/tests/test_distribution.py::test_past_effective_date_rejected`, `::test_ack_due_before_effective_date_rejected` | 2026-12-16 |
+| TC-PB-07 | Phân phối đúng đối tượng | A | SQLite (Win, Py 3.14.5) | Recipients = HR ∪ vai trò Reviewer ∪ cá nhân, không trùng; không có user hệ thống/vô hiệu | Pass | `apps/distribution/tests/test_distribution.py::test_distribution_union_without_duplicates`, `::test_system_and_inactive_users_never_become_recipients` | 2026-12-16 |
+| TC-PB-08 | Người ngoài danh sách | A | SQLite (Win, Py 3.14.5) | Người ngoài danh sách: không thấy trong /me/policies/, GET/POST recipient của người khác = 404 + audit ACCESS_DENIED | Pass | `apps/distribution/tests/test_distribution.py::test_outsider_cannot_see_or_ack_for_others` | 2026-12-16 |
+| TC-PB-09 | Xác nhận đúng phiên bản | A | SQLite (Win, Py 3.14.5) | Acknowledgement(user, version, hash, ip) + recipient ACKNOWLEDGED + audit ACK_RECORDED; thiếu checkbox bị từ chối | Pass | `apps/distribution/tests/test_distribution.py::test_acknowledge_records_user_version_hash_ip`, `::test_ack_needs_the_checkbox` | 2026-12-16 |
+| TC-PB-10 | Xác nhận thay người khác | A | SQLite (Win, Py 3.14.5) | POST kèm user_id người khác: bản ghi vẫn gắn người đăng nhập | Pass | `apps/distribution/tests/test_distribution.py::test_ack_ignores_user_id_in_request` | 2026-12-16 |
+| TC-PB-11 | Xác nhận lặp | A | SQLite (Win, Py 3.14.5) | Lần 2: ALREADY_PROCESSED, vẫn 1 bản ghi; bản ghi append-only (trigger) | Pass | `apps/distribution/tests/test_distribution.py::test_repeated_ack_is_idempotent`, `::test_acknowledgements_are_append_only` | 2026-12-16 |
+| TC-PB-12 | Tỷ lệ xác nhận | A | SQLite (Win, Py 3.14.5) | 10 người nhận, 4 xác nhận: 40,00%, khớp truy vấn; hiển thị trên S12. Biến thể: kiểm tính toán và màn hình S12; API ack-rate (API_SPECIFICATION) chưa được xây dựng | Pass (biến thể) | `apps/distribution/tests/test_distribution.py::test_ack_rate` | 2026-12-16 |
+| TC-PB-13 | Nhắc nhở | A | SQLite (Win, Py 3.14.5) | 8 người nhận, 2 đã xác nhận: nhắc 6 thông báo + 6 email (locmem), reminder_count đúng; nhắc tự động theo hạn và khoảng cách. Biến thể: gọi service thay vì lệnh `send_ack_reminders`; email kiểm bằng locmem, chưa thử SMTP thật | Pass (biến thể) | `apps/distribution/tests/test_distribution.py::test_manual_reminder_notifies_and_emails_only_pending`, `::test_automatic_reminders_respect_deadline_and_interval` | 2026-12-16 |
+| TC-PB-14 | Thay thế và không chuyển xác nhận | A | SQLite (Win, Py 3.14.5) | v1 SUPERSEDED, recipient PENDING của v1 CANCELLED, ack v1 giữ nguyên, v2 có recipient PENDING mới (v2 dựng trực tiếp vì T16 ở Phase 7). Biến thể: bản v2 dựng trực tiếp vì T16 (tạo phiên bản mới) thuộc Phase 7 | Pass (biến thể) | `apps/distribution/tests/test_distribution.py::test_new_version_supersedes_and_acks_do_not_carry_over` | 2026-12-16 |
+| TC-PB-15 | Lỗi gửi email | A | SQLite (Win, Py 3.14.5) | Backend email ném lỗi: ban hành vẫn thành công, audit NOTIFICATION_FAILED, `email_error` ghi tên lỗi | Pass | `apps/distribution/tests/test_distribution.py::test_email_failure_does_not_block_publication` | 2026-12-16 |
+| TC-PB-16 | Lịch sử phân phối và xác nhận | A | SQLite (Win, Py 3.14.5) | S14 chỉ có bản ghi của chính mình; S12 có lịch sử đối tượng phân phối; thêm đối tượng sau ban hành, owner khác 404, nhân viên 403 | Pass | `apps/distribution/tests/test_distribution.py::test_history_screens`, `::test_add_targets_after_publication_and_scope_rules` | 2026-12-16 |
 | TC-VC-01 | Tạo phiên bản mới | A | — | — | Not Run | — | — |
 | TC-VC-02 | Đã có bản đang soạn | A | — | — | Not Run | — | — |
 | TC-VC-03 | Bản hiện hành giữ hiệu lực | A | — | — | Not Run | — | — |
@@ -98,7 +98,7 @@ Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (S
 | TC-VC-12 | Phát hiện sửa hash + chữ ký | A | — | — | Not Run | — | — |
 | TC-VC-13 | Chỉ 1 EFFECTIVE | A | — | — | Not Run | — | — |
 | TC-VC-14 | Sửa đồng thời bản nháp | A | — | — | Not Run | — | — |
-| TC-VC-15 | Ban hành đồng thời | A, PG | — | — | Not Run | — | — |
+| TC-VC-15 | Ban hành đồng thời | A, PG | PostgreSQL 16.9 (Win, portable) | 3 luồng cùng ban hành: đúng 1 thắng, 1 PolicyPublication, bản EFFECTIVE. Bỏ `select_for_update` thì test thất bại (đã thử) | Pass | `apps/workflow/tests/concurrency/test_concurrency.py::test_concurrent_publication_creates_one_publication` | 2026-12-16 |
 | TC-RV-01 | Chu kỳ và ngày rà soát | A | — | — | Not Run | — | — |
 | TC-RV-02 | Sắp đến hạn (biên) | A | — | — | Not Run | — | — |
 | TC-RV-03 | Quá hạn | A | — | — | Not Run | — | — |
@@ -113,7 +113,7 @@ Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (S
 | TC-RV-12 | Lưu trữ | A | — | — | Not Run | — | — |
 | TC-RV-13 | Biên múi giờ | A | — | — | Not Run | — | — |
 | TC-AL-01 | Kiểm soát truy cập trái quyền (tổng hợp) | A | — | — | Not Run | — | — |
-| TC-AL-02 | Phân tách trách nhiệm (tổng hợp) | A | — | — | Not Run | — | — |
+| TC-AL-02 | Phân tách trách nhiệm (tổng hợp) | A | SQLite (Win, Py 3.14.5) | Không có giao nhau tác giả/reviewer/approver trên bản đã duyệt (phần Phase 5) | Pass | `apps/workflow/tests/test_workflow.py::test_sod_aggregate_no_role_overlap_in_approved_version` | 2026-12-16 |
 | TC-AL-03 | Kiểm soát phiên (tổng hợp) | A | SQLite (Win, Py 3.14.5) | TC-UA-05/07/09/10/20 đều Pass | Pass | Xem các TC thành phần | 2026-12-16 |
 | TC-AL-04 | Tính đầy đủ nhật ký | A | — | — | Not Run | — | — |
 | TC-AL-05 | Tính nhất quán nhật ký | A | — | — | Not Run | — | — |
@@ -182,6 +182,37 @@ Test hạ tầng đã Pass nhưng **chưa đủ để đóng TC** (ghi để tru
 | TC-AL-10 | Xóa đuôi + xóa checkpoint trong DB → phát hiện nhờ checkpoint file ngoài; giới hạn khi không có checkpoint được kiểm chứng | Chạy trên PostgreSQL |
 | TC-VC-08 | Canonical JSON: NFC/NFD, thứ tự khóa, CRLF, 1 ký tự khác | Thứ tự tệp đính kèm trong hash phiên bản (Phase 4) |
 
+## Phase 5 – Workflow Engine + Module 03 (2026-12-16)
+
+- Môi trường: Windows 11, Python 3.14.5, SQLite, `config.settings.test`.
+- Lệnh: `python -m pytest --cov=apps` (từ `src/`) → **175 passed, 2 skipped** (2 skip = `postgres_only`, Not Run). Coverage 95%.
+- `ruff check .` và `ruff format --check .` sạch; `bandit -r apps config -x "*/tests/*"`: 0 vấn đề / 6.194 dòng; `pip-audit`: không có lỗ hổng đã biết; `makemigrations --check`: không thay đổi.
+- Smoke test: runserver 127.0.0.1:8765 + curl: `/accounts/login/` 200, `/healthz` 200, `/workflow/reviews/` khi chưa đăng nhập 302; `verify_audit_chain`: OK (23 bản ghi trên DB dev). Luồng gửi/duyệt đầy đủ được kiểm bằng test HTTP, chưa thao tác thủ công bằng trình duyệt.
+- Test sửa kỳ vọng do seed quyền mới (không phải che lỗi): `test_role_permission_change_takes_effect` (vai trò Reviewer nay có `perform_review` nên danh sách `removed` có quyền đó), `test_menu_...` (thêm mục "Thông báo").
+- Giới hạn: TC-WF-20 (đồng thời) chưa chạy; trigger append-only của bảng workflow chỉ được kiểm trên SQLite; TC-WF-24/29 chưa chạy lại đầy đủ (chỉ thêm kiểm escape bình luận thẩm định).
+
+## Phase 6 – Module 04 Ban hành, phân phối, xác nhận (2026-12-16)
+
+- Môi trường: Windows 11, Python 3.14.5, SQLite, `config.settings.test`.
+- Lệnh: `python -m pytest --cov=apps` (từ `src/`) → **201 passed, 2 skipped** (2 skip = `postgres_only`, Not Run). Coverage 95%.
+- `ruff check .` / `ruff format` sạch; `bandit -r apps config -x "*/tests/*"`: 0 vấn đề / 7.367 dòng; `pip-audit`: không có lỗ hổng đã biết; `makemigrations --check`: không thay đổi.
+- Smoke (runserver 127.0.0.1:8766 + curl): `/accounts/login/` 200, `/healthz` 200, `/me/policies/`, `/distribution/publish/`, `/me/acknowledgements/` khi chưa đăng nhập 302; `run_effective_transitions` và `send_ack_reminders` chạy được (0 việc); `verify_audit_chain` OK (24 bản ghi). Email thật (SMTP) **chưa thử**: chỉ kiểm bằng backend locmem và backend giả lập lỗi.
+- Test cũ sửa kỳ vọng do seed quyền mới: `test_role_permission_change_takes_effect` (Reviewer nay có `acknowledge_policy`), `test_menu_...` (mục "Cần xác nhận").
+- Giới hạn: TC-VC-15 (ban hành đồng thời) chưa viết/chạy trên PostgreSQL; trigger của bảng distribution chỉ kiểm trên SQLite; TC-NFR-09 (≤ 3 thao tác) chưa đo.
+
+## Review độc lập Phase 6 (2026-12-16)
+
+Kết quả và phát hiện: `docs/REVIEW_PHASE6.md`. Sau khắc phục: **212 passed, 2 skipped**, coverage 95%, ruff/bandit sạch. Bổ sung `test_views_http.py` (màn hình ban hành/phân phối qua HTTP) và `test_review_findings.py` (F-2…F-5).
+
+## Chạy trên PostgreSQL (2026-12-16)
+
+- Môi trường: PostgreSQL **16.9** bản zip của EDB chạy cục bộ trên Windows 11 (`var/pgsql`, cổng 5433, không phải service), `DATABASE_URL=postgres://…@127.0.0.1:5433/isplm_test`, Python 3.14.5, psycopg 3. **Chưa chạy CI GitHub Actions và Docker.**
+- Lệnh: `python -m pytest --cov=apps` (từ `src/`) → **216 passed, 0 skipped** trên PostgreSQL; **212 passed, 4 skipped** trên SQLite (4 skip = `postgres_only`). Coverage 95% cả hai.
+- Lần chạy đầu tiên **thất bại ở bước migrate** (BUG-015, xem dưới): đúng loại lỗi mà SQLite không thể phát hiện. Sau khi sửa, 5 test thất bại do mã test dùng cú pháp riêng của SQLite (xem BUG-016) và đã được chuyển thành helper theo DBMS.
+- Kiểm thủ công bằng `psql` trên DB `isplm_dev` sau khi chạy một luồng thật (tạo → thẩm định → phê duyệt → ban hành → xác nhận): UPDATE/DELETE trực tiếp bị trigger chặn trên `audit_auditlog`, `policies_policyversion` (nội dung, cột phê duyệt), `policies_policy`, `distribution_acknowledgement`, `distribution_distributiontarget`, `distribution_policypublication`, `distribution_policyrecipient`, `workflow_approvaldecision`, `workflow_workflowtransition`; `verify_audit_chain`: OK (13 bản ghi). `workflow_reviewcomment` chưa kiểm bằng psql vì chưa có bản ghi.
+- Bảo đảm khóa dòng: bỏ `select_for_update` khỏi engine thì test phê duyệt/ban hành đồng thời thất bại, khôi phục thì pass (đã thử, mã đã được khôi phục).
+- Chưa làm: tách role PostgreSQL `isplm_migrator`/`isplm_app` (test chạy bằng role sở hữu bảng), full-text search PostgreSQL (T4.09), sao lưu/khôi phục, đo hiệu năng.
+
 ## Lỗi phát hiện
 
 | Bug ID | TC | Mô tả | Mức độ | Trạng thái |
@@ -195,3 +226,10 @@ Test hạ tầng đã Pass nhưng **chưa đủ để đóng TC** (ghi để tru
 | BUG-007 | tự phát hiện khi viết migration Phase 4 | Dòng `# nosec` đặt *trong* chuỗi SQL PostgreSQL sẽ thành cú pháp sai ở PostgreSQL (SQLite không dùng chuỗi này nên test không bắt được) | High (tiềm ẩn) | Đã sửa trước khi phát hành: viết lại SQL thuần, không nội suy; **vẫn cần CI PostgreSQL xác nhận** |
 | BUG-008 | review đối chiếu TC-UA-17/18 | Tài nguyên ngoài phạm vi trả 404 nhưng không ghi `ACCESS_DENIED` (trái BR-01.06) | Medium | Đã sửa 2026-12-16: `record_out_of_scope` + test |
 | BUG-009 | test_metadata | `eligible_owners() \| User.objects.filter(...)` → `TypeError: Cannot combine a unique query with a non-unique query` (HTTP 500 ở trang sửa thông tin chung) | Medium | Đã sửa 2026-12-16: truy vấn một lần với `Q` |
+| BUG-010 | test_workflow (Phase 5) | Partial `_history.html` lặp trên `history` như danh sách trong khi selector trả dict ⇒ lịch sử không hiển thị | Medium | Đã sửa 2026-12-16: render `transitions`/`rounds`/`approvals` + test TC-WF-22 |
+| BUG-011 | migrate (Phase 5) | `CheckConstraint(Q(body__length__lte=...))` không hợp lệ ⇒ lỗi khi sinh migration | Low | Đã sửa 2026-12-16: dùng `Length` + `LessThanOrEqual` |
+| BUG-012 | review Phase 6 (F-2) | Tiêu đề chính sách CONFIDENTIAL nằm trong nội dung email thông báo/nhắc nhở | Medium | Đã sửa 2026-12-16 + test |
+| BUG-013 | review Phase 6 (F-3) | `run_effective_transitions`: một phiên bản lỗi không phải `BusinessRuleViolation` làm dừng cả lượt kích hoạt | Medium | Đã sửa 2026-12-16 + test |
+| BUG-014 | review Phase 6 (F-4) | Nhắc nhở thủ công không giới hạn tần suất (có thể spam người nhận) | Low | Đã sửa 2026-12-16 + test |
+| BUG-015 | chạy PostgreSQL lần đầu | Migration `audit/0002` và `policies/0002`: `RAISE EXCEPTION 'table % …'` trong hàm PL/pgSQL có ký tự `%` chưa nhân đôi ⇒ psycopg 3 báo `incomplete placeholder`, **không thể migrate trên PostgreSQL** (SQLite không chạy nhánh này) | High | Đã sửa 2026-12-16 (`%%`), kiểm bằng migrate từ DB trống + toàn bộ suite trên PostgreSQL |
+| BUG-016 | chạy PostgreSQL lần đầu | Test dùng `DROP TRIGGER` kiểu SQLite; test scheduler đóng kết nối của transaction test | Low (mã test) | Đã sửa: helper `core/tests/triggers.py` theo DBMS; scheduler test vô hiệu hóa `close_old_connections` |

@@ -8,6 +8,9 @@ urlpatterns = [
     path("", include("apps.core.urls")),
     path("", include("apps.accounts.urls")),
     path("", include("apps.policies.urls")),
+    path("", include("apps.workflow.urls")),
+    path("", include("apps.notifications.urls")),
+    path("", include("apps.distribution.urls")),
 ]
 
 if settings.ADMIN_ENABLED:  # ADR-017: off by default, never in production

@@ -20,6 +20,11 @@ def bs_field(bound_field):
 
 
 @register.filter
+def get_item(mapping, key):
+    return mapping.get(key, "")
+
+
+@register.filter
 def markdown_safe(text):
     """Render Markdown through the nh3 allow-list sanitizer; only sanitized output is marked safe."""
     from django.utils.safestring import mark_safe

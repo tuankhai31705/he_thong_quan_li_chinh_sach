@@ -44,6 +44,9 @@ INSTALLED_APPS = [
     "apps.audit",
     "apps.accounts",
     "apps.policies",
+    "apps.workflow",
+    "apps.notifications",
+    "apps.distribution",
 ]
 
 ADMIN_ENABLED = env.bool("ADMIN_ENABLED", default=False)  # ADR-017
@@ -80,6 +83,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.core.context_processors.site",
+                "apps.notifications.context.notifications",
             ],
         },
     },
@@ -201,6 +205,10 @@ EMAIL_HOST_USER = env.str("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env.str("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="isplm@example.invalid")
+
+ACK_MANUAL_REMINDER_COOLDOWN_MINUTES = env.int("ACK_MANUAL_REMINDER_COOLDOWN_MINUTES", default=60)
+ACK_REMINDER_DAYS_BEFORE = env.int("ACK_REMINDER_DAYS_BEFORE", default=3)
+ACK_REMINDER_INTERVAL_HOURS = env.int("ACK_REMINDER_INTERVAL_HOURS", default=24)
 
 DEMO_DATA_ENABLED = env.bool("DEMO_DATA_ENABLED", default=False)
 

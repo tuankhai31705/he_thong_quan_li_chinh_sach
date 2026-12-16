@@ -58,23 +58,23 @@ Cập nhật: 2026-12-16. Trạng thái: `[ ]` chưa làm · `[~]` đang làm ·
 - [x] T4.05 Danh sách, tìm kiếm (icontains), lọc, chi tiết, hoạt động (từ audit log); selectors phạm vi, 404 + audit ngoài phạm vi
 - [x] T4.06 Danh mục, owner, phạm vi áp dụng; test IDOR/XSS/upload
 - [ ] T4.07 (chuyển Phase 5) Hủy bản nháp (`DISCARDED`), WorkflowTransition cho T01, gộp lịch sử transition vào tab Hoạt động
-- [ ] T4.08 (chuyển Phase 6) Chính sách CONFIDENTIAL cho người nhận phân phối; Reviewer/Approver được giao thấy phiên bản chờ xử lý (cập nhật `selectors.py`)
+- [x] T4.08 Chính sách CONFIDENTIAL cho người nhận phân phối; Reviewer/Approver được giao thấy phiên bản chờ xử lý (cập nhật `selectors.py`)
 - [ ] T4.09 Full-text PostgreSQL (GIN/`to_tsvector`) – hiện dùng `icontains` trên cả hai DBMS; làm khi có PostgreSQL để đo (NFR-PERF)
 - [ ] T4.10 Chạy lại TC-UA-17 đúng đặc tả, TC-WF-24 (bình luận), TC-WF-28 (10 chính sách), TC-WF-29 (transition) khi có Phase 5/6
 
 ## Phase 5 – Workflow + M03
-- [ ] T5.01 Engine `perform_transition` + bảng transition
-- [ ] T5.02 Review request/comment, approval request/decision
-- [ ] T5.03 Guards SoD, hash, đủ thẩm định; idempotency; race test
-- [ ] T5.04 Notifications in-app
-- [ ] T5.05 Màn hình chờ thẩm định/phê duyệt, thẩm định, phê duyệt; test 3.3.2
+- [x] T5.01 Engine `perform_transition` + bảng transition
+- [x] T5.02 Review request/comment, approval request/decision
+- [x] T5.03 Guards SoD, hash, đủ thẩm định; idempotency (race test đã viết, `postgres_only`, **Not Run**)
+- [x] T5.04 Notifications in-app
+- [x] T5.05 Màn hình chờ thẩm định/phê duyệt, thẩm định, phê duyệt; test 3.3.2
 
 ## Phase 6 – M04
-- [ ] T6.01 Publication, ngày hiệu lực, EFFECTIVE/SUPERSEDED atomically
-- [ ] T6.02 Assignment (phòng ban/cá nhân/vai trò) → danh sách người nhận
-- [ ] T6.03 Acknowledgement + "cần đọc" + lịch sử của tôi
-- [ ] T6.04 Theo dõi đã/chưa xác nhận, nhắc nhở, email
-- [ ] T6.05 Command `run_effective_transitions`; test 3.3.3
+- [x] T6.01 Publication, ngày hiệu lực, EFFECTIVE/SUPERSEDED atomically
+- [x] T6.02 Assignment (phòng ban/cá nhân/vai trò) → danh sách người nhận
+- [x] T6.03 Acknowledgement + "cần đọc" + lịch sử của tôi
+- [x] T6.04 Theo dõi đã/chưa xác nhận, nhắc nhở, email
+- [x] T6.05 Command `run_effective_transitions`; test 3.3.3
 
 ## Phase 7 – M05
 - [ ] T7.01 Tạo phiên bản mới, đánh số, lý do thay đổi

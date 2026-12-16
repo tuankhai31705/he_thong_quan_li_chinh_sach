@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Chính sách cần xác nhận{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Chính sách cần xác nhận</h1>
+<p class="small text-body-secondary">Xác nhận tiếp nhận không chứng minh người dùng đã hiểu hoặc tuân thủ chính sách.</p>
+<h2 class="h6">Cần xác nhận ({{ todo|length }})</h2>
+<div class="card mb-3"><ul class="list-group list-group-flush">
+{% for r in todo %}<li class="list-group-item d-flex justify-content-between align-items-center">
+  <span>{{ r.version.policy.code }} – {{ r.version.title }} <small class="text-body-secondary">v{{ r.version.label }}{% if r.version.publication.ack_due_date %} · hạn {{ r.version.publication.ack_due_date|date:"d/m/Y" }}{% endif %}</small></span>
+  <a class="btn btn-sm btn-primary" href="{% url 'distribution:my_policy_detail' r.pk %}">Đọc và xác nhận</a></li>
+{% empty %}<li class="list-group-item text-body-secondary">Không có chính sách nào cần xác nhận.</li>{% endfor %}
+</ul></div>
+{% if upcoming %}<h2 class="h6">Sắp có hiệu lực</h2>
+<div class="card mb-3"><ul class="list-group list-group-flush">
+{% for r in upcoming %}<li class="list-group-item">{{ r.version.policy.code }} – {{ r.version.title }} <small class="text-body-secondary">hiệu lực {{ r.version.effective_date|date:"d/m/Y" }}</small></li>{% endfor %}
+</ul></div>{% endif %}
+<h2 class="h6">Đã xác nhận ({{ done|length }})</h2>
+<div class="card"><ul class="list-group list-group-flush">
+{% for r in done %}<li class="list-group-item d-flex justify-content-between"><span>{{ r.version.policy.code }} – {{ r.version.title }} <small class="text-body-secondary">v{{ r.version.label }}</small></span>
+  <a href="{% url 'distribution:my_policy_detail' r.pk %}">Xem</a></li>
+{% empty %}<li class="list-group-item text-body-secondary">Chưa có.</li>{% endfor %}
+</ul></div>
+<p class="mt-3"><a href="{% url 'distribution:my_acknowledgements' %}">Lịch sử xác nhận của tôi</a></p>
+{% endblock %}

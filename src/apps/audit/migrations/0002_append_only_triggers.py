@@ -12,7 +12,7 @@ TABLES = ("audit_auditlog",)
 PG_FUNCTION = """
 CREATE OR REPLACE FUNCTION isplm_block_modification() RETURNS trigger AS $$
 BEGIN
-    RAISE EXCEPTION 'table % is append-only', TG_TABLE_NAME USING ERRCODE = 'insufficient_privilege';
+    RAISE EXCEPTION 'table %% is append-only', TG_TABLE_NAME USING ERRCODE = 'insufficient_privilege';
 END;
 $$ LANGUAGE plpgsql;
 """

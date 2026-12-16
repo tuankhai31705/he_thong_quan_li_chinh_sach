@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Thẩm định {{ policy.code }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'workflow:review_queue' %}">Chờ thẩm định</a></li><li class="breadcrumb-item active" aria-current="page">{{ policy.code }} v{{ version.label }}</li></ol></nav>
+<h1 class="h4">{{ version.title }} <small class="text-body-secondary">v{{ version.label }} – vòng {{ review.round }}</small></h1>
+<p><span class="badge text-bg-secondary">{{ version.get_status_display }}</span> <span class="small text-body-secondary">Mã băm: <code>{{ review.submitted_hash }}</code></span></p>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-body">
+    <h2 class="h6">Mục đích</h2><p>{{ version.purpose|linebreaksbr }}</p>
+    <h2 class="h6">Phạm vi áp dụng</h2><p>{{ version.scope_text|linebreaksbr }}</p>
+    <h2 class="h6">Nội dung</h2><div class="policy-content">{{ version.content|markdown_safe }}</div>
+  </div></div></div>
+  <div class="col-lg-5">
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h6">Nhận xét</h2>
+      {% for c in comments %}
+        <div class="border-bottom pb-2 mb-2"><div class="small text-body-secondary">{{ c.author.full_name|default:c.author.username }} · {{ c.created_at|date:"d/m/Y H:i" }}{% if c.section_ref %} · {{ c.section_ref }}{% endif %} · {{ c.get_kind_display }}</div>
+        <div>{{ c.body|linebreaksbr }}</div></div>
+      {% empty %}<p class="text-body-secondary">Chưa có nhận xét.</p>{% endfor %}
+      {% if open %}
+      <form method="post" action="{% url 'workflow:review_action' assignment.pk 'comment' %}">{% csrf_token %}
+        {% include "includes/form_fields.html" with form=comment_form %}
+        <button class="btn btn-outline-primary" type="submit">Thêm nhận xét</button>
+      </form>{% endif %}
+    </div></div>
+    {% if open %}
+    <div class="card"><div class="card-body">
+      <h2 class="h6">Kết quả thẩm định</h2>
+      <form method="post" action="{% url 'workflow:review_action' assignment.pk 'complete' %}" class="mb-3">{% csrf_token %}
+        <button class="btn btn-success" type="submit">Hoàn tất thẩm định (đạt)</button>
+      </form>
+      <form method="post" action="{% url 'workflow:review_action' assignment.pk 'request-revision' %}">{% csrf_token %}
+        {% include "includes/form_fields.html" with form=reason_form %}
+        <button class="btn btn-warning" type="submit">Yêu cầu chỉnh sửa</button>
+      </form>
+    </div></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

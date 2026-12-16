@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Ban hành {{ policy.code }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'distribution:publish_queue' %}">Ban hành</a></li><li class="breadcrumb-item active" aria-current="page">{{ policy.code }} v{{ version.label }}</li></ol></nav>
+<h1 class="h4">Ban hành: {{ version.title }} <small class="text-body-secondary">v{{ version.label }}</small></h1>
+<p><span class="badge text-bg-secondary">{{ version.get_status_display }}</span> <a href="{% url 'policies:version_detail' version.pk %}">Xem nội dung</a></p>
+{% if version.status != "APPROVED" %}
+  <div class="alert alert-warning">Chỉ phiên bản đã phê duyệt mới ban hành được.</div>
+{% else %}
+<div class="card" style="max-width: 720px"><div class="card-body">
+  <p class="small text-body-secondary">Hệ thống kiểm tra lại mã băm nội dung và chữ ký phê duyệt trước khi ban hành. Nếu không chọn đối tượng, hệ thống dùng phạm vi áp dụng của chính sách.</p>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "includes/form_fields.html" with form=form %}
+    <button class="btn btn-primary" type="submit">Ban hành</button>
+    <a class="btn btn-link" href="{% url 'distribution:publish_queue' %}">Hủy</a>
+  </form>
+</div></div>
+{% endif %}
+{% endblock %}

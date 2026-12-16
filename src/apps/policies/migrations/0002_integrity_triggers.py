@@ -60,7 +60,7 @@ $$ LANGUAGE plpgsql;
 
 CREATE OR REPLACE FUNCTION isplm_block_delete() RETURNS trigger AS $$
 BEGIN
-    RAISE EXCEPTION 'rows of % are never deleted', TG_TABLE_NAME USING ERRCODE = 'insufficient_privilege';
+    RAISE EXCEPTION 'rows of %% are never deleted', TG_TABLE_NAME USING ERRCODE = 'insufficient_privilege';
 END;
 $$ LANGUAGE plpgsql;
 

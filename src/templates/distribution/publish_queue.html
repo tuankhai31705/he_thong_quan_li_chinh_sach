@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Ban hành{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Quản lý ban hành</h1>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+  <thead><tr><th>Chính sách</th><th>Phiên bản</th><th>Trạng thái</th><th>Ngày hiệu lực</th><th></th></tr></thead>
+  <tbody>
+  {% for v in versions %}
+    <tr><td>{{ v.policy.code }} – {{ v.title }}</td><td>v{{ v.label }}</td>
+      <td><span class="badge text-bg-secondary">{{ v.get_status_display }}</span></td>
+      <td>{{ v.effective_date|date:"d/m/Y"|default:"—" }}</td>
+      <td>{% if v.status == "APPROVED" %}<a class="btn btn-sm btn-primary" href="{% url 'distribution:publish' v.pk %}">Ban hành</a>
+          {% elif v.publication %}<a class="btn btn-sm btn-outline-primary" href="{% url 'distribution:publication_detail' v.publication.pk %}">Phân phối</a>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5" class="text-center text-body-secondary py-4">Không có phiên bản chờ ban hành.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

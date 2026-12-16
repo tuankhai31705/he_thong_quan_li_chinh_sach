@@ -20,6 +20,7 @@ MENU = [
     MenuItem("Tổng quan", "reports:dashboard", "speedometer2", "reports.view_dashboard"),
     MenuItem("Chính sách", "policies:list", "journal-text"),
     MenuItem("Danh mục chính sách", "policies:category_list", "tags", "policies.manage_category"),
+    MenuItem("Thông báo", "notifications:list", "bell"),
     MenuItem("Cần xác nhận", "distribution:my_policies", "check2-square"),
     MenuItem("Chờ thẩm định", "workflow:review_queue", "search", "workflow.perform_review"),
     MenuItem("Chờ phê duyệt", "workflow:approval_queue", "patch-check", "workflow.approve_version"),

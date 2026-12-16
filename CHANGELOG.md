@@ -4,6 +4,27 @@
 
 ## [Unreleased]
 
+### Fixed (chạy PostgreSQL lần đầu, 2026-12-16)
+- Migration audit/policies không chạy được trên PostgreSQL do `%` trong hàm PL/pgSQL (BUG-015). Thêm test đồng thời thật (phê duyệt, ban hành, xác nhận) trên PostgreSQL; helper bỏ qua trigger theo DBMS cho test.
+
+### Fixed (review độc lập Phase 6, 2026-12-16)
+- Email không còn chứa tiêu đề chính sách CONFIDENTIAL; kích hoạt hiệu lực không bị một phiên bản lỗi chặn; nhắc thủ công có thời gian chờ; chỉ mục xác nhận theo người dùng; bỏ khai báo trùng `SITE_BASE_URL`; bổ sung biến môi trường và job scheduler vào tài liệu. Chi tiết: `docs/REVIEW_PHASE6.md` (BUG-012…014).
+
+### Added (Phase 6 – Module 04 Ban hành, phân phối, xác nhận, 2026-12-16)
+- App `distribution`: PolicyPublication, DistributionTarget, PolicyRecipient, Acknowledgement (append-only, trigger SQLite/PostgreSQL – PostgreSQL chưa chạy), quyền `manage_distribution`, `view_ack_status`, `acknowledge_policy`.
+- Engine: T11 `publish` (kiểm hash + chữ ký phê duyệt, SoD, ngày hiệu lực, đối tượng), T12 `activate` do hệ thống chạy, T13 thay thế bản cũ cùng transaction; lệnh `run_effective_transitions`, `send_ack_reminders` (đã thêm vào scheduler).
+- Màn hình: quản lý ban hành, chọn đối tượng (toàn tổ chức/phòng ban/vai trò/cá nhân), theo dõi đã/chưa xác nhận + tỷ lệ theo phòng ban, thêm người nhận, nhắc nhở; "Chính sách cần xác nhận", chi tiết + xác nhận, "Lịch sử xác nhận của tôi".
+- Email tùy chọn sau commit (`EMAIL_ENABLED`), lỗi gửi được ghi audit; CONFIDENTIAL hiển thị cho người nhận (T4.08); `core.dates.add_months`.
+- Test: 201 passed, 2 skipped; ADR-032…034.
+
+### Added (Phase 5 – Workflow Engine + Module 03 Thẩm định/Phê duyệt, 2026-12-16)
+- App `workflow`: Workflow Engine (T03–T10, T17, T18; T11–T16 để Phase 6/7), `WorkflowTransition`, `ReviewRequest/Assignment/Comment`, `ApprovalRequest/Decision` (chữ ký HMAC), trigger append-only, migration cấp quyền cho vai trò.
+- Guards: SoD (tác giả/đóng góp ≠ reviewer ≠ approver, kiểm lại lúc quyết định), hash đã thẩm định = hash hiện tại, đủ reviewer, chống xử lý lặp.
+- App `notifications`: thông báo trong ứng dụng, chuông + số chưa đọc, danh sách, đánh dấu đã đọc.
+- Màn hình: chờ thẩm định/chi tiết/nhận xét, chờ phê duyệt/chi tiết, panel "Quy trình" và "Lịch sử quy trình" trên trang phiên bản.
+- Quyền mới: `submit_for_review`, `perform_review`, `submit_for_approval`, `approve_version`, `publish_version`, `withdraw_policy`, `archive_policy`.
+- Test: 175 passed, 2 skipped (postgres_only); ADR-029…031; BUG-010, BUG-011.
+
 ### Added (Phase 4 – Module 02 Soạn thảo chính sách, 2026-12-16)
 - App `policies`: Policy, PolicyVersion (13 trạng thái, ràng buộc 1 EFFECTIVE / 1 đang soạn, CHECK hash/ngày/lý do), PolicyCategory, PolicyVersionContributor, StoredFile, PolicyAttachment; migration trigger bất biến nội dung sau khi nộp, cột phê duyệt/`reviewed_hash` chỉ đổi đúng chuyển trạng thái, không xóa, tệp đính kèm chỉ đổi khi bản nháp (SQLite chạy thử; PostgreSQL chưa chạy); migration cấp quyền cho vai trò.
 - Canonical content hash SHA-256 (NFC, LF, sắp xếp tệp); `rendering.render_markdown` (Markdown + nh3 allow-list); `markdown_safe` filter.

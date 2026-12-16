@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ policy.code }} v{{ version.label }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'distribution:my_policies' %}">Chính sách cần xác nhận</a></li><li class="breadcrumb-item active" aria-current="page">{{ policy.code }}</li></ol></nav>
+<h1 class="h4">{{ version.title }} <small class="text-body-secondary">v{{ version.label }}</small></h1>
+<p><span class="badge text-bg-secondary">{{ version.get_status_display }}</span> <span class="badge text-bg-light border">{{ recipient.get_status_display }}</span></p>
+<div class="row g-3">
+  <div class="col-lg-8"><div class="card"><div class="card-body">
+    <h2 class="h6">Mục đích</h2><p>{{ version.purpose|linebreaksbr }}</p>
+    <h2 class="h6">Phạm vi áp dụng</h2><p>{{ version.scope_text|linebreaksbr }}</p>
+    <h2 class="h6">Nội dung</h2><div class="policy-content">{{ version.content|markdown_safe }}</div>
+    {% if attachments %}<h2 class="h6 mt-3">Tệp đính kèm</h2><ul>{% for a in attachments %}<li><a href="{% url 'policies:attachment_download' a.pk %}">{{ a.original_name }}</a></li>{% endfor %}</ul>{% endif %}
+  </div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-body">
+    <h2 class="h6">Xác nhận tiếp nhận</h2>
+    {% if recipient.status == "ACKNOWLEDGED" %}
+      <p>Bạn đã xác nhận phiên bản này.</p>
+    {% elif can_ack %}
+      <form method="post" action="{% url 'distribution:acknowledge' recipient.pk %}">{% csrf_token %}
+        {% include "includes/form_fields.html" with form=form %}
+        <button class="btn btn-primary" type="submit">Xác nhận</button>
+      </form>
+    {% else %}<p class="text-body-secondary">Phiên bản này hiện không cần xác nhận.</p>{% endif %}
+    <p class="small text-body-secondary mt-3 mb-0">Xác nhận tiếp nhận không chứng minh người dùng đã hiểu hoặc tuân thủ chính sách.</p>
+  </div></div></div>
+</div>
+{% endblock %}

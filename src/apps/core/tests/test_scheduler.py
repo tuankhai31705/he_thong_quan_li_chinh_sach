@@ -8,6 +8,13 @@ from apps.core.management.commands.run_scheduler import JOBS, run_due_jobs
 pytestmark = pytest.mark.django_db
 
 
+@pytest.fixture(autouse=True)
+def keep_test_connection(monkeypatch):
+    """`close_old_connections` is right for the long-running scheduler but would close the
+    connection that pytest-django holds open inside the test transaction (PostgreSQL)."""
+    monkeypatch.setattr("apps.core.management.commands.run_scheduler.close_old_connections", lambda: None)
+
+
 def test_run_once_executes_every_job(tmp_path, settings, capsys):
     settings.AUDIT_CHECKPOINT_DIR = tmp_path
     record_event(category="SYSTEM", action="SEED")

@@ -1,0 +1,25 @@
+{% if history is not None %}
+<div class="card mb-3"><div class="card-body">
+  <h2 class="h6">Lịch sử quy trình</h2>
+  <ol class="list-unstyled small mb-3">
+  {% for t in history.transitions %}
+    <li class="mb-2"><strong>{{ t.action }}</strong>{% if t.from_status %} {{ t.from_status }} →{% endif %} {{ t.to_status }}
+      <div class="text-body-secondary">{% if t.actor %}{{ t.actor.full_name|default:t.actor.username }}{% else %}Hệ thống{% endif %} · {{ t.occurred_at|date:"d/m/Y H:i" }}</div>
+      {% if t.comment %}<div>{{ t.comment|linebreaksbr }}</div>{% endif %}</li>
+  {% empty %}<li class="text-body-secondary">Chưa có.</li>{% endfor %}
+  </ol>
+  {% for r in history.rounds %}
+    <h3 class="h6 mt-3">Thẩm định – vòng {{ r.round }} ({{ r.get_status_display }})</h3>
+    <ul class="small">
+    {% for a in r.assignments.all %}<li>{{ a.reviewer.full_name|default:a.reviewer.username }}: {{ a.get_status_display }}</li>{% endfor %}
+    </ul>
+    {% for c in r.comments.all %}
+      <div class="small border-start ps-2 mb-2"><span class="text-body-secondary">{{ c.author.full_name|default:c.author.username }}{% if c.section_ref %} · {{ c.section_ref }}{% endif %} · {{ c.get_kind_display }}</span><br>{{ c.body|linebreaksbr }}</div>
+    {% endfor %}
+  {% endfor %}
+  {% for ap in history.approvals %}
+    <h3 class="h6 mt-3">Phê duyệt – {{ ap.approver.full_name|default:ap.approver.username }} ({{ ap.get_status_display }})</h3>
+    {% if ap.decision_record %}<p class="small mb-1">{{ ap.decision_record.get_decision_display }} · {{ ap.decision_record.decided_at|date:"d/m/Y H:i" }}{% if ap.decision_record.comment %}<br>{{ ap.decision_record.comment|linebreaksbr }}{% endif %}<br>Chữ ký: <code>{{ ap.decision_record.signature|slice:":16" }}…</code></p>{% endif %}
+  {% endfor %}
+</div></div>
+{% endif %}

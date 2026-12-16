@@ -18,6 +18,7 @@ from apps.audit.services import record_event
 from apps.core.audit_helpers import denied_on_violation, record_denied
 from apps.core.exceptions import BusinessRuleViolation, ErrorCode
 from apps.core.permissions import require_perm
+from apps.workflow.history import record_transition
 
 from . import selectors, uploads
 from .integrity import compute_content_hash
@@ -107,6 +108,13 @@ def create_policy(actor, data: dict, *, meta=None) -> PolicyVersion:
             version.save()
             _rehash(version)
             _add_contributor(version, actor)
+            record_transition(
+                version=version,
+                action="create_policy",
+                from_status="",
+                to_status=VersionStatus.DRAFT,
+                actor=actor,
+            )
             record_event(
                 category=Category.POLICY,
                 action="POLICY_CREATED",

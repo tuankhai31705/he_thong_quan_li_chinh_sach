@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Chờ phê duyệt{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Chính sách chờ phê duyệt</h1>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+  <thead><tr><th>Chính sách</th><th>Phiên bản</th><th>Trạng thái</th><th>Ngày gửi</th><th></th></tr></thead>
+  <tbody>
+  {% for a in approvals %}
+    <tr><td>{{ a.version.policy.code }} – {{ a.version.title }}</td><td>v{{ a.version.label }}</td>
+        <td><span class="badge text-bg-secondary">{{ a.get_status_display }}</span></td>
+        <td>{{ a.created_at|date:"d/m/Y H:i" }}</td>
+        <td><a class="btn btn-sm btn-primary" href="{% url 'workflow:approval_detail' a.pk %}">Mở</a></td></tr>
+  {% empty %}<tr><td colspan="5" class="text-center text-body-secondary py-4">Không có yêu cầu phê duyệt.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

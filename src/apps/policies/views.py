@@ -19,6 +19,7 @@ from apps.core.access_log import record_out_of_scope
 from apps.core.exceptions import BusinessRuleViolation
 from apps.core.permissions import PermissionRequiredMixin
 from apps.core.request_meta import RequestMeta
+from apps.workflow.views import version_workflow_context
 
 from . import selectors, services
 from .forms import (
@@ -212,6 +213,7 @@ class VersionDetailView(PermissionRequiredMixin, View):
                 "attachments": version.attachments.select_related("file"),
                 "can_edit": can_edit,
                 "upload_form": AttachmentUploadForm(),
+                **version_workflow_context(request.user, version),
             },
         )
 

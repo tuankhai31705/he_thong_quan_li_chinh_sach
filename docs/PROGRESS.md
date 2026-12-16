@@ -112,3 +112,36 @@
 4. Services + views `/admin-panel/`: người dùng, phòng ban, vai trò/quyền, gán vai trò (SOD-05, BR-01.04/05), hồ sơ cá nhân.
 5. Mixin quyền deny-by-default + test "mọi URL khai báo quyền"; test ma trận vai trò × route.
 6. Test TC-UA-01…23, TC-AL-03 (phần phiên).
+
+## Phiên 5 – Phase 5: Workflow Engine + Module 03 (2026-12-16)
+
+### Đã làm
+- T5.01–T5.05 hoàn thành trên SQLite: engine + bảng transition, thẩm định (nhiều reviewer, nhiều vòng), phê duyệt có chữ ký HMAC, guards SoD/hash, thông báo trong ứng dụng, màn hình thẩm định/phê duyệt, lịch sử quy trình.
+- Test: 175 passed, 2 skipped; coverage 95%; ruff, bandit (0), pip-audit sạch.
+
+### Còn mở
+- PostgreSQL/CI/Docker chưa chạy (người dùng hoãn); TC-WF-20 (đồng thời) và trigger append-only của bảng workflow chưa kiểm trên PostgreSQL.
+- T11–T16 (ban hành, hiệu lực, thay thế, thu hồi, lưu trữ, phiên bản mới) thuộc Phase 6–8; thông báo qua email chưa có (chỉ trong ứng dụng).
+- TC-WF-24/29 mới kiểm thêm phần bình luận; luồng thao tác bằng trình duyệt thật chưa thực hiện thủ công.
+
+### Tiếp theo – Phase 6 (Module 04: ban hành, phân phối, xác nhận)
+
+## Phiên 6 – Phase 6: Module 04 Ban hành, phân phối, xác nhận (2026-12-16)
+
+### Đã làm
+- T6.01–T6.05 và T4.08 hoàn thành trên SQLite: ban hành (hiệu lực ngay/tương lai), kích hoạt tự động, thay thế bản cũ, phân phối đa đối tượng, xác nhận tiếp nhận, nhắc nhở thủ công/tự động, email tùy chọn, thống kê.
+- Test: 201 passed, 2 skipped; coverage 95%; ruff, bandit (0), pip-audit sạch.
+
+### Còn mở
+- PostgreSQL/CI/Docker chưa chạy (người dùng hoãn); TC-WF-20 và TC-VC-15 (đồng thời) chưa chạy; trigger distribution chưa kiểm trên PostgreSQL.
+- Email qua SMTP thật chưa thử. Chưa thao tác thủ công bằng trình duyệt.
+- T3.09 (cài đặt hệ thống) vẫn chưa làm: ngưỡng nhắc hạn hiện đọc từ biến môi trường.
+- T14–T16 (thu hồi, lưu trữ, phiên bản mới) thuộc Phase 7.
+
+### Review độc lập Phase 6
+- Kết luận **CONDITIONAL PASS** (`docs/REVIEW_PHASE6.md`): 3 lỗi Medium/Low đã sửa và có test hồi quy; còn mở F-8 (PostgreSQL chưa chạy – bắt buộc trước khi vận hành) và F-11. Test: 212 passed, 2 skipped.
+
+### PostgreSQL (2026-12-16)
+- Đã cài PostgreSQL 16.9 cục bộ (`var/pgsql`) và chạy toàn bộ test: **216 passed trên PostgreSQL**, 212 passed + 4 skipped trên SQLite. Tìm ra và sửa BUG-015 (migration không chạy được trên PostgreSQL). TC-WF-20, TC-VC-15 đã Pass. CI/Docker vẫn chưa chạy.
+
+### Tiếp theo – Phase 7 (phiên bản, so sánh, thu hồi, lưu trữ)

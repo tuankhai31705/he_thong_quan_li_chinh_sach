@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Lịch sử xác nhận của tôi{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Lịch sử xác nhận của tôi</h1>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Chính sách</th><th>Phiên bản</th><th>Thời điểm</th><th>Mã băm nội dung</th></tr></thead><tbody>
+  {% for a in page %}<tr><td>{{ a.version.policy.code }} – {{ a.version.title }}</td><td>v{{ a.version.label }}</td>
+    <td>{{ a.acknowledged_at|date:"d/m/Y H:i" }}</td><td><code>{{ a.content_hash|slice:":16" }}…</code></td></tr>
+  {% empty %}<tr><td colspan="4" class="text-center text-body-secondary py-4">Bạn chưa xác nhận chính sách nào.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% include "includes/pagination.html" with page=page %}
+{% endblock %}

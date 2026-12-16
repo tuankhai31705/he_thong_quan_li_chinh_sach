@@ -41,12 +41,30 @@ def _in_scope_q(user) -> Q:
     return q & audience
 
 
+def _participant_q(user) -> Q:
+    """Versions a user takes part in: assigned reviewer, assigned approver, or a publisher looking at
+    versions that are ready for / past publication (RBAC_MATRIX §4)."""
+    from apps.workflow.models import ApprovalRequest, ReviewAssignment
+
+    q = Q(pk__in=ReviewAssignment.objects.filter(reviewer=user).values("review_request__version_id"))
+    q |= Q(pk__in=ApprovalRequest.objects.filter(approver=user).values("version_id"))
+    from apps.distribution.models import PolicyRecipient
+
+    q |= Q(pk__in=PolicyRecipient.objects.filter(user=user).values("version_id"))
+    if user.has_perm("workflow.publish_version"):
+        q |= Q(status__in=[VersionStatus.APPROVED, VersionStatus.PUBLISHED])
+    return q
+
+
 def visible_policies(user):
     if not user.is_authenticated:
         return Policy.objects.none()
     if can_view_all(user):
         return Policy.objects.all()
-    return Policy.objects.filter(Q(owner=user) | Q(created_by=user) | _in_scope_q(user)).distinct()
+    participating = PolicyVersion.objects.filter(_participant_q(user)).values("policy_id")
+    return Policy.objects.filter(
+        Q(owner=user) | Q(created_by=user) | Q(pk__in=participating) | _in_scope_q(user)
+    ).distinct()
 
 
 def visible_versions(user):
@@ -55,8 +73,8 @@ def visible_versions(user):
     if can_view_all(user):
         return PolicyVersion.objects.all()
     own = Q(policy__owner=user) | Q(policy__created_by=user) | Q(created_by=user)
-    scoped = Q(status=VersionStatus.EFFECTIVE, policy__in=visible_policies(user).filter(_in_scope_q(user)))
-    return PolicyVersion.objects.filter(own | scoped).distinct()
+    scoped = Q(status=VersionStatus.EFFECTIVE, policy__in=Policy.objects.filter(_in_scope_q(user)))
+    return PolicyVersion.objects.filter(own | scoped | _participant_q(user)).distinct()
 
 
 def is_author_or_owner(user, version) -> bool:
@@ -108,16 +126,20 @@ def active_categories():
     return PolicyCategory.objects.filter(is_active=True).order_by("name")
 
 
-def eligible_owners(include_pk=None):
-    """Active users that may author drafts (hold change_policyversion directly or via a role).
-    `include_pk` keeps the current owner selectable even if they no longer qualify."""
-    perm = Permission.objects.filter(content_type__app_label="policies", codename="change_policyversion")
+def users_with_perm(app_label: str, codename: str, include_pk=None):
+    """Active, usable users holding a permission directly or through a role."""
+    perm = Permission.objects.filter(content_type__app_label=app_label, codename=codename)
     qualifies = Q(is_active=True, is_locked=False, is_system=False) & (
         Q(groups__permissions__in=perm) | Q(user_permissions__in=perm)
     )
     if include_pk is not None:
         qualifies |= Q(pk=include_pk)
     return User.objects.filter(qualifies).distinct().order_by("username")
+
+
+def eligible_owners(include_pk=None):
+    """Users that may author drafts; `include_pk` keeps the current owner selectable."""
+    return users_with_perm("policies", "change_policyversion", include_pk)
 
 
 def policy_activity(policy, limit=200):

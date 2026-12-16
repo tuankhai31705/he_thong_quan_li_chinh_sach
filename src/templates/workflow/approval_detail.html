@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Phê duyệt {{ policy.code }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'workflow:approval_queue' %}">Chờ phê duyệt</a></li><li class="breadcrumb-item active" aria-current="page">{{ policy.code }} v{{ version.label }}</li></ol></nav>
+<h1 class="h4">{{ version.title }} <small class="text-body-secondary">v{{ version.label }}</small></h1>
+<p><span class="badge text-bg-secondary">{{ version.get_status_display }}</span> <span class="small text-body-secondary">Mã băm đã thẩm định: <code>{{ approval.requested_hash }}</code></span></p>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-body">
+    <h2 class="h6">Mục đích</h2><p>{{ version.purpose|linebreaksbr }}</p>
+    <h2 class="h6">Phạm vi áp dụng</h2><p>{{ version.scope_text|linebreaksbr }}</p>
+    <h2 class="h6">Nội dung</h2><div class="policy-content">{{ version.content|markdown_safe }}</div>
+  </div></div></div>
+  <div class="col-lg-5">
+    {% if open %}
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h6">Quyết định</h2>
+      <form method="post" action="{% url 'workflow:approval_action' approval.pk 'approve' %}" class="mb-3">{% csrf_token %}
+        <button class="btn btn-success" type="submit">Phê duyệt</button>
+      </form>
+      <form method="post" action="{% url 'workflow:approval_action' approval.pk 'reject' %}">{% csrf_token %}
+        {% include "includes/form_fields.html" with form=reason_form %}
+        <button class="btn btn-danger" type="submit">Từ chối (bắt buộc nêu lý do)</button>
+      </form>
+    </div></div>{% endif %}
+    {% include "workflow/_history.html" %}
+  </div>
+</div>
+{% endblock %}
