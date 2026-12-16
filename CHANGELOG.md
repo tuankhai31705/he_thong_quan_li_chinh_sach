@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+### Added (Phase 14 – Hoàn thiện, 2026-12-16)
+- USER_GUIDE theo 6 vai trò; DEMO_SCENARIO 16 bước + 6 tình huống an toàn + dự phòng; test tự động `test_demo_scenario.py`, `test_demo_safety.py`.
+- DEPLOYMENT_GUIDE: dữ liệu demo và kết quả cài lại từ môi trường sạch; README cập nhật trạng thái.
+
+### Added (Phase 13 – Seed demo và đánh giá, 2026-12-16)
+- `manage.py seed_demo` (chỉ khi `DEMO_DATA_ENABLED=true`): 5 phòng ban, 30 tài khoản, 11 chính sách ở đủ trạng thái, tạo qua service/Workflow Engine; 12 test.
+- EVALUATION_REPORT (số liệu thực + thực nghiệm E1–E6), STANDARDS_MAPPING điền cột TC/minh chứng, DEMO_SCENARIO (mục dữ liệu seed).
+
+### Added (Phase 12 – Thực thi kiểm thử và đo NFR, 2026-12-16)
+- `manage.py seed_load` (chỉ khi DEBUG/DEMO_DATA_ENABLED) và `scripts/loadtest.py` (stdlib) để đo hiệu năng; 8 test mới (TC-WF-31, TC-NFR-07, nhánh lỗi Workflow Engine).
+- Workflow Engine ghi audit FAILURE `INTERNAL_ERROR` khi gặp lỗi không lường trước (sau rollback); ADR-044.
+- TEST_RESULTS: 129 Pass, 2 Fail (TC-NFR-01/02, môi trường đo thay thế), 2 Not Run (TC-NFR-05/09).
+
 ### Added (Phase 11 – Hardening, 2026-12-16)
 - `scripts/backup.sh` và `scripts/restore.sh` (pg_dump -Fc + media + checkpoint + SHA256SUMS; restore vào DB trống rồi chạy verify_integrity/verify_audit_chain); ADR-043.
 - Test `test_upload_hardening.py` (16 mẫu tệp độc hại). Kết quả rà soát: check --deploy sạch, bandit 0, pip-audit 0.

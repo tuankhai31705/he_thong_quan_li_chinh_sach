@@ -385,3 +385,103 @@ def test_approver_ui_flow_via_http(reviewed, author1, approver1):
 def test_auditor_cannot_run_transitions(version, auditor1):
     assert _client(auditor1).post(f"/versions/{version.pk}/workflow/discard/").status_code == 403
     assert _v(version).status == "DRAFT"
+
+
+@pytest.mark.tc("TC-WF-31")
+def test_review_comments_are_stored_shown_to_author_and_immutable(version, author1, rev1):
+    from django.db import DatabaseError
+
+    from apps.workflow import services as wf_services
+    from apps.workflow.models import ReviewComment
+
+    _do(version, "submit_review", author1, reviewers=[rev1])
+    a = ReviewAssignment.objects.get(reviewer=rev1)
+    comment = wf_services.add_review_comment(rev1, a, "Cần bổ sung phạm vi", "Mục 3")
+    assert comment.section_ref == "Mục 3" and comment.kind == "COMMENT"
+    assert AuditLog.objects.filter(action="REVIEW_COMMENT_ADDED", result="SUCCESS").count() == 1
+    with pytest.raises(BusinessRuleViolation) as exc:
+        wf_services.add_review_comment(rev1, a, "x" * 4001)
+    assert exc.value.code == ErrorCode.VALIDATION_ERROR
+    assert ReviewComment.objects.count() == 1
+    page = _client(author1).get(f"/versions/{version.pk}/").content.decode()
+    assert "Cần bổ sung phạm vi" in page
+    with pytest.raises(DatabaseError):
+        ReviewComment.objects.filter(pk=comment.pk).update(body="đã sửa")
+    with pytest.raises(DatabaseError):
+        ReviewComment.objects.filter(pk=comment.pk).delete()
+
+
+# ------------------------------------------------------------ negative paths (Phase 12 coverage)
+
+
+def test_submit_review_validation_and_sod_branches(version, author1, author2, rev1, make_user, dept_hr):
+    assert _code(version, "submit_review", author1, reviewers=[]) == ErrorCode.VALIDATION_ERROR
+    assert _code(version, "submit_review", author2, reviewers=[rev1]) == ErrorCode.PERMISSION_DENIED
+    assert _code(version, "submit_review", author1, reviewers=[author1]) == ErrorCode.SOD_VIOLATION
+    plain = make_user("plain1", department=dept_hr)
+    assert _code(version, "submit_review", author1, reviewers=[plain]) == ErrorCode.VALIDATION_ERROR
+    _do(version, "submit_review", author1, reviewers=[rev1])
+    assert PolicyVersion.objects.get(pk=version.pk).status == "PENDING_REVIEW"
+    assert _code(version, "submit_review", author1, reviewers=[rev1]) == ErrorCode.INVALID_TRANSITION
+
+
+def test_submit_review_requires_complete_content(make_policy, author1, rev1):
+    v = make_policy()
+    PolicyVersion.objects.filter(pk=v.pk).update(scope_text=" ")  # drafts are editable
+    assert _code(v, "submit_review", author1, reviewers=[rev1]) == ErrorCode.VALIDATION_ERROR
+
+
+def test_approval_request_validation_branches(reviewed, author1, rev1, approver1, make_user, dept_hr):
+    assert _code(reviewed, "submit_approval", author1) == ErrorCode.VALIDATION_ERROR
+    plain = make_user("plain2", department=dept_hr)
+    assert _code(reviewed, "submit_approval", author1, approver=plain) == ErrorCode.VALIDATION_ERROR
+    other = make_user("approver9", "Policy Approver", "Policy Reviewer", department=dept_hr)
+    assert _code(reviewed, "submit_approval", author1, approver=rev1) == ErrorCode.VALIDATION_ERROR
+    assert other.pk != rev1.pk
+    _do(reviewed, "submit_approval", author1, approver=approver1)
+    assert _code(reviewed, "approve", author1) == ErrorCode.PERMISSION_DENIED
+    stranger = make_user("approver8", "Policy Approver", department=dept_hr)
+    assert _code(reviewed, "approve", stranger) == ErrorCode.PERMISSION_DENIED
+
+
+def test_reviewer_cannot_be_the_approver(reviewed, author1, rev1):
+    from django.contrib.auth.models import Group
+
+    rev1.groups.add(Group.objects.get(name="Policy Approver"))
+    fresh = type(rev1).objects.get(pk=rev1.pk)  # drop the per-instance permission cache
+    assert _code(reviewed, "submit_approval", author1, approver=fresh) == ErrorCode.SOD_VIOLATION
+    assert PolicyVersion.objects.get(pk=reviewed.pk).status == "REVIEWED"
+
+
+def test_reopen_reviewed_needs_reason_and_author(reviewed, author1, author2):
+    assert _code(reviewed, "reopen_reviewed", author1, comment=" ") == ErrorCode.VALIDATION_ERROR
+    assert _code(reviewed, "reopen_reviewed", author2, comment="x") == ErrorCode.PERMISSION_DENIED
+    _do(reviewed, "reopen_reviewed", author1, comment="Bổ sung")
+    assert PolicyVersion.objects.get(pk=reviewed.pk).status == "DRAFT"
+
+
+def test_review_comment_service_rejects_outsiders_and_blank(version, author1, rev1, rev2):
+    from apps.workflow import services as wf_services
+
+    _do(version, "submit_review", author1, reviewers=[rev1])
+    a = ReviewAssignment.objects.get(reviewer=rev1)
+    with pytest.raises(BusinessRuleViolation) as blank:
+        wf_services.add_review_comment(rev1, a, "   ")
+    assert blank.value.code == ErrorCode.VALIDATION_ERROR
+    with pytest.raises(BusinessRuleViolation) as outsider:
+        wf_services.add_review_comment(rev2, a, "xin chào")
+    assert outsider.value.code == ErrorCode.PERMISSION_DENIED
+    _do(version, "complete_review", rev1)
+    with pytest.raises(BusinessRuleViolation) as closed:
+        wf_services.add_review_comment(rev1, a, "muộn")
+    assert closed.value.code == ErrorCode.INVALID_TRANSITION
+
+
+def test_available_actions_follow_roles(version, author1, rev1, approver1):
+    names = {s.action for s in engine.available_actions(author1, version)}
+    assert "submit_review" in names
+    assert not {s.action for s in engine.available_actions(approver1, version)} & {"submit_review"}
+    _do(version, "submit_review", author1, reviewers=[rev1])
+    v = PolicyVersion.objects.get(pk=version.pk)
+    assert "complete_review" in {s.action for s in engine.available_actions(rev1, v)}
+    assert "complete_review" not in {s.action for s in engine.available_actions(author1, v)}

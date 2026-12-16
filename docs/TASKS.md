@@ -98,8 +98,8 @@ Cập nhật: 2026-12-16. Trạng thái: `[ ]` chưa làm · `[~]` đang làm ·
 
 ## Phase 11–14
 - [x] T11.* Hardening theo checklist SECURITY_DESIGN (2026-12-16, xem TEST_RESULTS §Phase 11; còn mở: quét bí mật bằng gitleaks, kiểm header bằng curl trên container, tách vai trò DB)
-- [ ] T12.* Thực thi TEST_CASES, đo NFR, ghi TEST_RESULTS
-- [ ] T13.01 Seed tổ chức giả lập (5 phòng ban, ~30 tài khoản, 10 chính sách, đủ trạng thái) – chỉ chạy khi `DEMO_DATA_ENABLED=true`
-- [ ] T13.02 Thực nghiệm, EVALUATION_REPORT, STANDARDS_MAPPING cuối
-- [ ] T14.01 DEPLOYMENT_GUIDE, USER_GUIDE, DEMO_SCENARIO (chính sách mật khẩu, 16 bước + 6 tình huống an toàn + phương án dự phòng)
-- [ ] T14.02 Cài lại từ môi trường sạch, ghi kết quả
+- [x] T12.* Thực thi TEST_CASES, đo NFR, ghi TEST_RESULTS (2026-12-16: 129/133 Pass; NFR-PERF Fail trong môi trường thay thế – cần đo lại bằng Locust trên Docker; NFR-05/09 Not Run – cần trình duyệt)
+- [x] T13.01 Seed tổ chức giả lập (5 phòng ban, 30 tài khoản, 11 chính sách, đủ trạng thái) – chỉ chạy khi `DEMO_DATA_ENABLED=true` (2026-12-16)
+- [x] T13.02 Thực nghiệm, EVALUATION_REPORT, STANDARDS_MAPPING cuối (2026-12-16; còn: triển khai Compose cục bộ, đo lại hiệu năng, đối chiếu ASVS từng yêu cầu)
+- [x] T14.01 DEPLOYMENT_GUIDE, USER_GUIDE, DEMO_SCENARIO (chính sách mật khẩu, 16 bước + 6 tình huống an toàn + phương án dự phòng) – kịch bản chạy tự động qua HTTP (2026-12-16); chưa thao tác trên trình duyệt thật
+- [x] T14.02 Cài lại từ môi trường sạch, ghi kết quả (2026-12-16, thư mục trống + venv mới, dev/SQLite; chưa Docker/clone commit)

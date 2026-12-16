@@ -1,6 +1,6 @@
 # TEST_RESULTS – Kết quả kiểm thử
 
-Cập nhật: 2026-12-16 (Phase 10). 122 ca đã thực hiện; các ca còn lại Not Run vì module tương ứng chưa được xây dựng. "Pass (một phần)" = đã chạy và đạt trên phạm vi route hiện có, phải chạy lại khi thêm module; "Pass (biến thể)" = route/quyền thay thế vì module đích chưa có, sẽ chạy lại đúng đặc tả.
+Cập nhật: 2026-12-16 (Phase 12). 131 ca đã thực hiện (129 Pass, 2 Fail); 2 ca Not Run vì cần trình duyệt/đánh giá thủ công. "Pass (một phần)" = đã chạy và đạt trên phạm vi route hiện có, phải chạy lại khi thêm module; "Pass (biến thể)" = route/quyền thay thế vì module đích chưa có, sẽ chạy lại đúng đặc tả.
 
 Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (SQLite/PostgreSQL CI/thủ công), lệnh hoặc tên test, minh chứng và ngày (TEST_PLAN §7). Bảng này được cập nhật bằng `scripts/test_report.py` từ JUnit XML khi có.
 
@@ -8,7 +8,7 @@ Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (S
 
 | Tổng | Pass | Fail | Not Run |
 |---|---|---|---|
-| 133 | 122 (gồm các ca "một phần", "biến thể"; TC-AL-07, TC-VC-07 và ca dùng trigger SQLite chỉ chạy trên SQLite) | 0 | 11 |
+| 133 | 129 (gồm các ca "một phần", "biến thể", "tổng hợp"; TC-AL-07, TC-VC-07 và ca dùng trigger SQLite chỉ chạy trên SQLite) | 2 (TC-NFR-01, TC-NFR-02 – đo trong môi trường thay thế, cần đo lại trên Nginx+Gunicorn) | 2 (TC-NFR-05 Lighthouse, TC-NFR-09 đếm thao tác – cần trình duyệt/thủ công) |
 
 ## Sổ kết quả
 
@@ -67,7 +67,7 @@ Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (S
 | TC-WF-28 | Tìm kiếm và lọc | A | SQLite (Win, Py 3.14.5) | 4 chính sách (spec: 10) × 4 người dùng: kết quả đúng phạm vi, tìm theo mã/tên/nội dung không lộ nội dung bản nháp của người khác, lọc danh mục/phòng ban/phân loại/trạng thái, sort ngoài whitelist bị bỏ qua. Chưa so với truy vấn đối chứng 10 chính sách | Pass (một phần) | `apps/policies/tests/test_authoring.py::test_search_filter_sort_within_scope` | 2026-12-16 |
 | TC-WF-29 | Chi tiết và lịch sử hoạt động | A | SQLite (Win, Py 3.14.5) | Thông tin chung, phiên bản hiện hành, tab Hoạt động từ audit log theo thứ tự thời gian; chỉ owner/creator/Auditor/người có manage_any_policy thấy tab. Chưa có WorkflowTransition (Phase 5) | Pass (một phần) | `apps/policies/tests/test_authoring.py::test_detail_shows_overview_and_activity_only_to_authorised` | 2026-12-16 |
 | TC-WF-30 | Người phụ trách và phạm vi áp dụng | A | SQLite (Win, Py 3.14.5) | Owner đổi owner/phạm vi, audit POLICY_METADATA_UPDATED có old/new; author2 (không owner, không APP) 403; APP sửa được; owner phải là tác giả hợp lệ; mã không đổi được. Người xem ngoài phạm vi: 404 (xem TC-UA-17) | Pass | `apps/policies/tests/test_authoring.py::test_metadata_owner_scope_and_permissions` | 2026-12-16 |
-| TC-WF-31 | Nhận xét thẩm định | A | — | — | Not Run | — | — |
+| TC-WF-31 | Nhận xét thẩm định | A | SQLite + PostgreSQL | Reviewer thêm nhận xét có tham chiếu mục (audit `REVIEW_COMMENT_ADDED`); 4001 ký tự bị từ chối; tác giả thấy nhận xét ở trang phiên bản; UPDATE/DELETE bị trigger chặn | Pass | `test_workflow.py::test_review_comments_are_stored_shown_to_author_and_immutable` | 2026-12-16 |
 | TC-PB-01 | Ban hành hiệu lực hôm nay | A | SQLite (Win, Py 3.14.5) | EFFECTIVE ngay; policy ACTIVE + current_version; next_review_date = +12 tháng; recipients = mọi user hoạt động; audit VERSION_PUBLISHED/EFFECTIVE/DISTRIBUTION_CREATED | Pass | `apps/distribution/tests/test_distribution.py::test_publish_today_makes_effective_and_creates_recipients` | 2026-12-16 |
 | TC-PB-02 | Ban hành ngày tương lai | A | SQLite (Win, Py 3.14.5) | Ngày +2: vẫn PUBLISHED; ngày +3: EFFECTIVE; chạy lại không đổi (idempotent); thông báo chỉ khi hiệu lực. Biến thể: gọi hàm `run_effective_transitions(today=...)`, chưa chạy lệnh qua scheduler/đồng hồ thật | Pass (biến thể) | `apps/distribution/tests/test_distribution.py::test_future_publication_activates_on_the_day` | 2026-12-16 |
 | TC-PB-03 | Ban hành bản chưa phê duyệt | A | SQLite (Win, Py 3.14.5) | Bản REVIEWED: `INVALID_TRANSITION` | Pass | `apps/distribution/tests/test_distribution.py::test_only_approved_can_be_published` | 2026-12-16 |
@@ -112,7 +112,7 @@ Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (S
 | TC-RV-11 | Lịch sử sau thu hồi | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Auditor xem đủ phiên bản/chính sách/danh sách thu hồi; bản ghi thu hồi không sửa/xóa, phiên bản không xóa được | Pass | `apps/reviews/tests/test_withdrawal.py::test_history_is_complete_and_immutable_after_withdrawal` | 2026-12-16 |
 | TC-RV-12 | Lưu trữ | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Lưu trữ bản WITHDRAWN → ARCHIVED, chính sách ARCHIVED, chỉ đọc; bản SUPERSEDED lưu trữ không đổi trạng thái chính sách; Author bị từ chối | Pass | `apps/reviews/tests/test_withdrawal.py::test_archive_withdrawn_policy, ::test_archive_superseded_keeps_policy_active` | 2026-12-16 |
 | TC-RV-13 | Biên múi giờ | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Đồng hồ giả: 23:59 giờ VN ngày 16 chưa kích hoạt; 00:30 ngày 17 (17:30Z) kích hoạt | Pass | `apps/reviews/tests/test_reviews.py::test_effective_day_uses_vietnam_time` | 2026-12-16 |
-| TC-AL-01 | Kiểm soát truy cập trái quyền (tổng hợp) | A | — | — | Not Run | — | — |
+| TC-AL-01 | Kiểm soát truy cập trái quyền (tổng hợp) | A | SQLite + PostgreSQL | Các ca thành phần TC-UA-16..19 đều Pass trong lần chạy toàn bộ suite ngày này (SQLite 315 passed/4 skipped; PostgreSQL 319 passed); ma trận RBAC chạy trên mọi route hiện có | Pass (tổng hợp) | `test_access_control.py` và các test của TC-UA-16..19 | 2026-12-16 |
 | TC-AL-02 | Phân tách trách nhiệm (tổng hợp) | A | SQLite (Win, Py 3.14.5) | Không có giao nhau tác giả/reviewer/approver trên bản đã duyệt (phần Phase 5) | Pass | `apps/workflow/tests/test_workflow.py::test_sod_aggregate_no_role_overlap_in_approved_version` | 2026-12-16 |
 | TC-AL-03 | Kiểm soát phiên (tổng hợp) | A | SQLite (Win, Py 3.14.5) | TC-UA-05/07/09/10/20 đều Pass | Pass | Xem các TC thành phần | 2026-12-16 |
 | TC-AL-04 | Tính đầy đủ nhật ký | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | Luồng tạo → thẩm định → phê duyệt → ban hành → kích hoạt → thu hồi → lưu trữ: mỗi hành động có đúng 1 sự kiện SUCCESS với đúng actor | Pass | `apps/audit/tests/test_audit_ui.py::test_workflow_flow_is_fully_audited_and_consistent` | 2026-12-16 |
@@ -135,18 +135,18 @@ Quy tắc: chỉ ghi kết quả đã thực sự chạy, kèm môi trường (S
 | TC-RPT-07 | EMP truy cập báo cáo | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | EMP, AUT, REV, ADM: 403 với /reports/, export và (EMP) dashboard | Pass | `apps/reports/tests/test_reports.py::test_employee_and_others_cannot_open_reports` | 2026-12-16 |
 | TC-RPT-08 | Tham số ngoài whitelist | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | chart/days/limit/status/khoảng ngày > 366 ngày/policy sai: 400 (hoặc 404 cho mã không tồn tại) | Pass | `apps/reports/tests/test_reports.py::test_parameters_outside_whitelist_are_rejected, ::test_chart_permissions` | 2026-12-16 |
 | TC-RPT-09 | Biểu đồ thống kê | A | SQLite (Win, Py 3.14.5) + PostgreSQL 16.9 (portable) | by-category, by-department, ack-rate, activity khớp truy vấn đối chứng | Pass | `apps/reports/tests/test_reports.py::test_chart_data_match_reference` | 2026-12-16 |
-| TC-NFR-01 | Phản hồi trang danh sách/chi tiết | M, PG | — | — | Not Run | — | — |
-| TC-NFR-02 | Dashboard, xuất CSV | M, PG | — | — | Not Run | — | — |
+| TC-NFR-01 | Phản hồi trang danh sách/chi tiết | M, PG | PostgreSQL 16.9 + `runserver` (Windows) – **không** phải Nginx+Gunicorn; `seed_load` (1.000 user, 200 chính sách, 1.000 phiên bản, 100.000 audit) | 30 người dùng, 180 s, 4 tiến trình runserver (sticky): p95 danh sách 2,3 s, chi tiết chính sách 2,2 s, chi tiết phiên bản 1,9 s; 1 tiến trình: p95 danh sách 4,4 s. 1 người dùng: p95 ≤ 0,28 s. Đo trong tiến trình (test client): 38–73 ms/trang, 10–16 truy vấn. 0 lỗi 5xx | Fail (môi trường thay thế, chưa kết luận) | `scripts/loadtest.py` (thay Locust, xem mục Phase 12) | 2026-12-16 |
+| TC-NFR-02 | Dashboard, xuất CSV | M, PG | như TC-NFR-01 | Dashboard 30 người dùng: p95 1,8 s (4 tiến trình) / 2,7 s (1 tiến trình), ngưỡng 1 s → không đạt trong môi trường này; xuất CSV 10.000 dòng: 0,51 s trong tiến trình (đạt ≤ 5 s); 50.000 dòng (mức trần): 2,3 s | Fail một phần (dashboard); CSV đạt | `loadtest.py`; `exports.to_csv` đo bằng `manage.py shell` | 2026-12-16 |
 | TC-NFR-03 | Headers và cấu hình triển khai | A | SQLite, `config.settings.prod` | `check --deploy --fail-level WARNING` exit 0 (W021 bỏ qua có chủ đích – ADR-021); header CSP, XFO DENY, nosniff, Referrer-Policy, COOP, Permissions-Policy có mặt; kiểm tra thêm bằng curl với runserver | Pass | `test_http_security.py::test_security_headers_present`, `::test_check_deploy_has_no_warnings_with_prod_settings`; curl /healthz | 2026-12-16 |
 | TC-NFR-04 | SAST/SCA | A | Win, Py 3.14.5 | bandit (mã ứng dụng, 2.639 dòng sau Phase 3): 0 vấn đề; pip-audit base+dev: "No known vulnerabilities found" | Pass | Lệnh `bandit -c pyproject.toml -r src`, `pip-audit -r requirements/dev.txt` | 2026-12-16 |
 | TC-NFR-05 | Accessibility | M | — | — | Not Run | — | — |
-| TC-NFR-06 | Coverage, lint | A | — | — | Not Run | — | — |
-| TC-NFR-07 | Rollback khi lỗi giữa chừng | A | — | — | Not Run | — | — |
+| TC-NFR-06 | Coverage, lint | A | SQLite (Win, Py 3.14.5) | `pytest --cov=apps`: tổng 94%; `workflow/engine.py` 95%, `workflow/services.py` 100%, `core/permissions.py` 100%; các `services.py` khác 91–94% (accounts 94, policies 94, distribution 91). ruff check + format sạch, bandit 0 | Pass | Lệnh `pytest -q --cov=apps` (từ `src/`) | 2026-12-16 |
+| TC-NFR-07 | Rollback khi lỗi giữa chừng | A | SQLite + PostgreSQL | Lỗi giả lập sau khi ghi Publication/Recipient: không còn Publication/Recipient, phiên bản vẫn APPROVED, không có audit SUCCESS; có audit FAILURE `INTERNAL_ERROR` (hành vi mới, ADR-044) | Pass | `test_review_findings.py::test_publish_failure_midway_rolls_everything_back` | 2026-12-16 |
 | TC-NFR-08 | Healthz | A | SQLite | 200 `{"status":"ok"}`; lỗi CSDL giả lập → 503 `{"status":"unavailable"}` không lộ chi tiết | Pass | `test_http_security.py::test_healthz_ok`, `::test_healthz_reports_unavailable_without_details` | 2026-12-16 |
 | TC-NFR-09 | Xác nhận ≤ 3 thao tác | M | — | — | Not Run | — | — |
-| TC-BCK-01 | Tạo bản sao lưu | M, PG | — | — | Not Run | — | — |
-| TC-BCK-02 | Khôi phục + xác minh | M, PG | — | — | Not Run | — | — |
-| TC-BCK-03 | Bản sao lưu bị sửa | M, PG | — | — | Not Run | — | — |
+| TC-BCK-01 | Tạo bản sao lưu | M, PG | PostgreSQL 16.9 cục bộ, DB `seed_load` (1.000 user, 100.853 audit) | `scripts/backup.sh` 5,4 s: `db.dump` 13 MB, `media.tar.gz`, `audit_checkpoints.tar.gz`, `SHA256SUMS` hợp lệ | Pass | Lệnh `scripts/backup.sh` | 2026-12-16 |
+| TC-BCK-02 | Khôi phục + xác minh | M, PG | như trên, DB đích trống | `scripts/restore.sh` 29,6 s tổng (gồm `verify_integrity` 1.000 phiên bản 0 lệch và `verify_audit_chain` 100.853 mục OK); từ chối khi DB đích không trống | Pass | Lệnh `scripts/restore.sh` | 2026-12-16 |
+| TC-BCK-03 | Bản sao lưu bị sửa | M, PG | PostgreSQL cục bộ (diễn tập Phase 11) | Sửa 1 byte `db.dump` → `sha256sum -c` báo không khớp, restore dừng trước khi ghi vào DB | Pass | Diễn tập Phase 11 (cùng script) | 2026-12-16 |
 
 ## Lần chạy 2026-12-16 – Phase 2 (hạ tầng)
 
@@ -293,3 +293,24 @@ Môi trường: Windows 11, Python 3.14.5, PostgreSQL 16.9 cục bộ (cổng 54
 
 - Lint: ruff check + format sạch (188 tệp). Tồn đọng High/Critical: **0** (theo công cụ trên).
 - Hạn chế: diễn tập dữ liệu nhỏ, chưa trong Docker Compose; không đo thời gian RTO/RPO; Windows dùng Git Bash.
+
+## Phase 12 – Thực thi TEST_CASES, đo NFR (2026-12-16)
+
+- Môi trường: Windows 11 (8 lõi), Python 3.14.5. SQLite: `pytest -q --cov=apps` → **315 passed, 4 skipped (postgres_only)**, coverage 94%. PostgreSQL 16.9 (portable, cổng 5433): toàn bộ suite một lượt → **319 passed**. ruff check/format, bandit (cả `scripts/`): sạch.
+- Ca mới đóng: TC-WF-31, TC-AL-01 (tổng hợp), TC-NFR-06, TC-NFR-07, TC-BCK-01..03. Thêm 7 test nhánh lỗi của Workflow Engine (coverage engine 93% → 95%).
+- Thay đổi mã do TC-NFR-07: `perform_transition` ghi audit FAILURE `INTERNAL_ERROR` (ngoài transaction đã rollback) khi gặp lỗi không lường trước, rồi ném lại lỗi (ADR-044).
+- **Hiệu năng (TC-NFR-01/02) – không đạt trong môi trường đo, chưa kết luận về hệ thống thật.** Locust chưa cài (thêm phụ thuộc cần xin phép, AGENTS §6) nên dùng `scripts/loadtest.py` (stdlib, thread, đăng nhập thật, think-time 0,2–1 s). Dữ liệu `seed_load` (1.000 user, 200 chính sách – 100 đang hiệu lực, 1.000 phiên bản, 100.000 sự kiện audit; chuỗi audit 100.400 mục xác minh OK trong 9,6 s). Máy chủ: `runserver` (một tiến trình, đa luồng) trên Windows, vì Gunicorn không chạy trên Windows; máy sinh tải chạy chung máy.
+  - 30 người dùng, 180 s, p95 (ms): 4 tiến trình runserver chia sticky → danh sách 2.265, chi tiết CS 2.169, chi tiết PB 1.859, dashboard 1.797, nhật ký 1.220, xuất CSV nhỏ 1.370; 1 tiến trình (120 s) → danh sách 4.418, dashboard 2.743. 0 lỗi 5xx (1 lỗi kết nối bị từ chối do backlog của runserver).
+  - 1 người dùng: p95 ≤ 282 ms. Đo trong tiến trình: 38–73 ms mỗi trang, 10–22 truy vấn (≤ 35 ms SQL) ⇒ mã ứng dụng không có truy vấn bất thường; độ trễ tăng chủ yếu do hàng đợi của máy chủ phát triển đơn tiến trình và tranh chấp CPU với bộ sinh tải.
+  - Lần đo đầu bị **vô hiệu** (người dùng seed còn `must_change_password` nên mọi trang chuyển về đổi mật khẩu); đã sửa seed và script (coi chuyển hướng đó là lỗi) rồi đo lại – số liệu trên là của lần đo đúng.
+  - Xuất CSV 10.000 dòng 0,51 s; 50.000 dòng (mức trần) ≈ 2,3 s (đo trong tiến trình). Trong lần đo tải đầu, mix có 20% yêu cầu xuất 50.000 dòng của 5 Auditor làm p50 các trang khác tăng mạnh; mix cuối dùng xuất ~500 dòng.
+  - Việc cần làm: đo lại bằng Locust trên Docker Compose (Nginx + Gunicorn nhiều worker) trước khi kết luận NFR-PERF; nếu vẫn vượt ngưỡng cần bật cache/giảm truy vấn.
+- Sao lưu/phục hồi trên dữ liệu `seed_load`: backup 5,4 s (dump 13 MB); restore + 2 kiểm tra 29,6 s (≪ RTO 1 h).
+- Chưa làm: TC-NFR-05 (Lighthouse), TC-NFR-09 (đếm thao tác trên trình duyệt) – cần trình duyệt; không báo Pass.
+
+## Phase 13–14 – Seed demo, kịch bản demo, cài lại sạch (2026-12-16)
+
+- `test_seed_demo.py` (12), `test_demo_scenario.py` (1 test = 16 bước qua HTTP: tạo, sửa, đính kèm PDF, thẩm định có yêu cầu chỉnh sửa, phê duyệt, ban hành, xác nhận, phiên bản 1.1 + so sánh, toàn vẹn, xuất CSV nhật ký, giao rà soát, thu hồi), `test_demo_safety.py` (6 tình huống S1–S6): tất cả Pass trên SQLite.
+- Cài lại từ thư mục trống (bản sao cây làm việc): `pip install` ≈ 70 s, `migrate` ≈ 3,5 s, seed ≈ 25 s; `pytest` **334 passed, 4 skipped**, ruff sạch; `runserver` + đăng nhập thật 5 vai trò, 13 trang trả 200; header CSP/XFO/nosniff/Referrer-Policy/Permissions-Policy có mặt (cấu hình dev, không có HSTS).
+- Chưa làm: thao tác bằng trình duyệt thật, cài từ `git clone`, Docker.
+- PostgreSQL 16.9 (cục bộ, cùng ngày): toàn bộ suite **338 passed** (gồm test demo/seed/scenario/safety).

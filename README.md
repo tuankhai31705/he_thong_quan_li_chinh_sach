@@ -6,8 +6,7 @@
 
 ## Trạng thái hiện tại
 
-**Phase 0–1: hoàn thành. Phase 2 (nền tảng): đạt có điều kiện** – chạy được trên máy dev (SQLite), 51 test pass; CI và Docker Compose đã viết nhưng chưa chạy. Tiếp theo: Phase 3 (Module 01). Xem [docs/PROGRESS.md](docs/PROGRESS.md).
-Mới có nền tảng (cấu hình, audit log, bảo mật cơ bản); chưa có module nghiệp vụ nào được nghiệm thu.
+**Phase 0–14 đã thực hiện (2026-12-16), nghiệm thu "đạt có điều kiện".** 8 module, Workflow Engine, RBAC/SoD, nhật ký kiểm toán có hash chain + HMAC, dữ liệu demo và kịch bản trình diễn. Kết quả kiểm thử thực tế và các hạn chế (hiệu năng chưa đạt trong môi trường đo, Docker chưa chạy cục bộ, chưa kiểm bằng trình duyệt thật) ở [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md) và [docs/EVALUATION_REPORT.md](docs/EVALUATION_REPORT.md). Không tuyên bố đạt chứng nhận ISO/IEC 27001.
 
 ## Công nghệ (đề xuất, xem [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DECISIONS.md](docs/DECISIONS.md))
 
@@ -31,8 +30,8 @@ Python · Django 5.2 LTS · Django REST Framework (giới hạn) · PostgreSQL 1
 | [docs/WORKFLOW_DESIGN.md](docs/WORKFLOW_DESIGN.md), [docs/RBAC_MATRIX.md](docs/RBAC_MATRIX.md), [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), [docs/SECURITY_DESIGN.md](docs/SECURITY_DESIGN.md) | Thiết kế | Thiết kế v1 (Phase 1) |
 | [docs/UI_DESIGN.md](docs/UI_DESIGN.md), [docs/API_SPECIFICATION.md](docs/API_SPECIFICATION.md) | Giao diện (25 màn hình), API JSON giới hạn | Thiết kế v1 |
 | [docs/TEST_PLAN.md](docs/TEST_PLAN.md), [docs/TEST_CASES.md](docs/TEST_CASES.md), [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md) | Kế hoạch, 133 ca kiểm thử, sổ kết quả | 5/133 ca Pass, 128 Not Run |
-| [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) | Cài đặt dev (đã kiểm chứng), Docker (chưa chạy) | Phase 2 |
-| docs/USER_GUIDE.md, DEMO_SCENARIO.md, EVALUATION_REPORT.md | Sử dụng, demo, đánh giá | Phase 13–14 – chưa thực hiện |
+| [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) | Cài đặt dev và cài lại từ môi trường sạch (đã kiểm chứng), sao lưu/phục hồi, Docker (chưa chạy cục bộ) | Phase 14 |
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md), [docs/DEMO_SCENARIO.md](docs/DEMO_SCENARIO.md), [docs/EVALUATION_REPORT.md](docs/EVALUATION_REPORT.md) | Sử dụng theo vai trò, kịch bản demo 16 bước + 6 tình huống an toàn, đánh giá | Phase 13–14 |
 
 ## Cài đặt nhanh (máy phát triển, SQLite)
 
@@ -51,7 +50,9 @@ Kiểm thử: `.venv\Scripts\python -m pytest --cov` (từ thư mục gốc). Ch
 src/config/            settings base/dev/test/prod, urls, wsgi
 src/apps/core/         request id, IP client, header bảo mật, log JSON, hashing, healthz, scheduler, 403 audit
 src/apps/audit/        AuditLog append-only, hash chain + HMAC, trigger DB, xác minh, checkpoint
-src/apps/accounts/     User, Department (dịch vụ Module 01: Phase 3)
+src/apps/accounts/     User, Department, vai trò/quyền (Module 01)
+src/apps/{policies,workflow,distribution,integrity,reviews,reports,notifications}/   Module 02–08
+scripts/               init_env, backup.sh, restore.sh, loadtest.py
 src/templates/, src/static/vendor/   layout Bootstrap 5.3.9 tự lưu trữ (không CDN)
 docker/, Dockerfile, docker-compose.yml, .github/workflows/ci.yml
 ```

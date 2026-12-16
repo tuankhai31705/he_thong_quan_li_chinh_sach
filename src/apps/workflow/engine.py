@@ -997,6 +997,24 @@ def perform_transition(
                 request_meta=meta,
             )
         raise
+    except Exception:
+        # NFR-REL.02: the transaction has rolled back; leave a trace of the failed attempt.
+        try:
+            event = spec.event if spec else "TRANSITION_DENIED"
+            record_event(
+                category=Category.WORKFLOW,
+                action=event,
+                result=Result.FAILURE,
+                actor=actor,
+                resource_type="policy_version",
+                resource_id=version_id,
+                policy_version_id=version_id,
+                failure_reason="INTERNAL_ERROR",
+                request_meta=meta,
+            )
+        except Exception:  # noqa: BLE001 - never mask the original error
+            logger.exception("Could not audit internal error during %s", action)
+        raise
 
 
 def _perform(version_id, action, spec, actor, payload, meta, internal=False) -> PolicyVersion:

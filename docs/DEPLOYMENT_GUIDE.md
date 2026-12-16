@@ -44,6 +44,11 @@ Chạy test trên PostgreSQL (nếu có máy chủ PostgreSQL): đặt `DATABASE
 5. Gỡ bỏ: dừng máy chủ rồi xóa `var/pgsql` và `var/pgdata`.
 Đây là cấu hình cho máy phát triển, **không** thay thế triển khai Docker Compose ở mục 2 (vẫn chưa chạy).
 
+### Dữ liệu demo và cài lại từ môi trường sạch (đã chạy 2026-12-16, Phase 14)
+- Đặt `DEMO_DATA_ENABLED=true` trong `.env` **chỉ cho demo**, rồi `manage.py seed_demo` (in mật khẩu chung `demo_*`). Kịch bản trình diễn: DEMO_SCENARIO.
+- Đã thử cài lại từ thư mục trống (bản sao cây làm việc hiện tại, không có `.venv`/`var`/`.git`): tạo venv mới → `pip install -r requirements/dev.txt` (≈ 70 s) → `init_env.py` → `migrate` (≈ 3,5 s) → `create_admin` → `seed_demo` → `check`, `makemigrations --check`, `verify_audit_chain`, `verify_integrity` đều sạch → chạy `runserver`, đăng nhập thật qua HTTP bằng 5 vai trò, các trang chính trả 200, header bảo mật có mặt → `pytest` 334 passed, 4 skipped; ruff sạch. Python 3.14.5 trên Windows 11.
+- Chưa kiểm chứng: cài từ `git clone` của commit, Linux, Python 3.12/3.13 cục bộ (CI dùng 3.13), PostgreSQL trong cài mới, Docker.
+
 ## 2. Triển khai bằng Docker Compose (PostgreSQL 16) – CHƯA CHẠY
 
 ```bash

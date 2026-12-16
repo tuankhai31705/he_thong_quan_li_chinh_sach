@@ -69,3 +69,22 @@ def test_f5_acknowledgement_lookup_by_user_is_indexed():
 
     indexed = [tuple(i.fields) for i in Acknowledgement._meta.indexes]
     assert any(fields and fields[0] == "user" for fields in indexed)
+
+
+@pytest.mark.tc("TC-NFR-07")
+def test_publish_failure_midway_rolls_everything_back(approved, approver1, monkeypatch):
+    from apps.audit.models import AuditLog
+    from apps.distribution.models import PolicyRecipient
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("simulated failure after the publication rows were written")
+
+    monkeypatch.setattr(engine, "notify", boom)
+    with pytest.raises(RuntimeError):
+        _publish(approved, approver1, targets=[{"type": "ALL"}])
+    version = PolicyVersion.objects.get(pk=approved.pk)
+    assert version.status == "APPROVED" and version.published_at is None
+    assert not PolicyPublication.objects.exists() and not PolicyRecipient.objects.exists()
+    failure = AuditLog.objects.filter(action="VERSION_PUBLISHED", result="FAILURE").last()
+    assert failure is not None and failure.failure_reason == "INTERNAL_ERROR"
+    assert not AuditLog.objects.filter(action="VERSION_PUBLISHED", result="SUCCESS").exists()

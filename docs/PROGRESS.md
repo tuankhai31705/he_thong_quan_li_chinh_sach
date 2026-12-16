@@ -201,3 +201,17 @@ Chu kỳ/ngày rà soát, danh sách đến hạn/quá hạn, nhiệm vụ & k�
 ## Phiên 11 – Phase 11 Hardening (2026-12-16)
 - Đã chạy: check --deploy (prod), bandit, pip-audit (đều sạch); thêm 16 mẫu upload độc hại; viết và diễn tập `backup.sh`/`restore.sh` trên PostgreSQL cục bộ; rà soát grep `mark_safe`/SQL thô/bí mật. Chi tiết ở TEST_RESULTS §Phase 11. Suite: 306 passed, 4 skipped (SQLite).
 - Còn mở: gitleaks, kiểm header bằng curl trên container, tách vai trò DB, diễn tập trong Docker Compose. Tiếp theo: Phase 12 (thực thi TEST_CASES, đo NFR).
+
+## Phiên 12 – Phase 12 Thực thi kiểm thử, đo NFR (2026-12-16)
+- Đóng TC-WF-31, TC-AL-01, TC-NFR-06/07, TC-BCK-01..03; thêm `seed_load`, `loadtest.py`; audit FAILURE cho lỗi nội bộ (ADR-044). Suite: SQLite 315 passed/4 skipped (coverage 94%), PostgreSQL 319 passed.
+- Hiệu năng: p95 ở 30 người dùng vượt ngưỡng trên `runserver`/Windows (1,8–4,4 s) – chưa kết luận, cần Locust + Docker Compose. Backup 5,4 s, restore + verify 29,6 s.
+- Còn mở: TC-NFR-05 (Lighthouse), TC-NFR-09, đo lại NFR-PERF, các mục Phase 11 còn mở. Tiếp theo: Phase 13 (seed demo, đánh giá).
+
+## Phiên 13 – Phase 13 Seed demo, thực nghiệm, đánh giá (2026-12-16)
+- `seed_demo` + test; thực nghiệm E1–E6 trên bản sao dữ liệu demo (sửa DB, sửa/xóa đuôi audit, SoD, IDOR, tiêm trạng thái); EVALUATION_REPORT; STANDARDS_MAPPING cột TC/minh chứng.
+- Phát hiện khi thực nghiệm: xóa đuôi chuỗi audit chỉ bị phát hiện khi đã có checkpoint ⇒ job checkpoint phải chạy đều và lưu ngoài máy chủ.
+- Chưa làm: triển khai Docker Compose cục bộ (Docker chưa cài), đo lại hiệu năng bằng Locust, đối chiếu ASVS từng yêu cầu. Tiếp theo: Phase 14 (USER_GUIDE, DEMO_SCENARIO 16 bước, cài lại từ môi trường sạch).
+
+## Phiên 14 – Phase 14 Hoàn thiện (2026-12-16)
+- USER_GUIDE, DEMO_SCENARIO (16 bước + 6 tình huống, có test tự động), DEPLOYMENT_GUIDE (demo + cài sạch), README cập nhật. Cài lại từ thư mục trống: pass (334 passed trên SQLite; 338 passed trên PostgreSQL ở cây làm việc).
+- Mọi phase 0–14 đã thực hiện; còn mở: đo lại NFR-PERF (Locust/Docker), TC-NFR-05/09, chạy Docker Compose cục bộ, thao tác bằng trình duyệt thật, F-11, ASVS từng yêu cầu, tách vai trò DB, gitleaks.
