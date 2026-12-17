@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{% if report %}{{ report.title }}{% else %}Báo cáo{% endif %}{% endblock %}
+{% block title %}{% if report %}{{ report.title }}{% else %}{{ report_title }}{% endif %}{% endblock %}
 {% block content %}
-<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'reports:index' %}">Báo cáo</a></li><li class="breadcrumb-item active" aria-current="page">{% if report %}{{ report.title }}{% else %}{{ key }}{% endif %}</li></ol></nav>
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'reports:index' %}">Báo cáo</a></li><li class="breadcrumb-item active" aria-current="page">{{ report_title }}</li></ol></nav>
+<h1 class="h4 mb-3 text-break">{% if report %}{{ report.title }}{% else %}{{ report_title }}{% endif %}</h1>
 <form method="get" class="row g-2 mb-3">
   {% if form %}{% for field in form %}<div class="col-md-3"><label class="form-label small mb-0" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}
   {% elif key == "evidence" %}<div class="col-md-4"><label class="form-label small mb-0" for="f-policy">Chính sách</label>

@@ -485,3 +485,13 @@ def test_available_actions_follow_roles(version, author1, rev1, approver1):
     v = PolicyVersion.objects.get(pk=version.pk)
     assert "complete_review" in {s.action for s in engine.available_actions(rev1, v)}
     assert "complete_review" not in {s.action for s in engine.available_actions(author1, v)}
+
+
+def test_reopen_reviewed_from_the_page_has_a_reason_field(reviewed, author1):
+    """Browser QA BUG-01: T06b needs a reason, so the panel must offer the field."""
+    c = _client(author1)
+    html = c.get(f"/versions/{reviewed.pk}/").content.decode()
+    form = html.split(f'action="/versions/{reviewed.pk}/workflow/reopen-reviewed/"')[1].split("</form>")[0]
+    assert 'name="comment"' in form
+    c.post(f"/versions/{reviewed.pk}/workflow/reopen-reviewed/", {"comment": "Bổ sung điều khoản"})
+    assert _v(reviewed).status == "DRAFT"

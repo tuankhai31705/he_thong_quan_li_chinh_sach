@@ -289,3 +289,21 @@ def test_schedule_page(effective, author1, rev1):
     )
     page = _client(author1).get("/reviews/schedule/").content.decode()
     assert effective.policy.code in page and "Quá hạn (1)" in page
+
+
+def test_business_errors_on_task_pages_show_a_message_not_500(effective, author1, rev1):
+    """Browser QA BUG-02: a rejected task action must come back to the task page with a message."""
+    task = _assign(effective, author1, rev1)
+    page = f"/reviews/tasks/{task.pk}/"
+    # Whitespace-only reason passes the browser's `required` but is refused by the service.
+    owner = _client(author1)
+    r = owner.post(f"{page}cancel/", {"reason": "   "})
+    assert r.status_code == 302 and r.url == page
+    assert PolicyReviewTask.objects.get(pk=task.pk).status == "OPEN"
+    assert "Lý do hủy là bắt buộc." in owner.get(page).content.decode()
+    # Same result posted twice (two tabs / back button): the second one is refused, not a 500.
+    c = _client(rev1)
+    assert c.post(f"{page}result/", {"outcome": "NO_CHANGE", "comments": "ok"}).status_code == 302
+    again = c.post(f"{page}result/", {"outcome": "NO_CHANGE", "comments": "lần 2"})
+    assert again.status_code == 302 and again.url == page
+    assert PolicyReviewResult.objects.filter(task=task).count() == 1

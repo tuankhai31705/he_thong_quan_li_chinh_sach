@@ -26,11 +26,14 @@ def _meta(request):
 
 
 def _violation(request, exc, back):
-    """Map a business error: 403 for permission problems, a message for the rest."""
+    """Map a business error: 403 for permission problems, a message for the rest.
+
+    `back` is a (url_name, *args) tuple for the page to return to.
+    """
     if exc.code in (ErrorCode.PERMISSION_DENIED, ErrorCode.SOD_VIOLATION):
         raise PermissionDenied from exc
     messages.error(request, exc.message)
-    return redirect(back)
+    return redirect(*back)
 
 
 def _get_task(request, pk) -> PolicyReviewTask:

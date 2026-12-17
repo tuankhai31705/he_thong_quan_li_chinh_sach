@@ -14,7 +14,7 @@
       {% for d in departments %}<option value="{{ d.code }}"{% if filters.department == d.code %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
   <div class="col-md-2"><label class="visually-hidden" for="f-role">Vai trò</label>
     <select class="form-select" id="f-role" name="role"><option value="">Mọi vai trò</option>
-      {% for r in roles %}<option value="{{ r }}"{% if filters.role == r %} selected{% endif %}>{{ r }}</option>{% endfor %}</select></div>
+      {% for r in roles %}<option value="{{ r }}"{% if filters.role == r %} selected{% endif %}>{{ r|role_label }}</option>{% endfor %}</select></div>
   <div class="col-md-2"><label class="visually-hidden" for="f-status">Trạng thái</label>
     <select class="form-select" id="f-status" name="status">
       <option value="">Mọi trạng thái</option>

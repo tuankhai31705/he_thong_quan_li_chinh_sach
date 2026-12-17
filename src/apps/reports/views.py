@@ -15,6 +15,11 @@ from . import exports, reports, selectors
 from .forms import VersionsFilterForm
 
 REPORT_KEYS = ("versions", "reviews", "evidence")
+REPORT_TITLES = {
+    "versions": "Lịch sử phiên bản",
+    "reviews": "Tình trạng rà soát",
+    "evidence": "Bằng chứng kiểm toán",
+}
 CHARTS = ("by-category", "by-department", "ack-rate", "activity")
 
 
@@ -151,6 +156,7 @@ class ReportView(PermissionRequiredMixin, View):
         built, form, error = _build(request, report)
         context = {
             "key": report,
+            "report_title": REPORT_TITLES[report],
             "form": form,
             "report": built,
             "error": error,

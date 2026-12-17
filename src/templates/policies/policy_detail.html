@@ -4,7 +4,7 @@
 <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'policies:list' %}">Chính sách</a></li><li class="breadcrumb-item active" aria-current="page">{{ policy.code }}</li></ol></nav>
 {% include "integrity/_banner.html" %}
 <div class="d-flex justify-content-between align-items-start mb-3">
-  <h1 class="h4 mb-0">{{ policy.code }} – {{ shown.title|default:"(chưa có phiên bản)" }}</h1>
+  <h1 class="h4 mb-0 text-break">{{ policy.code }} – {{ shown.title|default:"(chưa có phiên bản)" }}</h1>
   <div class="d-flex gap-2">
     {% if can_edit %}<a class="btn btn-primary" href="{% url 'policies:version_edit' draft.pk %}">Sửa bản nháp</a>{% endif %}
     {% if can_new_version %}<a class="btn btn-outline-primary" href="{% url 'policies:new_version' policy.pk %}">Tạo phiên bản mới</a>{% endif %}
