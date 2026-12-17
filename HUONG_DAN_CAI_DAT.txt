@@ -1,0 +1,258 @@
+==============================================================================
+ HỆ THỐNG QUẢN LÝ VÒNG ĐỜI CHÍNH SÁCH AN TOÀN THÔNG TIN (ISPLM)
+ HƯỚNG DẪN CÀI ĐẶT VÀ CHẠY HỆ THỐNG CHO NGƯỜI MỚI
+==============================================================================
+
+Làm lần lượt từ Bước 1 đến Bước 6. Mất khoảng 10-15 phút.
+Không cần cài PostgreSQL: hệ thống dùng SQLite (một file CSDL
+nằm trong thư mục var/) khi chạy trên máy cá nhân.
+
+Các lệnh viết cho WINDOWS (PowerShell). Máy macOS/Linux xem phần
+"Khác biệt trên macOS/Linux" ở cuối.
+
+
+------------------------------------------------------------------------------
+ BƯỚC 1. CHUẨN BỊ
+------------------------------------------------------------------------------
+
+  - Python 3.12 trở lên (tải tại https://www.python.org).
+    Khi cài trên Windows, nhớ tích ô "Add python.exe to PATH".
+  - Git (để tải mã nguồn), hoặc tải file ZIP từ GitHub rồi giải nén.
+  - Một trình duyệt: Chrome, Edge hoặc Firefox.
+  - Kết nối Internet (chỉ cần ở Bước 3 để tải thư viện).
+
+Kiểm tra Python đã cài đúng (mở PowerShell):
+
+    py --version
+
+Phải thấy "Python 3.12" hoặc cao hơn.
+
+
+------------------------------------------------------------------------------
+ BƯỚC 2. LẤY MÃ NGUỒN
+------------------------------------------------------------------------------
+
+    git clone https://github.com/tuankhai31705/he_thong_quan_li_chinh_sach.git
+    cd he_thong_quan_li_chinh_sach
+
+Nếu đã tải ZIP: giải nén, rồi mở PowerShell tại thư mục vừa giải nén
+(thư mục chứa file README.md).
+
+Từ đây, MỌI LỆNH đều chạy từ thư mục gốc này, trừ khi có ghi khác.
+
+
+------------------------------------------------------------------------------
+ BƯỚC 3. TẠO MÔI TRƯỜNG ẢO VÀ CÀI THƯ VIỆN
+------------------------------------------------------------------------------
+
+    py -m venv .venv
+    .venv\Scripts\python -m pip install -r requirements\dev.txt
+
+Bước cài thư viện mất khoảng 1-2 phút. Không cần "kích hoạt" môi trường ảo:
+các lệnh dưới đây luôn gọi thẳng .venv\Scripts\python.
+
+
+------------------------------------------------------------------------------
+ BƯỚC 4. TẠO FILE CẤU HÌNH .env
+------------------------------------------------------------------------------
+
+4.1. Tạo file .env (tự sinh sẵn các khóa bí mật ngẫu nhiên):
+
+    .venv\Scripts\python scripts\init_env.py
+
+4.2. Mở file .env vừa tạo (ở thư mục gốc) bằng Notepad hoặc VS Code,
+     tìm dòng:
+
+        DEMO_DATA_ENABLED=false
+
+     và sửa thành:
+
+        DEMO_DATA_ENABLED=true
+
+     Lưu file lại. (Cờ này cho phép tạo dữ liệu mẫu ở Bước 5. Chỉ bật cho máy
+     demo; không bao giờ bật khi chạy thật.)
+
+     Giữ nguyên dòng DEBUG=true. Nếu đặt DEBUG=false, trang web sẽ mất
+     giao diện (không có CSS).
+
+Không đưa file .env lên Git (nó chứa khóa bí mật).
+
+
+------------------------------------------------------------------------------
+ BƯỚC 5. TẠO CƠ SỞ DỮ LIỆU VÀ DỮ LIỆU MẪU
+------------------------------------------------------------------------------
+
+Chuyển vào thư mục src rồi chạy:
+
+    cd src
+    ..\.venv\Scripts\python manage.py migrate
+    ..\.venv\Scripts\python manage.py seed_demo
+
+  - "migrate" tạo các bảng (thấy nhiều dòng "Applying ... OK" là đúng).
+  - "seed_demo" mất khoảng 20-30 giây, tạo sẵn: 5 phòng ban, 30 tài khoản,
+    11 chính sách ở đủ các trạng thái.
+
+Cuối lệnh seed_demo in ra một dòng như:
+
+    Mật khẩu chung của tài khoản demo_*: xxxxxxxxxxxxxxxx
+
+>>> HÃY CHÉP LẠI MẬT KHẨU NÀY NGAY. Nó chỉ được in MỘT LẦN. Tất cả tài khoản
+>>> demo_* dùng chung mật khẩu đó.
+
+
+------------------------------------------------------------------------------
+ BƯỚC 6. CHẠY HỆ THỐNG
+------------------------------------------------------------------------------
+
+Vẫn trong thư mục src:
+
+    ..\.venv\Scripts\python manage.py runserver
+
+Khi thấy dòng "Starting development server at http://127.0.0.1:8000/" là
+hệ thống đã chạy. Mở trình duyệt và vào:
+
+    http://127.0.0.1:8000
+
+Trang đăng nhập có biểu ngữ vàng "MÔI TRƯỜNG DEMO - DỮ LIỆU GIẢ LẬP".
+Đăng nhập bằng một trong các tài khoản bên dưới, mật khẩu là mật khẩu đã
+chép ở Bước 5.
+
+  Tài khoản              Vai trò
+  ---------------------  ---------------------------------------------------
+  demo_admin             Quản trị viên (quản lý người dùng, phòng ban, vai trò)
+  demo_author_sec        Tác giả (soạn chính sách, gửi thẩm định/phê duyệt)
+  demo_reviewer_it       Người thẩm định
+  demo_approver1         Người phê duyệt (phê duyệt, ban hành, rà soát, thu hồi)
+  demo_emp_hr1           Nhân viên (đọc và xác nhận chính sách)
+  demo_auditor1          Kiểm toán viên (xem nhật ký, toàn vẹn, báo cáo)
+
+Mẹo: mỗi vai trò mở một CỬA SỔ ẨN DANH riêng (hoặc trình duyệt khác) để
+chuyển vai trò nhanh mà không phải đăng xuất.
+
+Dừng hệ thống: bấm Ctrl + C trong cửa sổ đang chạy.
+
+
+------------------------------------------------------------------------------
+ CHẠY LẠI LẦN SAU
+------------------------------------------------------------------------------
+
+Dữ liệu vẫn còn. Chỉ cần:
+
+    cd he_thong_quan_li_chinh_sach\src
+    ..\.venv\Scripts\python manage.py runserver
+
+
+------------------------------------------------------------------------------
+ LÀM LẠI TỪ ĐẦU (XÓA DỮ LIỆU, TẠO DỮ LIỆU MẪU MỚI)
+------------------------------------------------------------------------------
+
+  1. Dừng server (Ctrl + C).
+  2. Xóa file  var\db.sqlite3  và các thư mục  var\private_media,
+     var\audit_checkpoints  (nếu có).
+  3. Chạy lại "migrate" và "seed_demo" như Bước 5.
+     Mật khẩu demo MỚI sẽ được in ra.
+
+("seed_demo" từ chối chạy nếu dữ liệu demo đã tồn tại, để tránh ghi đè.)
+
+
+------------------------------------------------------------------------------
+ TẠO TÀI KHOẢN QUẢN TRỊ RIÊNG (KHÔNG DÙNG DỮ LIỆU DEMO)
+------------------------------------------------------------------------------
+
+Nếu muốn một hệ thống trống thay vì dữ liệu mẫu, bỏ qua "seed_demo" và chạy
+(trong thư mục src):
+
+    ..\.venv\Scripts\python manage.py create_admin --username admin --email admin@example.com --full-name "Quản trị viên"
+
+Lệnh sẽ hỏi mật khẩu (tối thiểu 12 ký tự, không quá phổ biến). Ở lần đăng
+nhập đầu tiên, hệ thống bắt đổi mật khẩu.
+
+
+------------------------------------------------------------------------------
+ (TÙY CHỌN) CHẠY BỘ KIỂM THỬ TỰ ĐỘNG
+------------------------------------------------------------------------------
+
+Từ thư mục gốc của dự án:
+
+    .venv\Scripts\python -m pytest
+
+Mất khoảng 3-4 phút. Kết quả đúng: "359 passed, 4 skipped" (4 test bị bỏ qua
+chỉ chạy được trên PostgreSQL).
+
+
+------------------------------------------------------------------------------
+ XỬ LÝ SỰ CỐ THƯỜNG GẶP
+------------------------------------------------------------------------------
+
+  Hiện tượng                          Cách xử lý
+  ----------------------------------  ---------------------------------------
+  "py" / "python" không nhận diện     Cài lại Python, tích "Add python.exe to
+                                      PATH", rồi mở lại PowerShell.
+
+  Lỗi "running scripts is disabled"   Hướng dẫn này không cần kích hoạt môi
+  trong PowerShell                    trường ảo nên thường không gặp. Nếu vẫn
+                                      muốn: Set-ExecutionPolicy -Scope
+                                      CurrentUser RemoteSigned
+
+  ".env already exists"               File .env đã có, giữ nguyên. Chỉ dùng
+                                      "init_env.py --force" nếu muốn tạo lại
+                                      khóa mới (khi đó dữ liệu cũ có thể
+                                      không xác minh được, nên xóa CSDL).
+
+  "seed_demo chỉ chạy khi             Chưa sửa DEMO_DATA_ENABLED=true trong
+  DEMO_DATA_ENABLED=true"             file .env (Bước 4.2).
+
+  "Dữ liệu demo đã tồn tại"           Đã seed rồi. Dùng mật khẩu đã in lần
+                                      trước, hoặc làm lại từ đầu (xem trên).
+
+  Quên mật khẩu demo                  Làm lại từ đầu (xem trên).
+
+  Trang hiện ra nhưng không có        File .env đang để DEBUG=false. Sửa
+  giao diện (chữ trơn, không màu)     thành DEBUG=true rồi chạy lại server.
+
+  Bị khóa đăng nhập sau nhiều lần     Đợi 15 phút, hoặc trong thư mục src chạy:
+  nhập sai                            ..\.venv\Scripts\python manage.py axes_reset
+
+  Cổng 8000 đang bị chiếm             Chạy cổng khác:
+                                      ..\.venv\Scripts\python manage.py runserver 8001
+                                      rồi vào http://127.0.0.1:8001
+
+  Trang báo 403 hoặc 404              Tài khoản đang dùng không có quyền, hoặc
+                                      chính sách ngoài phạm vi của tài khoản
+                                      đó. Đổi sang đúng vai trò trong bảng
+                                      tài khoản ở Bước 6.
+
+  Trang lỗi 500                       Xem cửa sổ đang chạy "runserver" để biết
+                                      lỗi, và ghi lại mã yêu cầu hiện trên
+                                      trang.
+
+
+------------------------------------------------------------------------------
+ KHÁC BIỆT TRÊN macOS / LINUX
+------------------------------------------------------------------------------
+
+Thay các lệnh Windows bằng:
+
+  Bước 3:  python3 -m venv .venv
+           .venv/bin/python -m pip install -r requirements/dev.txt
+  Bước 4:  .venv/bin/python scripts/init_env.py
+  Bước 5:  cd src
+           ../.venv/bin/python manage.py migrate
+           ../.venv/bin/python manage.py seed_demo
+  Bước 6:  ../.venv/bin/python manage.py runserver
+  Xóa dữ liệu làm lại:  rm var/db.sqlite3 (và var/private_media,
+                        var/audit_checkpoints)
+
+
+------------------------------------------------------------------------------
+ TÀI LIỆU KHÁC
+------------------------------------------------------------------------------
+
+  HUONG_DAN_SU_DUNG.md   Hướng dẫn chi tiết, kèm kịch bản demo từng bước
+                         (soạn thảo -> thẩm định -> phê duyệt -> ban hành ->
+                         xác nhận) và các tình huống an toàn.
+  README.md              Giới thiệu hệ thống, công nghệ, kết quả kiểm thử,
+                         hạn chế.
+  docs/archive/          Tài liệu thiết kế, kiểm thử, đánh giá chi tiết.
+
+==============================================================================

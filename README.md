@@ -24,9 +24,8 @@ Ngoài ra: **nhật ký kiểm toán** chỉ ghi thêm (trigger CSDL chặn sử
 ## 2. Công nghệ và kiến trúc
 
 - Python, Django 5.2 LTS, Django Templates + Bootstrap 5 (tự lưu trữ, không CDN).
-- PostgreSQL 16 khi triển khai; SQLite cho máy phát triển.
+- SQLite khi chạy trên máy cá nhân; bộ kiểm thử cũng được chạy trên PostgreSQL 16 (trong CI).
 - Bảo mật: Argon2 (mật khẩu), django-axes (chống dò mật khẩu), CSP không có JS/CSS nội tuyến, nh3 (lọc HTML từ Markdown).
-- Triển khai: Docker Compose (Nginx + Gunicorn + PostgreSQL + tiến trình lập lịch).
 - Kiểm thử và chất lượng mã: pytest-django, ruff, bandit, pip-audit, GitHub Actions.
 
 Kiến trúc: một ứng dụng Django nguyên khối, chia app theo module. Logic nghiệp vụ nằm trong `services.py`; view chỉ nhận request và gọi service. Quyền được kiểm tra ở backend với nguyên tắc từ chối mặc định. Truy cập ngoài phạm vi trả 404 và ghi nhật ký; thiếu quyền trả 403.
@@ -39,7 +38,7 @@ src/apps/accounts/ Module 01
 src/apps/{policies,workflow,distribution,integrity,reviews,reports,notifications}/  Module 02–08
 src/templates/     giao diện
 scripts/           init_env.py, backup.sh, restore.sh, loadtest.py
-docker/, Dockerfile, docker-compose.yml, .github/workflows/ci.yml
+.github/workflows/ci.yml   CI: lint, bảo mật, test trên SQLite và PostgreSQL
 ```
 
 ## 3. Cài đặt và chạy (máy cá nhân, SQLite)
@@ -63,19 +62,6 @@ cd src
 
 Mở trình duyệt tại http://127.0.0.1:8000. Nếu không dùng dữ liệu demo, tạo tài khoản quản trị bằng lệnh sau:
 `manage.py create_admin --username <tên> --email <email> --full-name "<họ tên>"`.
-
-### Chạy bằng Docker Compose (PostgreSQL)
-
-```bash
-cp .env.example .env
-# Sửa .env: DJANGO_SECRET_KEY, AUDIT_HMAC_KEY, APPROVAL_HMAC_KEY (ngẫu nhiên, ≥ 50 ký tự, khác nhau),
-# POSTGRES_PASSWORD, ALLOWED_HOSTS=<tên miền>,localhost, CSRF_TRUSTED_ORIGINS=https://<tên miền>, DEBUG=false
-# Đặt chứng chỉ TLS vào docker/nginx/certs/server.crt và server.key
-docker compose up -d --build
-docker compose exec web python manage.py create_admin --username <tên> --email <email> --full-name "<họ tên>"
-```
-
-Stack Docker đã chạy được trong CI (job `docker-smoke`). Trên máy phát triển nó chưa được chạy thử.
 
 ## 4. Tài khoản demo
 
@@ -128,7 +114,7 @@ Kết quả gần nhất (2026-12-16):
 | SQLite | 354 passed, 4 skipped |
 | Độ phủ mã | 96% |
 | PostgreSQL 16 | 358 passed |
-| CI (GitHub Actions: lint/bảo mật, test SQLite + PostgreSQL, build và smoke Docker) | Xanh |
+| CI (GitHub Actions: lint/bảo mật, test SQLite + PostgreSQL) | Xanh ở lần chạy gần nhất (khi còn Docker). Cấu hình CI mới, đã bỏ phần Docker, chưa chạy trên GitHub |
 | ruff, bandit | Sạch |
 | pip-audit | Không có lỗ hổng đã biết |
 

@@ -24,7 +24,7 @@ Mục lục:
 | Trình duyệt | Chrome, Edge hoặc Firefox |
 | Kết nối Internet | Chỉ cần khi cài thư viện (bước 2.2) |
 
-Bạn **không cần** cài PostgreSQL hay Docker. Ở chế độ chạy trên máy cá nhân, hệ thống dùng SQLite, là một file cơ sở dữ liệu nằm trong thư mục `var/`.
+Bạn **không cần** cài PostgreSQL. Ở chế độ chạy trên máy cá nhân, hệ thống dùng SQLite, là một file cơ sở dữ liệu nằm trong thư mục `var/`.
 
 Kiểm tra Python đã cài đúng bằng lệnh sau. Trên Windows, mở **PowerShell**:
 
@@ -290,4 +290,4 @@ Chạy toàn bộ bộ kiểm thử (khoảng 3–4 phút): `..\.venv\Scripts\py
 
 ---
 
-Thông tin khác (công nghệ, kiến trúc, triển khai bằng Docker/PostgreSQL, sao lưu và phục hồi, kết quả kiểm thử, hạn chế) xem trong [README.md](README.md).
+Thông tin khác (công nghệ, kiến trúc, sao lưu và phục hồi, kết quả kiểm thử, hạn chế) xem trong [README.md](README.md).
