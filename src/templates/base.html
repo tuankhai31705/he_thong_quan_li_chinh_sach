@@ -11,9 +11,6 @@
 </head>
 <body class="bg-body-tertiary">
 <a class="visually-hidden-focusable btn btn-primary position-absolute m-2" href="#main">Bỏ qua tới nội dung chính</a>
-{% if DEMO_DATA_ENABLED %}
-  <div class="demo-banner text-center fw-semibold py-1" role="status">MÔI TRƯỜNG DEMO – DỮ LIỆU GIẢ LẬP</div>
-{% endif %}
 <header class="navbar navbar-dark bg-dark px-3">
   <a class="navbar-brand mb-0 h1" href="{% if user.is_authenticated %}{% url 'core:home' %}{% else %}{% url 'accounts:login' %}{% endif %}"><i class="bi bi-shield-check" aria-hidden="true"></i> ISPLM</a>
   {% if user.is_authenticated %}

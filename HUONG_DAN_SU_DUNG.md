@@ -115,7 +115,7 @@ Khởi động web server:
 ..\.venv\Scripts\python manage.py runserver
 ```
 
-Mở trình duyệt tại **http://127.0.0.1:8000**. Trang đăng nhập có biểu ngữ "MÔI TRƯỜNG DEMO – DỮ LIỆU GIẢ LẬP".
+Mở trình duyệt tại **http://127.0.0.1:8000**.
 
 ### Tài khoản demo
 

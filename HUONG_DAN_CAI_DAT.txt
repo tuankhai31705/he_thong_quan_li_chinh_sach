@@ -113,7 +113,7 @@ hệ thống đã chạy. Mở trình duyệt và vào:
 
     http://127.0.0.1:8000
 
-Trang đăng nhập có biểu ngữ vàng "MÔI TRƯỜNG DEMO - DỮ LIỆU GIẢ LẬP".
+Trang đăng nhập hiện ra.
 Đăng nhập bằng một trong các tài khoản bên dưới, mật khẩu là mật khẩu đã
 chép ở Bước 5.
 

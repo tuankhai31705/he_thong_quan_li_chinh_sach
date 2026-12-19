@@ -25,9 +25,9 @@ def test_base_layout_has_no_inline_script_or_style(settings):
     assert 'lang="vi"' in html
 
 
-def test_demo_banner_only_when_enabled(settings):
+def test_no_demo_banner_even_with_demo_data(settings):
     assert "DỮ LIỆU GIẢ LẬP" not in _render(settings, demo=False)
-    assert "DỮ LIỆU GIẢ LẬP" in _render(settings, demo=True)
+    assert "DỮ LIỆU GIẢ LẬP" not in _render(settings, demo=True)
 
 
 def test_menu_empty_for_anonymous_and_skips_unimplemented_urls(django_user_model):
