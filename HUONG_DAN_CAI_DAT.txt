@@ -253,6 +253,5 @@ Thay các lệnh Windows bằng:
                          xác nhận) và các tình huống an toàn.
   README.md              Giới thiệu hệ thống, công nghệ, kết quả kiểm thử,
                          hạn chế.
-  docs/archive/          Tài liệu thiết kế, kiểm thử, đánh giá chi tiết.
 
 ==============================================================================

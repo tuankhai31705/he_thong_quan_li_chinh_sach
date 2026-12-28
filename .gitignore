@@ -27,3 +27,6 @@ backups/
 Thumbs.db
 .idea/
 .vscode/
+
+# Working documents kept locally only
+docs/archive/

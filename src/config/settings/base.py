@@ -1,7 +1,7 @@
 """Base settings shared by every environment.
 
 Secrets and environment-specific values come from environment variables
-(.env in development). See docs/archive/SECURITY_DESIGN.md §8.
+(.env in development).
 """
 
 from datetime import timedelta
