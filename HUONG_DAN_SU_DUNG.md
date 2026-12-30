@@ -254,7 +254,7 @@ Toàn bộ kịch bản ở mục 5 và 6 cũng đã được tự động hóa 
 ..\.venv\Scripts\python -m pytest apps/core/tests/test_demo_scenario.py apps/core/tests/test_demo_safety.py -v
 ```
 
-Chạy toàn bộ bộ kiểm thử (khoảng 3–4 phút): `..\.venv\Scripts\python -m pytest`. Kết quả mong đợi: 354 passed, 4 skipped. Bốn test bị bỏ qua chỉ chạy trên PostgreSQL.
+Chạy toàn bộ bộ kiểm thử (khoảng 3–5 phút): `..\.venv\Scripts\python -m pytest`. Kết quả mong đợi: 367 passed, 4 skipped. Bốn test bị bỏ qua chỉ chạy trên PostgreSQL.
 
 ---
 

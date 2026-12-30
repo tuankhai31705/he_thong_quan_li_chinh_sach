@@ -43,7 +43,7 @@ scripts/           init_env.py, backup.sh, restore.sh, loadtest.py
 
 ## 3. Cài đặt và chạy (máy cá nhân, SQLite)
 
-Cần Python 3.13 trở lên. Trên Windows (PowerShell), tại thư mục gốc của repo:
+Cần Python 3.12 trở lên. Trên Windows (PowerShell), tại thư mục gốc của repo:
 
 ```powershell
 py -m venv .venv
@@ -81,7 +81,7 @@ Lệnh `seed_demo` tạo 5 phòng ban, 30 tài khoản và 11 chính sách (POL-
 1. `demo_author_sec` tạo chính sách mới, soạn nội dung rồi **gửi thẩm định** cho `demo_reviewer_it`. Từ lúc này nội dung bị khóa.
 2. `demo_reviewer_it` nhận xét, rồi **yêu cầu sửa** hoặc **hoàn tất thẩm định**.
 3. Tác giả **gửi phê duyệt** cho `demo_approver1`. Người phê duyệt **phê duyệt**, rồi **ban hành** tới các phòng ban.
-4. `demo_emp_hr1` vào "Chính sách của tôi", đọc chính sách và **xác nhận đã đọc**.
+4. `demo_emp_hr1` vào **Cần xác nhận**, đọc chính sách và **xác nhận đã đọc**.
 5. `demo_auditor1` xem nhật ký kiểm toán, **xác minh chuỗi nhật ký**, chạy **kiểm tra toàn vẹn** và xuất báo cáo CSV.
 6. Các tình huống an toàn có thể thử:
    - tác giả tự chọn mình làm người thẩm định → bị từ chối (SoD);
@@ -107,21 +107,23 @@ DATABASE_URL=postgres://.../csdl_trống scripts/restore.sh <thư_mục_bản_sa
 .venv\Scripts\ruff check src scripts
 ```
 
-Kết quả gần nhất (2026-12-16):
+Kết quả gần nhất (2026-12-30):
 
 | Hạng mục | Kết quả |
 |---|---|
-| SQLite | 354 passed, 4 skipped |
-| Độ phủ mã | 96% |
-| PostgreSQL 16 | 358 passed |
-| CI (GitHub Actions: lint/bảo mật, test SQLite + PostgreSQL) | Xanh ở lần chạy gần nhất (khi còn Docker). Cấu hình CI mới, đã bỏ phần Docker, chưa chạy trên GitHub |
+| SQLite | 367 passed, 4 skipped (4 test chỉ dành cho PostgreSQL) |
+| Độ phủ mã | 94% |
+| PostgreSQL 16 (chạy trong CI) | Đạt |
+| Trình duyệt thật (Chrome, Edge; 2026-12-19) | 154/155 ca đạt. Ca còn lại là lỗi mức thấp: form Ban hành hiện tên vai trò bằng tiếng Anh |
+| CI (GitHub Actions) | Test SQLite và PostgreSQL đạt. Job lint/bảo mật dừng ở bước pip-audit (xem dòng dưới) |
 | ruff, bandit | Sạch |
-| pip-audit | Không có lỗ hổng đã biết |
+| pip-audit | 1 lỗ hổng: `pillow` 13.0.0, CVE-2026-137940, chưa có bản vá. Lỗi nằm ở `ImageMath`, thành phần mà mã nguồn hệ thống không gọi tới |
 
 ## 8. Hạn chế
 
 - **Hiệu năng chưa được chứng minh.** Với 30 người dùng đồng thời trên `runserver`, p95 là 1,8–4,4 giây, chưa đạt mục tiêu. Chưa đo trên Gunicorn + PostgreSQL thật.
-- **Chưa kiểm thử bằng trình duyệt thật.** Kịch bản demo được kiểm thử qua HTTP bằng test client.
+- **Một số phần mới kiểm thử ở mức giả lập:** gửi email (dùng máy nhận thư cục bộ), các mốc thời gian (ngày hiệu lực, hạn rà soát, hết phiên sau 30 phút). Chưa thử trên Firefox và Safari.
+- **Chưa có chức năng khôi phục phiên bản cũ.** Hệ thống chỉ cho xem và so sánh các phiên bản.
 - **Checkpoint nhật ký kiểm toán lưu trên cùng máy chủ.** Kẻ có quyền quản trị máy chủ có thể xóa cả phần cuối nhật ký lẫn checkpoint. Nên chép checkpoint ra nơi khác.
 - **Role PostgreSQL chưa tách** thành role migrate và role ứng dụng.
 - Đây là đồ án môn học. Hệ thống có đối chiếu với ISO/IEC 27001/27002 và NIST CSF, nhưng **không tuyên bố đạt chứng nhận** ISO/IEC 27001.

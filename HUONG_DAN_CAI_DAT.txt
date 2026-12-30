@@ -176,7 +176,7 @@ Từ thư mục gốc của dự án:
 
     .venv\Scripts\python -m pytest
 
-Mất khoảng 3-4 phút. Kết quả đúng: "359 passed, 4 skipped" (4 test bị bỏ qua
+Mất khoảng 3-5 phút. Kết quả đúng: "367 passed, 4 skipped" (4 test bị bỏ qua
 chỉ chạy được trên PostgreSQL).
 
 
